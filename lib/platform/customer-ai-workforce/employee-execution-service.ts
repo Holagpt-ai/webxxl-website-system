@@ -1,9 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import {
-  customerAiUsagePeriodKey,
-  isCustomerAiExecutionEnabled,
-} from '@/config/customer-ai-workforce'
+import { isCustomerAiExecutionEnabled } from '@/config/customer-ai-workforce'
 import { prisma } from '@/lib/db'
 import { invokeRegisteredToolRead } from '@/lib/platform/ai-tools/tool-runtime'
 import { createPrismaOrchestrationPort } from '@/lib/platform/ai-workforce-execution/prisma-orchestration-port'
@@ -12,10 +9,11 @@ import { commitCustomerAiModelUsageBudget } from '@/lib/platform/customer-ai-wor
 import { buildCustomerAiExecutionRequestFingerprint } from '@/lib/platform/customer-ai-workforce/execution-fingerprint'
 import { authorizeCustomerAiToolCall } from '@/lib/platform/customer-ai-workforce/execution-gateway'
 import { runProviderNeutralModelInference } from '@/lib/platform/customer-ai-workforce/model-inference'
+import { isPilotReceptionistAllowedKnowledgeClassification } from '@/lib/platform/customer-ai-workforce/pilot-knowledge-scope'
 import { detectCustomerAiPromptInjection } from '@/lib/platform/customer-ai-workforce/pilot-prep-gates'
 import { buildRetrievalResult } from '@/lib/platform/customer-ai-workforce/retrieval-contract'
 import type { CustomerAiStore } from '@/lib/platform/customer-ai-workforce/store'
-import type { CustomerAiResult } from '@/lib/platform/customer-ai-workforce/types'
+import type { CustomerAiError, CustomerAiResult } from '@/lib/platform/customer-ai-workforce/types'
 import { maybeEnqueueCustomerAiEmployeeExecution } from '@/lib/platform/customer-ai-workforce/employee-execution-workflow'
 import { prismaCustomerAiStore } from '@/lib/platform/customer-ai-workforce/prisma-store'
 import type { HandlerExecutionContext, HandlerExecutionResult } from '@/lib/platform/workflow/types'
@@ -61,10 +59,155 @@ function isP2002(error: unknown): boolean {
   return typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002'
 }
 
-function resolveServerDataClassification(input: RunCustomerAiEmployeeTaskInput): string {
-  const client = input.inputPayload?.dataClassification
-  if (typeof client === 'string') return client
-  return 'GENERAL_BUSINESS'
+const WORKFLOW_WORKER_ID_PREFIX = 'workflow-worker:'
+
+const UNVERIFIED_SENSITIVE_CONTENT_PATTERNS = [
+  /\b(PHI|HIPAA|ePHI)\b/i,
+  /\bpatient\s+(record|chart|history|diagnosis|ssn)\b/i,
+  /\bmedical\s+record\b/i,
+  /\bregulated\s+healthcare\b/i,
+  /\bclinical\.readPhi\b/i,
+]
+
+export function isAuthorizedWorkflowServiceIdentity(actorId: string): boolean {
+  return actorId.startsWith(WORKFLOW_WORKER_ID_PREFIX)
+}
+
+function sanitizedExecutionInputPayload(payload: Record<string, unknown> | undefined): Record<string, unknown> {
+  if (!payload) return {}
+  const {
+    dataClassification: _clientClassification,
+    serverDataClassification: _clientServerClassification,
+    ...rest
+  } = payload
+  return rest
+}
+
+function detectUnverifiedSensitiveContent(text: string): boolean {
+  return UNVERIFIED_SENSITIVE_CONTENT_PATTERNS.some((pattern) => pattern.test(text))
+}
+
+export async function resolveTrustedServerDataClassification(
+  store: CustomerAiStore,
+  input: RunCustomerAiEmployeeTaskInput,
+): Promise<{ ok: true; classification: string } | { ok: false; message: string }> {
+  const payload = input.inputPayload ?? {}
+  if (typeof payload.dataClassification === 'string' || typeof payload.serverDataClassification === 'string') {
+    return { ok: false, message: 'Client-supplied data classification is not trusted' }
+  }
+
+  const knowledgeItemId = typeof payload.knowledgeItemId === 'string' ? payload.knowledgeItemId : null
+  if (knowledgeItemId) {
+    const item = await store.findKnowledgeById(knowledgeItemId)
+    if (!item || item.customerAccountId !== input.customerAccountId) {
+      return { ok: false, message: 'Knowledge binding could not be verified' }
+    }
+    if (!isPilotReceptionistAllowedKnowledgeClassification(item.classification)) {
+      return { ok: false, message: 'Healthcare boundary' }
+    }
+    return { ok: true, classification: item.classification.trim().toUpperCase() }
+  }
+
+  const chatSessionId = typeof payload.chatSessionId === 'string' ? payload.chatSessionId : null
+  if (chatSessionId) {
+    const session = await store.findChatSessionById(chatSessionId)
+    if (!session || session.customerAccountId !== input.customerAccountId) {
+      return { ok: false, message: 'Chat session binding could not be verified' }
+    }
+    if (!isPilotReceptionistAllowedKnowledgeClassification(session.dataClassification)) {
+      return { ok: false, message: 'Healthcare boundary' }
+    }
+    return { ok: true, classification: session.dataClassification.trim().toUpperCase() }
+  }
+
+  const prompt = input.untrustedPrompt?.trim() ?? ''
+  if (prompt) {
+    if (detectUnverifiedSensitiveContent(prompt)) {
+      return { ok: false, message: 'Healthcare boundary' }
+    }
+    return { ok: false, message: 'Unverified prompt content requires trusted server-bound context' }
+  }
+
+  if (input.taskKind === 'TOOL_READ' && input.toolKey) {
+    return { ok: true, classification: 'GENERAL_BUSINESS' }
+  }
+
+  if (input.taskKind === 'KNOWLEDGE_RETRIEVAL') {
+    return { ok: false, message: 'Knowledge retrieval requires a bound knowledge item or chat session' }
+  }
+
+  return { ok: false, message: 'Data classification is unverified' }
+}
+
+export async function assertActorAuthorizedForExecution(
+  store: CustomerAiStore,
+  customerAccountId: string,
+  actorUserId: string,
+): Promise<CustomerAiResult<true>> {
+  if (isAuthorizedWorkflowServiceIdentity(actorUserId)) {
+    return { ok: true, value: true }
+  }
+  const user = await prisma.user.findUnique({ where: { id: actorUserId }, select: { role: true } })
+  if (user && store.isStaff(actorUserId, user.role)) {
+    return { ok: true, value: true }
+  }
+  if (await store.hasOperatingMembership(actorUserId, customerAccountId)) {
+    return { ok: true, value: true }
+  }
+  return { ok: false, error: 'FORBIDDEN', message: 'Actor not authorized for account execution' }
+}
+
+type CustomerAiExecutionGuardResult =
+  | { ok: true; serverClassification: string }
+  | { ok: false; error: CustomerAiError; message: string }
+
+async function enforceCustomerAiExecutionGuards(
+  store: CustomerAiStore,
+  input: RunCustomerAiEmployeeTaskInput,
+): Promise<CustomerAiExecutionGuardResult> {
+  if (input.untrustedPrompt) {
+    const injection = detectCustomerAiPromptInjection(input.untrustedPrompt)
+    if (injection) return { ok: false, error: 'POLICY_BLOCKED', message: injection }
+  }
+
+  const classified = await resolveTrustedServerDataClassification(store, input)
+  if (!classified.ok) {
+    return { ok: false, error: 'POLICY_BLOCKED', message: classified.message }
+  }
+
+  const employee = await store.findEmployeeById(input.employeeId)
+  if (!employee || employee.customerAccountId !== input.customerAccountId) {
+    return { ok: false, error: 'TENANT_MISMATCH', message: 'Employee scope mismatch' }
+  }
+  if (employee.emergencyPaused || employee.status !== 'ACTIVE') {
+    return { ok: false, error: 'EXECUTION_DISABLED', message: 'Employee not active' }
+  }
+
+  const pause = await assertAccountNotPaused(input.customerAccountId)
+  if (!pause.ok) return { ok: false, error: 'EXECUTION_DISABLED', message: pause.message }
+
+  const site = await assertManagedSiteForAccount(input.customerAccountId, input.managedSiteId)
+  if (!site.ok) return { ok: false, error: 'NOT_FOUND', message: site.message }
+
+  const auth = await assertActorAuthorizedForExecution(store, input.customerAccountId, input.actorUserId)
+  if (!auth.ok) {
+    return { ok: false, error: auth.error, message: auth.message ?? 'Forbidden' }
+  }
+
+  if (input.billingGroupSiblingAccounts && input.operatingMemberships) {
+    const sibling = denyBillingGroupSiblingCustomerAiAccess({
+      actorUserId: input.actorUserId,
+      operatingAccountId: input.customerAccountId,
+      recordAccountId: input.customerAccountId,
+      operatingMemberships: input.operatingMemberships,
+      billingGroupSiblingAccounts: input.billingGroupSiblingAccounts,
+    })
+    if (!sibling.ok) {
+      return { ok: false, error: sibling.error, message: sibling.message ?? 'Forbidden' }
+    }
+  }
+
+  return { ok: true, serverClassification: classified.classification }
 }
 
 async function assertManagedSiteForAccount(customerAccountId: string, managedSiteId: string | null | undefined) {
@@ -127,38 +270,11 @@ export async function runCustomerAiEmployeeTask(
   store: CustomerAiStore,
   input: RunCustomerAiEmployeeTaskInput,
 ): Promise<CustomerAiResult<CustomerAiExecutionOutcome>> {
-  if (input.untrustedPrompt) {
-    const injection = detectCustomerAiPromptInjection(input.untrustedPrompt)
-    if (injection) return { ok: false, error: 'POLICY_BLOCKED', message: injection }
+  const guards = await enforceCustomerAiExecutionGuards(store, input)
+  if (!guards.ok) {
+    return { ok: false, error: guards.error, message: guards.message }
   }
-
-  const serverClassification = resolveServerDataClassification(input)
-  if (serverClassification === 'PHI' || serverClassification === 'REGULATED_HEALTHCARE') {
-    return { ok: false, error: 'POLICY_BLOCKED', message: 'Healthcare boundary' }
-  }
-
-  const employee = await store.findEmployeeById(input.employeeId)
-  if (!employee || employee.customerAccountId !== input.customerAccountId) {
-    return { ok: false, error: 'TENANT_MISMATCH', message: 'Employee scope mismatch' }
-  }
-  if (employee.emergencyPaused || employee.status !== 'ACTIVE') {
-    return { ok: false, error: 'EXECUTION_DISABLED', message: 'Employee not active' }
-  }
-
-  const pause = await assertAccountNotPaused(input.customerAccountId)
-  if (!pause.ok) return { ok: false, error: 'EXECUTION_DISABLED', message: pause.message }
-
-  const site = await assertManagedSiteForAccount(input.customerAccountId, input.managedSiteId)
-  if (!site.ok) return { ok: false, error: 'NOT_FOUND', message: site.message }
-
-  if (input.operatingMemberships && input.billingGroupSiblingAccounts) {
-    const operating = input.operatingMemberships.some(
-      (m) => m.userId === input.actorUserId && m.customerAccountId === input.customerAccountId,
-    )
-    if (!operating) {
-      return { ok: false, error: 'FORBIDDEN', message: 'Actor not authorized for account execution' }
-    }
-  }
+  const serverClassification = guards.serverClassification
 
   const requestFingerprint = buildCustomerAiExecutionRequestFingerprint(input, serverClassification)
   const existing = await prisma.customerAiExecutionRecord.findUnique({
@@ -206,7 +322,11 @@ export async function runCustomerAiEmployeeTask(
         idempotencyKey: input.idempotencyKey,
         requestFingerprint,
         inputJson: {
-          ...(input.inputPayload ?? {}),
+          ...sanitizedExecutionInputPayload(input.inputPayload),
+          initiatingActorUserId: input.actorUserId,
+          locale: input.locale ?? 'en',
+          ...(input.untrustedPrompt ? { untrustedPrompt: input.untrustedPrompt } : {}),
+          ...(input.approvalId ? { approvalId: input.approvalId } : {}),
           serverDataClassification: serverClassification,
         } as Prisma.InputJsonValue,
         provenanceKind: 'EXECUTION_DISABLED',
@@ -294,6 +414,20 @@ export async function executeClaimedCustomerAiEmployeeTask(
   execution: { recordId: string; publicId: string; leaseToken: string; requestFingerprint: string },
 ): Promise<CustomerAiResult<CustomerAiExecutionOutcome>> {
   const { recordId, publicId, leaseToken, requestFingerprint } = execution
+
+  const guards = await enforceCustomerAiExecutionGuards(store, input)
+  if (!guards.ok) {
+    await failExecution(recordId, leaseToken, guards.error)
+    return { ok: false, error: guards.error, message: guards.message }
+  }
+  if (buildCustomerAiExecutionRequestFingerprint(input, guards.serverClassification) !== requestFingerprint) {
+    await failExecution(recordId, leaseToken, 'POLICY_BLOCKED')
+    return {
+      ok: false,
+      error: 'POLICY_BLOCKED',
+      message: 'Execution fingerprint no longer matches trusted classification',
+    }
+  }
 
   if (!isCustomerAiExecutionEnabled()) {
     const output =
@@ -524,20 +658,48 @@ export async function runCustomerAiEmployeeExecutionWorkflow(
     return { outcome: 'RETRY', errorClass: 'TRANSIENT', errorCode: 'UNEXPECTED_STATUS', retryAfterMs: 5_000 }
   }
 
+  if (!isAuthorizedWorkflowServiceIdentity(ctx.workerId)) {
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'WORKFLOW_WORKER_UNAUTHORIZED' }
+  }
+
+  const pause = await assertAccountNotPaused(record.customerAccountId)
+  if (!pause.ok) {
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'EXECUTION_DISABLED' }
+  }
+
   const inputJson = (record.inputJson ?? {}) as Record<string, unknown>
-  const actorUserId = record.leaseOwner ?? ctx.workerId
+  const initiatingActorUserId =
+    typeof inputJson.initiatingActorUserId === 'string' ? inputJson.initiatingActorUserId : null
+  if (!initiatingActorUserId) {
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'MISSING_INITIATING_ACTOR' }
+  }
+  const actorAuth = await assertActorAuthorizedForExecution(
+    prismaCustomerAiStore,
+    record.customerAccountId,
+    initiatingActorUserId,
+  )
+  if (!actorAuth.ok) {
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'FORBIDDEN' }
+  }
+
+  const employee = await prismaCustomerAiStore.findEmployeeById(record.employeeId)
+  if (!employee || employee.customerAccountId !== record.customerAccountId || employee.status !== 'ACTIVE' || employee.emergencyPaused) {
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'EXECUTION_DISABLED' }
+  }
+
+  const payloadForExecution = sanitizedExecutionInputPayload(inputJson)
   const taskInput: RunCustomerAiEmployeeTaskInput = {
     customerAccountId: record.customerAccountId,
     employeeId: record.employeeId,
     managedSiteId: record.managedSiteId,
-    actorUserId,
+    actorUserId: initiatingActorUserId,
     taskKind: record.taskKind as RunCustomerAiEmployeeTaskInput['taskKind'],
     toolKey: record.toolKey ?? undefined,
     idempotencyKey: record.idempotencyKey,
     locale: typeof inputJson.locale === 'string' ? inputJson.locale : 'en',
     untrustedPrompt: typeof inputJson.untrustedPrompt === 'string' ? inputJson.untrustedPrompt : undefined,
     approvalId: typeof inputJson.approvalId === 'string' ? inputJson.approvalId : undefined,
-    inputPayload: inputJson,
+    inputPayload: payloadForExecution,
   }
 
   const result = await executeClaimedCustomerAiEmployeeTask(prismaCustomerAiStore, taskInput, {

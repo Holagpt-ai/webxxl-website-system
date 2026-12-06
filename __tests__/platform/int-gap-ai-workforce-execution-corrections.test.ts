@@ -1,16 +1,30 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { CustomerAiStore } from '@/lib/platform/customer-ai-workforce/store'
 import { buildCustomerAiExecutionRequestFingerprint } from '@/lib/platform/customer-ai-workforce/execution-fingerprint'
 import { runProviderNeutralModelInference } from '@/lib/platform/customer-ai-workforce/model-inference'
 import { recoverStaleCustomerAiExecutions } from '@/lib/platform/customer-ai-workforce/employee-execution-service'
 import { runCustomerAiEmployeeExecutionWorkflow } from '@/lib/platform/customer-ai-workforce/employee-execution-service'
 import { getWorkflowHandler } from '@/lib/platform/workflow/handlers/registry'
 
+vi.mock('@/lib/platform/ai-workforce-execution/prisma-orchestration-port', () => ({
+  createPrismaOrchestrationPort: () => ({
+    isAccountPaused: vi.fn().mockResolvedValue(false),
+  }),
+}))
+
 vi.mock('@/lib/db', () => ({
   prisma: {
+    user: {
+      findUnique: vi.fn(),
+    },
+    managedSite: {
+      findFirst: vi.fn(),
+    },
     customerAiExecutionRecord: {
       findMany: vi.fn(),
       findUnique: vi.fn(),
       updateMany: vi.fn(),
+      create: vi.fn(),
     },
   },
 }))
@@ -21,10 +35,59 @@ describe('INT-GAP-AI execution corrections', () => {
     vi.clearAllMocks()
   })
 
-  it('rejects healthcare classification before persistence paths', async () => {
+  it('rejects client-supplied PHI classification (fail closed)', async () => {
     const { runCustomerAiEmployeeTask } = await import(
       '@/lib/platform/customer-ai-workforce/employee-execution-service'
     )
+    const store = {
+      findEmployeeById: vi.fn(),
+      hasOperatingMembership: vi.fn(),
+      isStaff: vi.fn().mockReturnValue(false),
+    } as unknown as CustomerAiStore
+    const result = await runCustomerAiEmployeeTask(store, {
+      customerAccountId: 'acct_a',
+      employeeId: 'emp_a',
+      actorUserId: 'user_a',
+      taskKind: 'TOOL_READ',
+      toolKey: 'crm.contacts.search',
+      idempotencyKey: 'phi-1',
+      inputPayload: { dataClassification: 'PHI' },
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toBe('POLICY_BLOCKED')
+    expect(store.findEmployeeById).not.toHaveBeenCalled()
+  })
+
+  it('rejects client GENERAL_BUSINESS classification bypass', async () => {
+    const { runCustomerAiEmployeeTask } = await import(
+      '@/lib/platform/customer-ai-workforce/employee-execution-service'
+    )
+    const store = {
+      findEmployeeById: vi.fn(),
+      hasOperatingMembership: vi.fn(),
+      isStaff: vi.fn().mockReturnValue(false),
+    } as unknown as CustomerAiStore
+    const result = await runCustomerAiEmployeeTask(store, {
+      customerAccountId: 'acct_a',
+      employeeId: 'emp_a',
+      actorUserId: 'user_a',
+      taskKind: 'TOOL_READ',
+      toolKey: 'crm.contacts.search',
+      idempotencyKey: 'bypass-1',
+      inputPayload: { dataClassification: 'GENERAL_BUSINESS' },
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toBe('POLICY_BLOCKED')
+  })
+
+  it('requires database membership when optional auth parameters are omitted', async () => {
+    const { prisma } = await import('@/lib/db')
+    const { runCustomerAiEmployeeTask } = await import(
+      '@/lib/platform/customer-ai-workforce/employee-execution-service'
+    )
+    vi.mocked(prisma.user.findUnique).mockResolvedValueOnce({ role: 'CUSTOMER' } as never)
     const store = {
       findEmployeeById: vi.fn().mockResolvedValue({
         id: 'emp_a',
@@ -32,14 +95,39 @@ describe('INT-GAP-AI execution corrections', () => {
         emergencyPaused: false,
         status: 'ACTIVE',
       }),
-    } as never
+      hasOperatingMembership: vi.fn().mockResolvedValue(false),
+      isStaff: vi.fn().mockReturnValue(false),
+    } as unknown as CustomerAiStore
+    const result = await runCustomerAiEmployeeTask(store, {
+      customerAccountId: 'acct_a',
+      employeeId: 'emp_a',
+      actorUserId: 'user_a',
+      taskKind: 'TOOL_READ',
+      toolKey: 'crm.contacts.search',
+      idempotencyKey: 'auth-1',
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toBe('FORBIDDEN')
+    expect(store.hasOperatingMembership).toHaveBeenCalledWith('user_a', 'acct_a')
+  })
+
+  it('rejects unverified healthcare prompt without trusted binding', async () => {
+    const { runCustomerAiEmployeeTask } = await import(
+      '@/lib/platform/customer-ai-workforce/employee-execution-service'
+    )
+    const store = {
+      findEmployeeById: vi.fn(),
+      hasOperatingMembership: vi.fn(),
+      isStaff: vi.fn().mockReturnValue(false),
+    } as unknown as CustomerAiStore
     const result = await runCustomerAiEmployeeTask(store, {
       customerAccountId: 'acct_a',
       employeeId: 'emp_a',
       actorUserId: 'user_a',
       taskKind: 'MODEL_INFERENCE',
-      idempotencyKey: 'phi-1',
-      inputPayload: { dataClassification: 'PHI' },
+      idempotencyKey: 'phi-prompt-1',
+      untrustedPrompt: 'Summarize patient diagnosis for HIPAA review',
     })
     expect(result.ok).toBe(false)
     if (result.ok) return
