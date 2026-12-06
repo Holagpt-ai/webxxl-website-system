@@ -1,21 +1,25 @@
 # WebXXL — Session Handoff
 
-**Compiled:** 2026-12-06 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `5c5a2e0e611e028e43f8099bca04cc671d7dc0ca` · **#154** and **#153** MERGED on `main`; technical closeout branch awaiting owner review
+**Compiled:** 2026-12-06 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `1fe44f444b4f6c8329a5775693e9b61f97c76ada` · merged test closeout through #155; consolidated integration branch awaiting owner review
 
 ## Canonical checkpoint (six-field)
 
 | # | Field | Value |
 |---|---|---|
-| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21: staff-authenticated Production `GET /api/v1/admin/operations/database-verification` → `VERIFIED_PRODUCTION`, migration ledger **40**, ADMIN dashboard operational on `https://www.webbxxl.com`. Evidence: [`RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md`](RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md). GitHub `main` **`5c5a2e0e611e028e43f8099bca04cc671d7dc0ca`** (PR **#154** MERGED legal; PR **#153** MERGED consolidated UI; PR **#152** Batch 15). Production deploy **`8264939222`** @ `5c5a2e0` **success** 2026-12-03. Authenticated EN/ES customer matrix **NOT VERIFIED** — **AUTH-STAGING-8C** pending. Remaining technical test closeout **IN PR**. |
-| 2 | GitHub SHA, branch, active PR | GitHub `main` **`5c5a2e0e611e028e43f8099bca04cc671d7dc0ca`**. Active implementation PR: **`feat/remaining-technical-closeout-2026-12-06`** (tests + continuity sync). Final release stabilization: [`FINAL-RELEASE-STABILIZATION-2026-11-24.md`](FINAL-RELEASE-STABILIZATION-2026-11-24.md). |
+| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21: staff-authenticated Production `GET /api/v1/admin/operations/database-verification` → `VERIFIED_PRODUCTION`, migration ledger **40**, ADMIN dashboard operational on `https://www.webbxxl.com`. Evidence: [`RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md`](RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md). GitHub `main` **`1fe44f444b4f6c8329a5775693e9b61f97c76ada`** (PR **#155** MERGED test closeout; PR **#154** legal; PR **#153** UI). Production deploy **`8264939222`** @ `5c5a2e0` **success** 2026-12-03 (prior to #155; post-#155 deploy **UNVERIFIED**). Authenticated EN/ES customer matrix **NOT VERIFIED** — **AUTH-STAGING-8C** pending. Consolidated Social/SEO/Comms integration source **IN PR** (flags **off**). |
+| 2 | GitHub SHA, branch, active PR | GitHub `main` **`1fe44f444b4f6c8329a5775693e9b61f97c76ada`**. Active implementation PR: **`feat/consolidated-integration-execution-2026-12-06`** (INT-GAP Social/SEO/Comms source; not activation). |
 | 3 | Production deployment | GitHub Production deployment **`8264939222`** @ `5c5a2e0e611e028e43f8099bca04cc671d7dc0ca`, Vercel **success** 2026-12-03T18:17:12Z (post-#154). Prior **`8036279476`** @ `f52ed8f` (post-#153). Migration ledger **40/40**; Batch **10A** migrate **not applied**. Providers/flags **not verified**. |
 | 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | **Owner:** merge technical closeout PR when satisfied; then **AUTH-STAGING-8C** @ `5c5a2e0`. **Separate authorization:** provider integration gates (**INT-GAP-*** in [`ISSUE_REGISTER.md`](ISSUE_REGISTER.md)); Batch **10A** production migrate. |
-| 6 | Open blocker / gate IDs | **RELEASE-001** runtime DB **VERIFIED** (Step 6A); production migrations **40/40** (Batch 10A **not applied**); **AUTH-STAGING-8C / ISSUE-105-QA** outstanding; **POLICY-SUB-001** open. **INT-GAP-SOCIAL / SEO / COMMS / AI / COMMERCE** — deferred until owner activation assignment. Provider activation / live sends / payments / DNS **not authorized**. **OPEN-014** primary domain **`webbxxl.com`** resolved. |
+| 5 | Next task / responsible platform | **Owner:** review/merge consolidated integration PR; **separate** migration apply for campaign tables; flag activation; **AUTH-STAGING-8C**. Batch **10A** production migrate separate authorization. |
+| 6 | Open blocker / gate IDs | **RELEASE-001** runtime DB **VERIFIED** (Step 6A); production migrations **40/40** (+ campaign migration **not applied**); **AUTH-STAGING-8C**; **POLICY-SUB-001**. **INT-GAP-SOCIAL/SEO/COMMS** source **IN PR** — **not activated**. **INT-GAP-AI/COMMERCE** out of scope. No live sends / payments / DNS without authorization. |
 
-## 2026-12-06 — Remaining technical closeout (IN PR)
+## 2026-12-06 — Consolidated integration execution (IN PR)
 
-Branch `feat/remaining-technical-closeout-2026-12-06`: three Vitest fixes + continuity reconciliation from `docs/final-release-stabilization-2026-11-24` through `5c5a2e0`. ADR not required.
+Branch `feat/consolidated-integration-execution-2026-12-06`: INT-GAP Social, SEO, Comms source paths; all provider flags default off; campaign migration SQL only. ADR not required (wires existing adapters).
+
+## 2026-12-06 — Remaining technical closeout (MERGED)
+
+[PR **#155**](https://github.com/Holagpt-ai/webxxl-website-system/pull/155) @ `1fe44f444b4f6c8329a5775693e9b61f97c76ada`.
 
 ## 2026-12-03 — PR #154 legal (MERGED)
 

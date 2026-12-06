@@ -82,6 +82,8 @@ Batch 19A SEO extensions (backend MERGED PR #59): `GET /api/v1/seo/sites/[siteId
 
 Batch 13 SEO intelligence (MERGED PR #150): `GET .../keywords/intelligence`, `GET .../competitors/[competitorId]`, `GET .../crawl-runs`, `GET .../crawl-runs/[runId]`, `GET .../google/oauth-handoff`; connections GET adds `authorization` contract. UI panels: consolidated v0 PR.
 
+Consolidated integration execution (IN PR 2026-12-06): Social `POST /api/v1/social/campaigns/[id]/schedule` (Postiz when live flag on; no `501` stub), `POST /api/v1/social/publications/[id]/reconcile`, OAuth `GET|POST /api/v1/social/connections/oauth/{start,callback}`; SEO `POST /api/v1/seo/sites/[siteId]/connect/[source]`, `GET /api/v1/seo/sites/[siteId]/google/oauth/callback`, `POST .../crawl-runs/[runId]/execute`, opportunity lifecycle on `.../opportunities/[opportunityId]`; Comms `POST /api/v1/communications/intents/[id]/dispatch`, `GET|POST /api/v1/communications/campaigns` + `[id]` approve/dispatch/cancel, `POST /api/v1/communications/connections/sync`. Execution flags default off.
+
 Batch 19B+19C Local SEO UI (MERGED PR #60): `/dashboard/seo`, `/dashboard/seo/keywords`, `/dashboard/seo/opportunities` wired to 19A APIs via `lib/local-seo-ui/**` and `components/local-seo/**` (v0 commit `59315094`).
 
 Batch 17A CRM extensions (backend merged; UI wired in Batch 17B/17C integration PR): `GET /api/v1/crm/contacts` (`q`, `cursor`, `take`), `PATCH /api/v1/crm/deals/[id]/stage`, `PATCH /api/v1/crm/tasks/[id]`, `GET|POST /api/v1/crm/contacts/[id]/consent`, `POST /api/v1/crm/contacts/[id]/suppression`.

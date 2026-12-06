@@ -4,7 +4,8 @@ Merged and approved source events only. Plans stay in [`PROJECT_MEMORY.md`](PROJ
 
 | Date (UTC) | Event | Evidence | Release claim |
 |---|---|---|---|
-| 2026-12-06 | Remaining technical closeout (tests + continuity) | Open PR on `feat/remaining-technical-closeout-2026-12-06` | Test hygiene; not merged until owner review |
+| 2026-12-06 | Consolidated Social/SEO/Comms integration execution | Open PR `feat/consolidated-integration-execution-2026-12-06` | Source only; flags off; campaign migration not applied |
+| 2026-12-06 | Remaining technical closeout (tests + continuity) | [PR #155](https://github.com/Holagpt-ai/webxxl-website-system/pull/155) MERGED @ `1fe44f4` | Vitest hygiene; not activation |
 | 2026-12-03 | Privacy policy YouTube/Google user data (Google OAuth verification) | [PR #154](https://github.com/Holagpt-ai/webxxl-website-system/pull/154) MERGED @ `5c5a2e0` | `content/legal.ts` only; Production deploy `8264939222` success |
 | 2026-11-24 | Final release stabilization record | [`FINAL-RELEASE-STABILIZATION-2026-11-24.md`](FINAL-RELEASE-STABILIZATION-2026-11-24.md) | Acceptance matrix + Batch 10A migrate readiness; no migrate |
 | 2026-11-24 | Consolidated v0 UI Batches 10A–14 | [PR #153](https://github.com/Holagpt-ai/webxxl-website-system/pull/153) MERGED @ `f52ed8f` | Production deploy `8036279476` success |

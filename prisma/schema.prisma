@@ -566,6 +566,7 @@ model CustomerAccount {
   communicationQuotes          CommunicationQuote[]
   communicationIntents         CommunicationIntent[]
   communicationAuditEvents       CommunicationAuditEvent[]
+  communicationCampaigns         CommunicationCampaign[]
   siteAnalyticsConnections     SiteAnalyticsConnection[]
   seoSiteProfiles              SeoSiteProfile[]
   seoCrawlRuns                 SeoCrawlRun[]
@@ -3659,6 +3660,89 @@ model CommunicationAuditEvent {
   customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
 
   @@index([customerAccountId, operation, createdAt])
+}
+
+enum CommunicationCampaignStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  APPROVED
+  // Per-recipient CommunicationIntent rows were prepared; sending still flows through intent dispatch gates.
+  ENQUEUED
+  CANCELLED
+  FAILED
+}
+
+enum CommunicationCampaignApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  REVOKED
+}
+
+model CommunicationCampaign {
+  id                   String                      @id @default(cuid())
+  customerAccountId    String
+  managedSiteId        String?
+  createdByUserId      String
+  name                 String
+  channel              CrmConsentChannel
+  purpose              CrmConsentPurpose
+  status               CommunicationCampaignStatus @default(DRAFT)
+  activeRevisionId     String?
+  approvedRevisionId   String?
+  createIdempotencyKey String?                     @unique
+  errorCode            String?
+  createdAt            DateTime                    @default(now())
+  updatedAt            DateTime                    @updatedAt
+
+  customerAccount CustomerAccount                 @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+  revisions       CommunicationCampaignRevision[]
+  approvals       CommunicationCampaignApproval[]
+
+  @@index([customerAccountId, status])
+  @@index([customerAccountId, createdAt])
+}
+
+model CommunicationCampaignRevision {
+  id                 String   @id @default(cuid())
+  campaignId         String
+  revisionNumber     Int
+  contentHash        String
+  subject            String?
+  bodyText           String
+  bodyHtml           String?
+  senderIdentityId   String?
+  audienceContactIds Json
+  contentVersion     String
+  createdByUserId    String
+  createdAt          DateTime @default(now())
+
+  campaign  CommunicationCampaign           @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  approvals CommunicationCampaignApproval[]
+
+  @@unique([campaignId, revisionNumber])
+  @@index([campaignId, contentHash])
+}
+
+model CommunicationCampaignApproval {
+  id             String                              @id @default(cuid())
+  campaignId     String
+  revisionId     String
+  status         CommunicationCampaignApprovalStatus @default(PENDING)
+  approverUserId String?
+  contentHash    String
+  policyVersion  String
+  expiresAt      DateTime
+  decidedAt      DateTime?
+  createdAt      DateTime                            @default(now())
+  updatedAt      DateTime                            @updatedAt
+
+  campaign CommunicationCampaign         @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  revision CommunicationCampaignRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+
+  @@index([campaignId, status])
+  @@index([revisionId])
 }
 
 enum SeoDataState {

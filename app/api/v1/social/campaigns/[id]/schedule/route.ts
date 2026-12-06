@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { isPostizLivePublishingEnabled, isSocialExecutionGatesEnabled } from '@/config/social-marketing'
+import { createPostizSocialPublisher } from '@/lib/platform/providers/postiz-social'
 import { prepareGuardedSchedulingIntentPersist } from '@/lib/platform/social/prepare-guarded-scheduling-persist'
+import { scheduleApprovedSocialCampaignPrisma } from '@/lib/platform/social/scheduling-gateway-prisma'
 import { socialRouteError } from '@/lib/platform/social/http'
 import { requireSocialApiActor, SocialApiError } from '@/lib/platform/social/route-auth'
 import { socialResultHttpStatus } from '@/lib/platform/social/social-api-map'
@@ -11,13 +13,6 @@ export async function POST(request: Request, { params }: Params) {
   try {
     const { id: campaignId } = await params
     const actor = await requireSocialApiActor()
-
-    if (isPostizLivePublishingEnabled()) {
-      return NextResponse.json(
-        { code: 'PENDING_PILOT', message: 'Live scheduling route pending owner activation' },
-        { status: 501 },
-      )
-    }
 
     if (!isSocialExecutionGatesEnabled()) {
       return NextResponse.json(
@@ -48,6 +43,46 @@ export async function POST(request: Request, { params }: Params) {
     const scheduledAt = new Date(body.scheduledAt)
     if (Number.isNaN(scheduledAt.getTime())) {
       return NextResponse.json({ code: 'INVALID_BODY', message: 'scheduledAt is invalid' }, { status: 400 })
+    }
+
+    if (isPostizLivePublishingEnabled()) {
+      const live = await scheduleApprovedSocialCampaignPrisma(createPostizSocialPublisher(), {
+        campaignId,
+        customerAccountId: actor.customerAccountId,
+        actorUserId: actor.userId,
+        channelId: body.channelId,
+        approvalId: body.approvalId,
+        idempotencyKey: body.idempotencyKey,
+        scheduledAt,
+      })
+      if (!live.ok) {
+        return NextResponse.json(
+          {
+            code: live.code,
+            message: live.message,
+            intentPersisted: false,
+            schedulingOccurred: true,
+            publishingOccurred: false,
+          },
+          { status: socialResultHttpStatus(live.code) },
+        )
+      }
+      return NextResponse.json(
+        {
+          campaignId,
+          intentId: live.value.intent.id,
+          publicationId: live.value.publication.id,
+          intentStatus: live.value.intent.status,
+          publicationStatus: live.value.publication.status,
+          externalPostRef: live.value.intent.externalPostRef,
+          intentPersisted: true,
+          schedulingOccurred: true,
+          publishingOccurred: true,
+          code: 'PROVIDER_SCHEDULED',
+          message: 'Post scheduled with provider',
+        },
+        { status: 200 },
+      )
     }
 
     const prep = await prepareGuardedSchedulingIntentPersist({

@@ -9,6 +9,7 @@ import { createGoogleGa4SeoProvider } from '@/lib/platform/providers/google-ga4-
 import { createGoogleGbpSeoProvider } from '@/lib/platform/providers/google-gbp-seo'
 import { createGoogleGscSeoProvider } from '@/lib/platform/providers/google-gsc-seo'
 import { createGooglePlacesSeoProvider } from '@/lib/platform/providers/google-places-seo'
+import { createGatedGscTransport } from '@/lib/platform/seo/gsc-fetch-transport'
 import { createTwilioSmsProvider } from '@/lib/platform/providers/twilio-sms'
 import { createResendEmailProvider } from '@/lib/platform/providers/resend-email'
 import type {
@@ -80,10 +81,9 @@ const googleSeoAggregate: SeoSourceProvider = candidate({
 })
 
 const googleGsc = createGoogleGscSeoProvider({
+  // Lazy gate: live Search Console HTTP only when ANALYTICS_GSC_LIVE_TRANSPORT_ENABLED is on at call time.
   transport: {
-    async postJson() {
-      return { status: 503, json: {}, errorMessage: 'Live GSC transport disabled in SEO-07' }
-    },
+    postJson: (input) => createGatedGscTransport().postJson(input),
   },
   resolveConnection: async () => null,
   resolveAccessTokenRef: async () => null,

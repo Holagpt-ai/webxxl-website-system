@@ -6,13 +6,14 @@ import { buildModuleHandoff } from '@/lib/platform/customer-dashboard/module-han
 import { LOCAL_SEO_WORKSPACES } from '@/lib/platform/seo/local-seo-workspaces'
 
 describe('Batch 13 SEO local intelligence HTTP', () => {
-  it('defines Google OAuth handoff contract without live OAuth start', () => {
+  it('gates Google OAuth handoff availability on SEO_GOOGLE_OAUTH_ENABLED (default off)', () => {
     const src = readFileSync(
       join(process.cwd(), 'lib/platform/google/oauth-handoff-contract.ts'),
       'utf8',
     )
-    expect(src).toContain('oauthConnectionEnabled: false')
-    expect(src).toContain('oauthStartAvailable: false')
+    expect(src).toContain('isSeoGoogleOauthEnabled()')
+    expect(src).toContain('oauthStartAvailable = blockedReason === undefined')
+    expect(src).toContain("blockedReason = 'SEO_GOOGLE_OAUTH_ENABLED is false'")
   })
 
   it('wraps SEO connections with authorization contract', () => {
