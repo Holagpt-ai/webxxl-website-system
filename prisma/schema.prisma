@@ -566,6 +566,8 @@ model CustomerAccount {
   communicationQuotes          CommunicationQuote[]
   communicationIntents         CommunicationIntent[]
   communicationAuditEvents       CommunicationAuditEvent[]
+  communicationCampaigns         CommunicationCampaign[]
+  googleProviderOAuthBundles     GoogleProviderOAuthBundle[]
   siteAnalyticsConnections     SiteAnalyticsConnection[]
   seoSiteProfiles              SeoSiteProfile[]
   seoCrawlRuns                 SeoCrawlRun[]
@@ -988,6 +990,7 @@ model ManagedSite {
   analyticsSiteCaptureCredentials AnalyticsSiteCaptureCredential[]
   managedSiteLeadIntakeCredentials ManagedSiteLeadIntakeCredential[]
   managedSiteLeads                 ManagedSiteLead[]
+  googleProviderOAuthBundles       GoogleProviderOAuthBundle[]
 
   @@index([customerAccountId])
   @@index([projectId])
@@ -3568,6 +3571,9 @@ model CommunicationIntent {
   senderIdentityId  String?
   status            CommunicationIntentStatus @default(DRAFT)
   contentHash       String
+  contentVersion    String?
+  policyVersion     String?
+  approvedMessageDigest String?
   policyDecision    String
   dataClassification CommsDataClassification  @default(GENERAL_BUSINESS)
   approvalRequired  Boolean                   @default(true)
@@ -3579,6 +3585,7 @@ model CommunicationIntent {
   recipients      CommunicationRecipient[]
   approvals       CommunicationApproval[]
   dispatchAttempts CommunicationDispatchAttempt[]
+  dispatchClaim    CommunicationIntentDispatchClaim?
   providerEvents  CommunicationProviderEvent[]
 
   @@index([customerAccountId, status])
@@ -3630,6 +3637,27 @@ model CommunicationDispatchAttempt {
   @@index([customerAccountId, status])
 }
 
+model CommunicationIntentDispatchClaim {
+  intentId          String   @id
+  customerAccountId String
+  idempotencyKey    String   @unique
+  createdAt         DateTime @default(now())
+
+  intent CommunicationIntent @relation(fields: [intentId], references: [id], onDelete: Restrict)
+
+  @@index([customerAccountId])
+}
+
+model MarketingStudioQuotaCounter {
+  customerAccountId String
+  periodKey         String
+  operation         String
+  usedUnits         Int      @default(0)
+  updatedAt         DateTime @updatedAt
+
+  @@id([customerAccountId, periodKey, operation])
+}
+
 model CommunicationProviderEvent {
   id                String   @id @default(cuid())
   intentId          String?
@@ -3659,6 +3687,89 @@ model CommunicationAuditEvent {
   customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
 
   @@index([customerAccountId, operation, createdAt])
+}
+
+enum CommunicationCampaignStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  APPROVED
+  // Per-recipient CommunicationIntent rows were prepared; sending still flows through intent dispatch gates.
+  ENQUEUED
+  CANCELLED
+  FAILED
+}
+
+enum CommunicationCampaignApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  REVOKED
+}
+
+model CommunicationCampaign {
+  id                   String                      @id @default(cuid())
+  customerAccountId    String
+  managedSiteId        String?
+  createdByUserId      String
+  name                 String
+  channel              CrmConsentChannel
+  purpose              CrmConsentPurpose
+  status               CommunicationCampaignStatus @default(DRAFT)
+  activeRevisionId     String?
+  approvedRevisionId   String?
+  createIdempotencyKey String?                     @unique
+  errorCode            String?
+  createdAt            DateTime                    @default(now())
+  updatedAt            DateTime                    @updatedAt
+
+  customerAccount CustomerAccount                 @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+  revisions       CommunicationCampaignRevision[]
+  approvals       CommunicationCampaignApproval[]
+
+  @@index([customerAccountId, status])
+  @@index([customerAccountId, createdAt])
+}
+
+model CommunicationCampaignRevision {
+  id                 String   @id @default(cuid())
+  campaignId         String
+  revisionNumber     Int
+  contentHash        String
+  subject            String?
+  bodyText           String
+  bodyHtml           String?
+  senderIdentityId   String?
+  audienceContactIds Json
+  contentVersion     String
+  createdByUserId    String
+  createdAt          DateTime @default(now())
+
+  campaign  CommunicationCampaign           @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  approvals CommunicationCampaignApproval[]
+
+  @@unique([campaignId, revisionNumber])
+  @@index([campaignId, contentHash])
+}
+
+model CommunicationCampaignApproval {
+  id             String                              @id @default(cuid())
+  campaignId     String
+  revisionId     String
+  status         CommunicationCampaignApprovalStatus @default(PENDING)
+  approverUserId String?
+  contentHash    String
+  policyVersion  String
+  expiresAt      DateTime
+  decidedAt      DateTime?
+  createdAt      DateTime                            @default(now())
+  updatedAt      DateTime                            @updatedAt
+
+  campaign CommunicationCampaign         @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  revision CommunicationCampaignRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+
+  @@index([campaignId, status])
+  @@index([revisionId])
 }
 
 enum SeoDataState {
@@ -3736,6 +3847,34 @@ model SiteAnalyticsConnection {
 
   @@unique([managedSiteId, provider, propertyRef])
   @@index([customerAccountId, provider, dataState])
+}
+
+model OAuthStateNonce {
+  id        String   @id
+  purpose   String
+  nonce     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model GoogleProviderOAuthBundle {
+  id                String    @id @default(cuid())
+  customerAccountId String
+  managedSiteId     String
+  propertyRef       String
+  ciphertext        String
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+  managedSite     ManagedSite     @relation(fields: [managedSiteId], references: [id], onDelete: Restrict)
+
+  @@unique([customerAccountId, managedSiteId, propertyRef])
+  @@index([customerAccountId, managedSiteId])
 }
 
 model SeoSiteProfile {

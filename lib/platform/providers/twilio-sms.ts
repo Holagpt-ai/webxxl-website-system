@@ -7,9 +7,23 @@ function notConfigured<T>(message: string): ProviderResult<T> {
   return { ok: false, code: 'NOT_CONFIGURED', message }
 }
 
+function resolveTwilioAccountSid(accountSidRef?: string): string | null {
+  const direct = process.env.TWILIO_ACCOUNT_SID?.trim()
+  if (direct) return direct
+  if (accountSidRef?.startsWith('env:')) {
+    return process.env[accountSidRef.slice('env:'.length)]?.trim() || null
+  }
+  return null
+}
+
+function resolveTwilioAuthToken(): string | null {
+  return process.env.TWILIO_AUTH_TOKEN?.trim() || null
+}
+
 export function createTwilioSmsProvider(options?: {
   transport?: HttpJsonTransport
   accountSidRef?: string
+  allowLiveTransport?: boolean
 }): SmsProvider & MessagingSmsAdapter {
   const transport = options?.transport
 
@@ -68,16 +82,74 @@ export function createTwilioSmsProvider(options?: {
           typeof response.json === 'object' && response.json && 'sid' in response.json
             ? String((response.json as { sid: string }).sid)
             : undefined
+        const uncertain = response.status === 408 || response.status === 504 || response.status >= 500
         return {
           ok: true,
           value: {
-            status: response.status >= 200 && response.status < 300 ? 'ACCEPTED' : 'FAILED',
+            status: uncertain
+              ? 'UNKNOWN'
+              : response.status >= 200 && response.status < 300
+                ? 'ACCEPTED'
+                : 'FAILED',
             fromRef: input.senderRef,
             to: input.to,
             body: input.body,
             segmentEstimate: estimate.value.estimatedUnits,
             externalRequest,
             externalMessageRef: sid,
+            rateMetadata: {
+              rateVersion: estimate.value.rateVersion,
+              creditsEstimate: estimate.value.estimatedTotalCredits,
+            },
+          },
+        }
+      }
+
+      if (options?.allowLiveTransport) {
+        const accountSid = resolveTwilioAccountSid(options.accountSidRef)
+        const authToken = resolveTwilioAuthToken()
+        if (!accountSid || !authToken) {
+          return notConfigured('Twilio live credentials not configured')
+        }
+        const credentials = Buffer.from(`${accountSid}:${authToken}`).toString('base64')
+        const body = new URLSearchParams({
+          To: input.to,
+          From: input.senderRef,
+          Body: input.body,
+        })
+        if (input.messagingTenantRef) {
+          body.set('MessagingServiceSid', input.messagingTenantRef)
+        }
+        let res: Response
+        try {
+          res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Basic ${credentials}`,
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body,
+          })
+        } catch {
+          return { ok: false, code: 'UNKNOWN', message: 'Twilio request failed' }
+        }
+        const json = (await res.json()) as { sid?: string }
+        if (res.status === 408 || res.status === 504 || res.status >= 500) {
+          return { ok: false, code: 'UNKNOWN', message: 'Twilio response uncertain' }
+        }
+        if (res.status >= 400) {
+          return { ok: false, code: 'DENIED', message: `Twilio rejected message (${res.status})` }
+        }
+        return {
+          ok: true,
+          value: {
+            status: 'ACCEPTED',
+            fromRef: input.senderRef,
+            to: input.to,
+            body: input.body,
+            segmentEstimate: estimate.value.estimatedUnits,
+            externalRequest,
+            externalMessageRef: json.sid,
             rateMetadata: {
               rateVersion: estimate.value.rateVersion,
               creditsEstimate: estimate.value.estimatedTotalCredits,

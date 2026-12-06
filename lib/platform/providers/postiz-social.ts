@@ -45,7 +45,11 @@ export type PostizIntegrationView = {
   providerIdentifier: string
 }
 
-function resolveApiKey(secretResolver: (ref: string) => string | null): string | null {
+function resolveApiKey(
+  secretResolver: (ref: string) => string | null,
+  apiKeyOverride?: string,
+): string | null {
+  if (apiKeyOverride?.trim()) return apiKeyOverride.trim()
   const ref = postizApiSecretRef()
   if (ref?.startsWith('env:')) {
     const envName = ref.slice('env:'.length)
@@ -70,18 +74,20 @@ function platformSettings(platform: SocialPlatformKey): Record<string, unknown> 
 export function createPostizSocialPublisher(options?: {
   transport?: PostizHttpTransport
   secretResolver?: (ref: string) => string | null
+  apiKeyOverride?: string
   /** Vitest-only: mock transport tests bypass backend env gates. */
   ignoreEnvGates?: boolean
 }): PostizSocialPublisher {
   const transport = options?.transport ?? createFetchPostizTransport(postizApiBaseUrl())
   const secretResolver = options?.secretResolver ?? (() => null)
+  const apiKeyOverride = options?.apiKeyOverride
 
   return {
     async listIntegrations() {
       if (!options?.ignoreEnvGates && !isPostizApiEnabled()) {
         return { ok: false, code: 'NOT_CONFIGURED', message: 'POSTIZ_API_ENABLED is false' }
       }
-      const apiKey = resolveApiKey(secretResolver)
+      const apiKey = resolveApiKey(secretResolver, apiKeyOverride)
       if (!apiKey) {
         return { ok: false, code: 'NOT_CONFIGURED', message: 'Postiz API credentials not configured' }
       }
@@ -114,7 +120,7 @@ export function createPostizSocialPublisher(options?: {
           message: 'Postiz live publishing disabled',
         }
       }
-      const apiKey = resolveApiKey(secretResolver)
+      const apiKey = resolveApiKey(secretResolver, apiKeyOverride)
       if (!apiKey) {
         return { ok: false, code: 'NOT_CONFIGURED', message: 'Postiz API credentials not configured' }
       }
@@ -161,7 +167,7 @@ export function createPostizSocialPublisher(options?: {
       if (!options?.ignoreEnvGates && !isPostizApiEnabled()) {
         return { ok: false, code: 'NOT_CONFIGURED', message: 'POSTIZ_API_ENABLED is false' }
       }
-      const apiKey = resolveApiKey(secretResolver)
+      const apiKey = resolveApiKey(secretResolver, apiKeyOverride)
       if (!apiKey) {
         return { ok: false, code: 'NOT_CONFIGURED', message: 'Postiz API credentials not configured' }
       }

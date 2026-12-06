@@ -29,6 +29,11 @@ export function isSocialAutomatedApprovalEnabled(): boolean {
   return envFlag('SOCIAL_AUTOMATED_APPROVAL_ENABLED', false)
 }
 
+/** Customer OAuth connect to external social channels (delegated Postiz connect URL). */
+export function isSocialOAuthConnectEnabled(): boolean {
+  return envFlag('SOCIAL_OAUTH_CONNECT_ENABLED', false)
+}
+
 export function postizApiBaseUrl(): string {
   const explicit = process.env.POSTIZ_API_BASE_URL?.trim()
   if (explicit) return explicit.replace(/\/$/, '')

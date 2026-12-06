@@ -1,4 +1,6 @@
 import { isGoogleProviderReadinessEnabled } from '@/config/google-integration'
+import { isSeoGoogleOauthEnabled } from '@/config/seo-backend'
+import { isGoogleSeoOAuthSource } from '@/lib/platform/google/oauth-connect-service'
 import { assessGoogleSiteReadiness } from '@/lib/platform/google/readiness-assess'
 import { loadGoogleConnectionsForAccount } from '@/lib/platform/google/prisma-load'
 import type { GoogleAnalyticsProviderKey } from '@/lib/platform/google/types'
@@ -6,7 +8,9 @@ import type { GoogleAnalyticsProviderKey } from '@/lib/platform/google/types'
 export type GoogleOAuthHandoffProviderRow = {
   provider: GoogleAnalyticsProviderKey
   readinessState: string
-  oauthStartAvailable: false
+  /** True only for a supported provider with SEO_GOOGLE_OAUTH_ENABLED on and readiness not blocked. */
+  oauthStartAvailable: boolean
+  connectPath?: string
   blockedReason?: string
   readinessAssessPath: string
   assessOperationPath: string
@@ -16,7 +20,8 @@ export type GoogleOAuthHandoffContract = {
   managedSiteId: string
   customerAccountId: string
   assessedAt: string
-  oauthConnectionEnabled: false
+  /** Mirrors SEO_GOOGLE_OAUTH_ENABLED; per-provider availability is on each row. */
+  oauthConnectionEnabled: boolean
   oauthStartDeferredReason: string
   readinessModuleEnabled: boolean
   providers: GoogleOAuthHandoffProviderRow[]
@@ -42,6 +47,7 @@ export async function buildGoogleOAuthHandoffContract(input: {
   })
 
   const basePath = `/api/v1/seo/sites/${input.managedSiteId}/google`
+  const oauthConnectionEnabled = isSeoGoogleOauthEnabled()
   const providers: GoogleOAuthHandoffProviderRow[] = readiness.providers.map((row) => {
     let blockedReason: string | undefined
     if (!row.platformFlags.oauthEnabled) {
@@ -50,21 +56,30 @@ export async function buildGoogleOAuthHandoffContract(input: {
       blockedReason = 'Provider readiness blocked'
     } else if (row.readinessState === 'NOT_SUPPORTED') {
       blockedReason = 'Provider ingest not supported in current release'
+    } else if (!isGoogleSeoOAuthSource(row.provider.toLowerCase())) {
+      blockedReason = 'Provider OAuth connect is not supported in current release'
     }
+    const oauthStartAvailable = blockedReason === undefined
     return {
       provider: row.provider as GoogleAnalyticsProviderKey,
       readinessState: row.readinessState,
-      oauthStartAvailable: false,
+      oauthStartAvailable,
+      connectPath: oauthStartAvailable ? `/api/v1/seo/sites/${input.managedSiteId}/connect/${row.provider.toLowerCase()}` : undefined,
       blockedReason,
       readinessAssessPath: `${basePath}/readiness`,
       assessOperationPath: `${basePath}/readiness/assess`,
     }
   })
 
-  const limitations = [
-    'Customer OAuth start is not exposed; owner authorization is required before live Google connection.',
-    'Use readiness GET and bounded assess POST for stored connection state only.',
-  ]
+  const limitations = oauthConnectionEnabled
+    ? [
+        'Google Search Console connect is available; credentials are bound by opaque secret reference only.',
+        'Use readiness GET and bounded assess POST for stored connection state.',
+      ]
+    : [
+        'Customer OAuth start is not exposed; owner authorization is required before live Google connection.',
+        'Use readiness GET and bounded assess POST for stored connection state only.',
+      ]
   if (!isGoogleProviderReadinessEnabled()) {
     limitations.unshift('GOOGLE_PROVIDER_READINESS_ENABLED is false for this deployment.')
   }
@@ -73,9 +88,10 @@ export async function buildGoogleOAuthHandoffContract(input: {
     managedSiteId: input.managedSiteId,
     customerAccountId: input.customerAccountId,
     assessedAt: readiness.assessedAt,
-    oauthConnectionEnabled: false,
-    oauthStartDeferredReason:
-      'Google OAuth connect HTTP is owner-gated. Readiness contracts document provider state without starting OAuth.',
+    oauthConnectionEnabled,
+    oauthStartDeferredReason: oauthConnectionEnabled
+      ? 'Google OAuth connect is enabled for supported providers (Search Console).'
+      : 'Google OAuth connect HTTP is owner-gated. Readiness contracts document provider state without starting OAuth.',
     readinessModuleEnabled: isGoogleProviderReadinessEnabled(),
     providers,
     limitations,

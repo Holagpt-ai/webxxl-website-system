@@ -14,6 +14,8 @@ import { isWorkflowExternalEffectsEnabled } from '@/config/workflow-backend'
 import { prepareAnalyticsProviderSync } from '@/lib/platform/analytics/ingestion/sync-intent'
 import { upsertAnalyticsSyncRun } from '@/lib/platform/analytics/ingestion/sync-run-persist'
 import { runGscProviderIngest, noopGscTransport, type GscIngestDeps } from '@/lib/platform/analytics/ingestion/gsc-ingest'
+import { resolveGoogleAccessTokenFromSecretRef } from '@/lib/platform/google/token-resolver'
+import { createGatedGscTransport } from '@/lib/platform/seo/gsc-fetch-transport'
 import type { SeoAnalyticsProvider } from '@prisma/client'
 
 export type ProviderIngestScope = {
@@ -193,12 +195,13 @@ export async function runAnalyticsProviderIngest(
       })
     }
     const gscDeps: GscIngestDeps = {
-      transport: deps.gsc?.transport ?? noopGscTransport,
+      // Injected transport wins (tests). Otherwise use the live transport only when the flag is on.
+      transport:
+        deps.gsc?.transport ??
+        (isAnalyticsGscLiveTransportEnabled() ? createGatedGscTransport() : noopGscTransport),
       resolveAccessTokenRef:
         deps.gsc?.resolveAccessTokenRef ??
-        (async () => {
-          return null
-        }),
+        (async ({ secretRef }) => resolveGoogleAccessTokenFromSecretRef(secretRef)),
     }
     return runGscProviderIngest(scope, gscDeps)
   }

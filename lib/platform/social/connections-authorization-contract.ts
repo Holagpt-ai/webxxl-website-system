@@ -3,6 +3,7 @@ import {
   isPostizLivePublishingEnabled,
   isSocialExecutionGatesEnabled,
   isSocialMarketingEnabled,
+  isSocialOAuthConnectEnabled,
 } from '@/config/social-marketing'
 import type { BusinessSocialConnection, SocialChannelConnectionState } from '@prisma/client'
 
@@ -11,7 +12,7 @@ export type SocialConnectionAuthorizationRow = {
   platform: string
   displayName: string
   connectionState: SocialChannelConnectionState
-  oauthConnectAvailable: false
+  oauthConnectAvailable: boolean
   authorizationState: 'CONNECTED' | 'PENDING' | 'REVOKED' | 'UNAVAILABLE'
   dispatchAllowed: false
   blockReason?: string
@@ -23,8 +24,9 @@ export type SocialConnectionsAuthorizationContract = {
   executionGatesEnabled: boolean
   livePublishingEnabled: boolean
   postizApiEnabled: boolean
-  oauthConnectEnabled: false
+  oauthConnectEnabled: boolean
   oauthConnectDeferredReason: string
+  oauthStartPath: '/api/v1/social/connections/oauth/start'
   providerReadinessPath: '/api/v1/social/provider-readiness'
   rows: SocialConnectionAuthorizationRow[]
 }
@@ -49,6 +51,7 @@ export function buildSocialConnectionsAuthorizationContract(
   connections: BusinessSocialConnection[],
 ): SocialConnectionsAuthorizationContract {
   const moduleEnabled = isSocialMarketingEnabled()
+  const oauthConnectEnabled = isSocialOAuthConnectEnabled()
   const rows: SocialConnectionAuthorizationRow[] = connections.map((row) => {
     const authState = authorizationState(row.connectionState)
     const reason = blockReason(row.connectionState)
@@ -57,7 +60,7 @@ export function buildSocialConnectionsAuthorizationContract(
       platform: row.platform,
       displayName: row.displayName,
       connectionState: row.connectionState,
-      oauthConnectAvailable: false,
+      oauthConnectAvailable: oauthConnectEnabled && isPostizApiEnabled() && authState !== 'CONNECTED',
       authorizationState: authState,
       dispatchAllowed: false,
       blockReason: authState === 'CONNECTED' ? reason : reason,
@@ -70,9 +73,11 @@ export function buildSocialConnectionsAuthorizationContract(
     executionGatesEnabled: isSocialExecutionGatesEnabled(),
     livePublishingEnabled: isPostizLivePublishingEnabled(),
     postizApiEnabled: isPostizApiEnabled(),
-    oauthConnectEnabled: false,
-    oauthConnectDeferredReason:
-      'External provider OAuth connect remains owner-gated; use provider-readiness and stored connections only.',
+    oauthConnectEnabled,
+    oauthConnectDeferredReason: oauthConnectEnabled
+      ? 'OAuth start available when POSTIZ_API_ENABLED and workspace mapping exist.'
+      : 'Set SOCIAL_OAUTH_CONNECT_ENABLED=true after owner authorizes external connect.',
+    oauthStartPath: '/api/v1/social/connections/oauth/start',
     providerReadinessPath: '/api/v1/social/provider-readiness',
     rows,
   }

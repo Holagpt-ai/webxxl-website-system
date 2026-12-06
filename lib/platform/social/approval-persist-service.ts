@@ -188,6 +188,55 @@ export async function decideSocialCampaignApprovalPersist(input: {
   }
 }
 
+/** Optimistic-lock approval consumption safe under concurrent schedulers. */
+export async function consumeSocialApprovalForSchedulingAtomic(
+  tx: Pick<typeof prisma, 'socialCampaignApproval'>,
+  input: {
+    approvalId: string
+    campaignId: string
+    revisionId: string
+    contentHash: string
+  },
+): Promise<SocialResult<{ approvalId: string; useCount: number }>> {
+  const approval = await tx.socialCampaignApproval.findFirst({
+    where: { id: input.approvalId, campaignId: input.campaignId },
+  })
+  if (!approval) return { ok: false, code: 'FORGED_APPROVAL', message: 'Approval not found' }
+  if (approval.revisionId !== input.revisionId) {
+    return { ok: false, code: 'APPROVAL_REVISION_MISMATCH', message: 'Approval revision mismatch' }
+  }
+  if (approval.contentHash !== input.contentHash) {
+    return { ok: false, code: 'APPROVAL_CONTENT_CHANGED', message: 'Approved content was modified' }
+  }
+  if (approval.status !== 'APPROVED') {
+    return { ok: false, code: 'APPROVAL_INVALID', message: 'Approval not active' }
+  }
+  if (approval.expiresAt <= new Date()) {
+    await tx.socialCampaignApproval.update({
+      where: { id: approval.id },
+      data: { status: 'EXPIRED' },
+    })
+    return { ok: false, code: 'APPROVAL_EXPIRED', message: 'Approval expired' }
+  }
+  if (approval.useCount >= approval.maxUses) {
+    return { ok: false, code: 'APPROVAL_EXHAUSTED', message: 'Approval use limit reached' }
+  }
+  const consumed = await tx.socialCampaignApproval.updateMany({
+    where: {
+      id: approval.id,
+      status: 'APPROVED',
+      useCount: approval.useCount,
+      revisionId: input.revisionId,
+      contentHash: input.contentHash,
+    },
+    data: { useCount: { increment: 1 } },
+  })
+  if (consumed.count !== 1) {
+    return { ok: false, code: 'APPROVAL_CONFLICT', message: 'Approval consumption conflict; retry or reconcile' }
+  }
+  return { ok: true, value: { approvalId: approval.id, useCount: approval.useCount + 1 } }
+}
+
 export async function verifySocialApprovalForSchedulingPrisma(input: {
   approvalId: string
   campaignId: string
@@ -219,10 +268,12 @@ export async function verifySocialApprovalForSchedulingPrisma(input: {
     return { ok: false, code: 'APPROVAL_EXHAUSTED', message: 'Approval use limit reached' }
   }
   if (input.consumeUse !== false) {
-    await prisma.socialCampaignApproval.update({
-      where: { id: approval.id },
-      data: { useCount: { increment: 1 } },
-    })
+    const consumed = await consumeSocialApprovalForSchedulingAtomic(prisma, input)
+    if (!consumed.ok) return consumed
+    return {
+      ok: true,
+      value: { approvalId: approval.id, status: approval.status, useCount: consumed.value.useCount },
+    }
   }
   return {
     ok: true,

@@ -1,5 +1,11 @@
-import { isCommunicationsOutboundEnabled, isCommsIntegrationGatesEnabled, isSmsSendEnabled } from '@/config/comms-backend'
+import {
+  isCommunicationsOutboundEnabled,
+  isCommsIntegrationGatesEnabled,
+  isEmailSendEnabled,
+  isSmsSendEnabled,
+} from '@/config/comms-backend'
 import { commsProviderDispatchBlocked } from '@/lib/platform/comms/execution-gates'
+import { dispatchCommunicationIntent, type DispatchCommunicationInput } from '@/lib/platform/comms/dispatch-service'
 import { prisma } from '@/lib/db'
 import { evaluateChatwootDirectSendBypass, evaluateCommunicationPolicy } from '@/lib/platform/comms/policy-engine'
 import { buildCommunicationContentHash } from '@/lib/platform/comms/intent-hash'
@@ -197,11 +203,16 @@ export async function prepareCommunicationIntent(input: {
   return { ok: true, value: { intentId: intent.id, status: intent.status, policyDecision } }
 }
 
-/** All billable sends remain blocked in COMMS-06 (no wallet debit, no transport). */
+/**
+ * Dispatch entrypoint. Sends stay blocked (no wallet debit, no transport) unless the integration gates and
+ * outbound flags are on, in which case the call delegates to the guarded dispatch-service.
+ */
 export async function attemptGatewayDispatch(input: {
   intentId: string
   customerAccountId: string
   idempotencyKey: string
+  /** Required only when outbound flags are on and delegation to dispatch-service occurs. */
+  delegate?: Omit<DispatchCommunicationInput, 'customerAccountId' | 'intentId' | 'idempotencyKey'>
 }): Promise<CommsResult<{ status: string }>> {
   const intent = await prisma.communicationIntent.findFirst({
     where: { id: input.intentId, customerAccountId: input.customerAccountId },
@@ -220,7 +231,7 @@ export async function attemptGatewayDispatch(input: {
     })
     return { ok: true, value: { status: 'BLOCKED' } }
   }
-  if (!isCommunicationsOutboundEnabled() || !isSmsSendEnabled()) {
+  if (!isCommunicationsOutboundEnabled() || (!isSmsSendEnabled() && !isEmailSendEnabled())) {
     await prisma.communicationDispatchAttempt.create({
       data: {
         intentId: intent.id,
@@ -232,7 +243,17 @@ export async function attemptGatewayDispatch(input: {
     })
     return { ok: true, value: { status: 'BLOCKED' } }
   }
-  return { ok: false, code: 'NOT_CONFIGURED', message: 'Live dispatch not activated in COMMS-06' }
+  if (!input.delegate) {
+    return { ok: false, code: 'VALIDATION', message: 'Dispatch requires actor, content version and message content' }
+  }
+  const dispatched = await dispatchCommunicationIntent({
+    ...input.delegate,
+    customerAccountId: input.customerAccountId,
+    intentId: input.intentId,
+    idempotencyKey: input.idempotencyKey,
+  })
+  if (!dispatched.ok) return dispatched
+  return { ok: true, value: { status: dispatched.value.status } }
 }
 
 export function denyChatwootNativeBillableSend(): CommsResult<{ allowed: false; decision: string }> {
