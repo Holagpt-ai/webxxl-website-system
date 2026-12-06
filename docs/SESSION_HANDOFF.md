@@ -1,21 +1,33 @@
 # WebXXL — Session Handoff
 
-**Compiled:** 2026-11-24 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `2c770628d5355463a88f9752a9948e9400e0e09f` · **PR #152 MERGED** (Batch 15); **PR #151 MERGED** (Batch 14); **PR #153** owner review (consolidated 10A–14 UI)
+**Compiled:** 2026-12-06 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `5c5a2e0e611e028e43f8099bca04cc671d7dc0ca` · **#154** and **#153** MERGED on `main`; technical closeout branch awaiting owner review
 
 ## Canonical checkpoint (six-field)
 
 | # | Field | Value |
 |---|---|---|
-| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21: staff-authenticated Production `GET /api/v1/admin/operations/database-verification` → `VERIFIED_PRODUCTION`, migration ledger **40**, ADMIN dashboard operational on `https://www.webbxxl.com`. Evidence: [`RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md`](RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md). GitHub `main` **`2c770628d5355463a88f9752a9948e9400e0e09f`** (PR **#152** MERGED Batch 15; PR **#151** MERGED Batch 14). Consolidated Batches **10A–14** customer UI delivered on `v0/batch-10-14-ui` — **IN PR** (Cursor integration). Authenticated EN/ES customer matrix still **NOT VERIFIED** (**AUTH-STAGING-8C** deferred). |
-| 2 | GitHub SHA, branch, active PR | GitHub `main` **`2c770628d5355463a88f9752a9948e9400e0e09f`**. [PR **#153**](https://github.com/Holagpt-ai/webxxl-website-system/pull/153) branch `feat/consolidated-batch-10-14-ui-integration` — consolidated v0 Batches **10A–14** UI — **IN PR**. |
-| 3 | Production deployment | Last independently recorded GitHub Production deployment **`7952960484`** @ `ef5776e4129a835cc7df72ebc1d00d04092c00a2`, Vercel **success** 2026-11-20T21:29:14Z ([status](https://vercel.com/tone4real-7828s-projects/webxxl-website-system/NXefwAmMRYaXDEMPXJ5nVjoBxK75)). Post-#152 production SHA **UNVERIFIED**. Step 6A runtime DB identity **VERIFIED**; providers/flags/activation **not** verified. |
-| 4 | Last updated | 2026-11-24 |
-| 5 | Next task / responsible platform | **Owner:** review consolidated **10A–14** UI integration PR (do not merge without authorization). **After merge:** **AUTH-STAGING-8C** final acceptance prep on updated `main`. |
-| 6 | Open blocker / gate IDs | **RELEASE-001** runtime DB **VERIFIED** (Step 6A); production migrations **40/40** (Batch 10A migration **not applied**); **AUTH-STAGING-8C / ISSUE-105-QA** outstanding (deferred per owner until source completion); **POLICY-SUB-001** open. Provider activation / live sends / payments / DNS **not authorized**. **OPEN-014** primary domain **`webbxxl.com`** resolved; service subdomains open. |
+| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21: staff-authenticated Production `GET /api/v1/admin/operations/database-verification` → `VERIFIED_PRODUCTION`, migration ledger **40**, ADMIN dashboard operational on `https://www.webbxxl.com`. Evidence: [`RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md`](RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md). GitHub `main` **`5c5a2e0e611e028e43f8099bca04cc671d7dc0ca`** (PR **#154** MERGED legal; PR **#153** MERGED consolidated UI; PR **#152** Batch 15). Production deploy **`8264939222`** @ `5c5a2e0` **success** 2026-12-03. Authenticated EN/ES customer matrix **NOT VERIFIED** — **AUTH-STAGING-8C** pending. Remaining technical test closeout **IN PR**. |
+| 2 | GitHub SHA, branch, active PR | GitHub `main` **`5c5a2e0e611e028e43f8099bca04cc671d7dc0ca`**. Active implementation PR: **`feat/remaining-technical-closeout-2026-12-06`** (tests + continuity sync). Final release stabilization: [`FINAL-RELEASE-STABILIZATION-2026-11-24.md`](FINAL-RELEASE-STABILIZATION-2026-11-24.md). |
+| 3 | Production deployment | GitHub Production deployment **`8264939222`** @ `5c5a2e0e611e028e43f8099bca04cc671d7dc0ca`, Vercel **success** 2026-12-03T18:17:12Z (post-#154). Prior **`8036279476`** @ `f52ed8f` (post-#153). Migration ledger **40/40**; Batch **10A** migrate **not applied**. Providers/flags **not verified**. |
+| 4 | Last updated | 2026-12-06 |
+| 5 | Next task / responsible platform | **Owner:** merge technical closeout PR when satisfied; then **AUTH-STAGING-8C** @ `5c5a2e0`. **Separate authorization:** provider integration gates (**INT-GAP-*** in [`ISSUE_REGISTER.md`](ISSUE_REGISTER.md)); Batch **10A** production migrate. |
+| 6 | Open blocker / gate IDs | **RELEASE-001** runtime DB **VERIFIED** (Step 6A); production migrations **40/40** (Batch 10A **not applied**); **AUTH-STAGING-8C / ISSUE-105-QA** outstanding; **POLICY-SUB-001** open. **INT-GAP-SOCIAL / SEO / COMMS / AI / COMMERCE** — deferred until owner activation assignment. Provider activation / live sends / payments / DNS **not authorized**. **OPEN-014** primary domain **`webbxxl.com`** resolved. |
 
-## 2026-11-24 — Consolidated Batches 10A–14 customer UI (IN PR)
+## 2026-12-06 — Remaining technical closeout (IN PR)
 
-[`BATCH10-14-V0-CONSOLIDATED-INTEGRATION.md`](BATCH10-14-V0-CONSOLIDATED-INTEGRATION.md). v0 head `1f15968092e1d0b9be79466a0614b21c0b66a105`.
+Branch `feat/remaining-technical-closeout-2026-12-06`: three Vitest fixes + continuity reconciliation from `docs/final-release-stabilization-2026-11-24` through `5c5a2e0`. ADR not required.
+
+## 2026-12-03 — PR #154 legal (MERGED)
+
+[PR **#154**](https://github.com/Holagpt-ai/webxxl-website-system/pull/154) @ `5c5a2e0`. YouTube/Google user-data section in `content/legal.ts`.
+
+## 2026-11-24 — Final release stabilization
+
+[`FINAL-RELEASE-STABILIZATION-2026-11-24.md`](FINAL-RELEASE-STABILIZATION-2026-11-24.md).
+
+## 2026-11-24 — Consolidated Batches 10A–14 customer UI (MERGED)
+
+[PR **#153**](https://github.com/Holagpt-ai/webxxl-website-system/pull/153) @ `f52ed8f`. [`BATCH10-14-V0-CONSOLIDATED-INTEGRATION.md`](BATCH10-14-V0-CONSOLIDATED-INTEGRATION.md).
 
 ## 2026-11-24 — Batch 15 API auth & entitlement alignment (MERGED)
 

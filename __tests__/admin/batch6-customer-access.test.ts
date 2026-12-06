@@ -144,7 +144,7 @@ vi.mock('@/lib/portal/authz', () => ({
 vi.mock('@/lib/db', () => ({ prisma: hoisted.prisma }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/headers', () => ({
-  cookies: vi.fn(() => ({ get: vi.fn(), set: vi.fn() })),
+  cookies: vi.fn(async () => ({ get: vi.fn(), set: vi.fn(), delete: vi.fn() })),
 }))
 vi.mock('@/auth', () => ({ signIn }))
 vi.mock('@/lib/portal/customer-invite-mail', () => ({ sendCustomerInvitationMagicLink }))
@@ -358,6 +358,19 @@ describe('batch6 invite and membership actions', () => {
 })
 
 describe('batch6 authorization scoping and login', () => {
+  beforeEach(() => {
+    hoisted.prisma.customerMembership.findUnique.mockImplementation(
+      async ({ where }: { where: { id?: string; userId_customerAccountId?: { userId: string; customerAccountId: string } } }) => {
+        if (where.id) return hoisted.memberships.find((m) => m.id === where.id) ?? null
+        if (where.userId_customerAccountId) {
+          const { userId, customerAccountId } = where.userId_customerAccountId
+          return hoisted.memberships.find((m) => m.userId === userId && m.customerAccountId === customerAccountId) ?? null
+        }
+        return null
+      },
+    )
+  })
+
   it('16-18 project and managed-site authorization stay account isolated', () => {
     expect(canAccessProject('acct-a', 'acct-b')).toBe(false)
     expect(canAccessProject('acct-a', 'acct-a')).toBe(true)
@@ -382,11 +395,10 @@ describe('batch6 authorization scoping and login', () => {
   })
 
   it('11-13 switch account requires membership', async () => {
-    hoisted.prisma.customerMembership.findUnique.mockResolvedValueOnce(null)
     const denied = await switchCustomerAccountAction('acct-other')
     expect(denied).toEqual({ ok: false, error: 'unauthorized' })
 
-    hoisted.prisma.customerMembership.findUnique.mockResolvedValueOnce({
+    hoisted.memberships.push({
       id: 'm2',
       userId: 'user-1',
       customerAccountId: 'acct-2',

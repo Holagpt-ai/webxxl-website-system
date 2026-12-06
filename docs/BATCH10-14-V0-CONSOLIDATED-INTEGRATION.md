@@ -1,6 +1,6 @@
 # Batches 10A–14 — consolidated v0 customer UI integration
 
-**Status:** IN PR [PR **#153**](https://github.com/Holagpt-ai/webxxl-website-system/pull/153) · **Source branch:** `v0/batch-10-14-ui` @ `1f15968092e1d0b9be79466a0614b21c0b66a105` · **Baseline `main`:** `2c770628d5355463a88f9752a9948e9400e0e09f` (PR **#152** MERGED Batch 15).
+**Status:** MERGED [PR **#153**](https://github.com/Holagpt-ai/webxxl-website-system/pull/153) @ `f52ed8f724d54ab0384d62da1030b212126e74ff` · **Source branch:** `v0/batch-10-14-ui` @ `1f15968092e1d0b9be79466a0614b21c0b66a105`.
 
 ## Scope (preserved from v0, not redesigned)
 
@@ -29,11 +29,9 @@ Locales: English (unprefixed) and Spanish (`/es/...`). No provider activation, l
 - `__tests__/platform/batch14-analytics.test.ts` + `batch14-comms-analytics-http.test.ts` — **16/16 PASS**
 - `__tests__/platform/batch15-api-auth-alignment.test.ts` — **5/5 PASS**
 
-## Known baseline failures (reproduce on `main`, not introduced by this UI PR)
+## Historical baseline test failures — resolved 2026-12-06
 
-- `__tests__/admin/batch6-customer-access.test.ts` — switch account case **11–13**
-- `__tests__/platform/open001-social-route-auth.test.ts` — flag-order expectation stale vs Batch **#152** OPEN-001 ordering
-- `__tests__/platform/batch40-final-migration-chain.test.ts` — folder count **41** vs fixture **39**
+Previously on `main` (not introduced by PR **#153**). Fixed in remaining technical closeout PR: batch6 switch-account mocks, OPEN-001 social flag-order test vs Batch **15**, migration chain self-count assertion.
 
 ## Deferred
 

@@ -9,8 +9,10 @@ import { allRepositoryMigrationFolders } from '@/lib/platform/pilot/migration-re
 
 describe('Batch 40 final migration chain safeguards', () => {
   it('passes full ordering safeguards including overlap and Supabase revoke guards', () => {
+    const folders = allRepositoryMigrationFolders()
     const result = validateMigrationOrderingSafeguards()
-    expect(result.folderCount).toBe(39)
+    expect(result.folderCount).toBe(folders.length)
+    expect(result.orderedFolders).toEqual(folders)
     expect(result.issues.some((i) => i.code === 'UNGUARDED_SUPABASE_REVOKE')).toBe(false)
     expect(result.issues.some((i) => i.code === 'REDUNDANT_MIGRATION_DDL')).toBe(false)
     expect(result.issues.some((i) => i.code === 'DUPLICATE_ENUM_ADD_VALUE')).toBe(false)
