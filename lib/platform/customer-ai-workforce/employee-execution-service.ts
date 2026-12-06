@@ -69,8 +69,149 @@ const UNVERIFIED_SENSITIVE_CONTENT_PATTERNS = [
   /\bclinical\.readPhi\b/i,
 ]
 
-export function isAuthorizedWorkflowServiceIdentity(actorId: string): boolean {
+export function isWorkflowWorkerServiceIdentity(actorId: string): boolean {
   return actorId.startsWith(WORKFLOW_WORKER_ID_PREFIX)
+}
+
+/** Trusted AUTO-10 worker execution — not customer-facing intake. */
+export function isTrustedInternalWorkflowWorkerContext(
+  ctx: HandlerExecutionContext,
+  payload: Record<string, unknown>,
+): boolean {
+  if (!isWorkflowWorkerServiceIdentity(ctx.workerId)) return false
+  if (!ctx.leaseToken || ctx.leaseFence < 1) return false
+  if (ctx.job.jobKind !== 'CUSTOMER_AI_EMPLOYEE_EXECUTE') return false
+  if (ctx.job.sourceType !== 'CustomerAiExecutionRecord') return false
+  const executionRecordId = payload.executionRecordId
+  if (typeof executionRecordId !== 'string' || executionRecordId.length === 0) return false
+  if (ctx.job.sourceId && ctx.job.sourceId !== executionRecordId) return false
+  return true
+}
+
+const UNVERIFIED_FREE_TEXT_PAYLOAD_KEYS = new Set([
+  'prompt',
+  'untrustedPrompt',
+  'message',
+  'content',
+  'userMessage',
+  'text',
+  'body',
+  'instructions',
+  'query',
+  'draft',
+  'userContent',
+])
+
+const KNOWLEDGE_BOUND_ALLOWED_PAYLOAD_KEYS = new Set(['knowledgeItemId', 'locale'])
+const CHAT_BOUND_ALLOWED_PAYLOAD_KEYS = new Set(['chatSessionId', 'locale'])
+const TOOL_READ_ALLOWED_PAYLOAD_KEYS = new Set(['locale'])
+
+function scanPayloadForUnverifiedMaterial(payload: Record<string, unknown>, depth = 0): string | null {
+  if (depth > 4) return 'Nested payload exceeds allowed depth'
+  for (const [key, value] of Object.entries(payload)) {
+    if (UNVERIFIED_FREE_TEXT_PAYLOAD_KEYS.has(key) || key.endsWith('Prompt') || key.endsWith('Message')) {
+      return `Unverified payload field: ${key}`
+    }
+    if (typeof value === 'string') {
+      if (detectUnverifiedSensitiveContent(value)) return 'Healthcare boundary'
+      if (value.trim().length > 0 && (key === 'note' || key === 'summary' || key === 'excerpt')) {
+        return `Unverified payload field: ${key}`
+      }
+    }
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const nested = scanPayloadForUnverifiedMaterial(value as Record<string, unknown>, depth + 1)
+      if (nested) return nested
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (typeof item === 'string') {
+          if (detectUnverifiedSensitiveContent(item)) return 'Healthcare boundary'
+          if (item.trim().length > 32) return 'Unverified payload array content'
+        }
+      }
+    }
+  }
+  return null
+}
+
+export type ExecutionMaterialBinding = 'knowledge' | 'chat' | 'tool' | 'unbound'
+
+export function validateExecutionMaterial(
+  input: RunCustomerAiEmployeeTaskInput,
+): { ok: true; binding: ExecutionMaterialBinding } | { ok: false; message: string } {
+  const payload = sanitizedExecutionInputPayload(input.inputPayload)
+  const materialScan = scanPayloadForUnverifiedMaterial(payload)
+  if (materialScan) return { ok: false, message: materialScan }
+
+  const knowledgeItemId = typeof payload.knowledgeItemId === 'string' ? payload.knowledgeItemId : null
+  const chatSessionId = typeof payload.chatSessionId === 'string' ? payload.chatSessionId : null
+  const prompt = input.untrustedPrompt?.trim() ?? ''
+
+  if (prompt && (knowledgeItemId || chatSessionId)) {
+    return { ok: false, message: 'Trusted binding cannot authorize unrelated client prompt content' }
+  }
+
+  if (knowledgeItemId) {
+    if (input.taskKind !== 'KNOWLEDGE_RETRIEVAL') {
+      return { ok: false, message: 'Knowledge binding requires KNOWLEDGE_RETRIEVAL task' }
+    }
+    for (const key of Object.keys(payload)) {
+      if (!KNOWLEDGE_BOUND_ALLOWED_PAYLOAD_KEYS.has(key)) {
+        return { ok: false, message: `Unverified payload field: ${key}` }
+      }
+    }
+    return { ok: true, binding: 'knowledge' }
+  }
+
+  if (chatSessionId) {
+    if (prompt) {
+      return { ok: false, message: 'Trusted binding cannot authorize unrelated client prompt content' }
+    }
+    for (const key of Object.keys(payload)) {
+      if (!CHAT_BOUND_ALLOWED_PAYLOAD_KEYS.has(key)) {
+        return { ok: false, message: `Unverified payload field: ${key}` }
+      }
+    }
+    return { ok: true, binding: 'chat' }
+  }
+
+  if (prompt) {
+    return { ok: false, message: 'Unverified prompt content requires trusted server-bound context' }
+  }
+
+  if (input.taskKind === 'TOOL_READ' && input.toolKey) {
+    for (const key of Object.keys(payload)) {
+      if (!TOOL_READ_ALLOWED_PAYLOAD_KEYS.has(key)) {
+        return { ok: false, message: `Unverified payload field: ${key}` }
+      }
+    }
+    return { ok: true, binding: 'tool' }
+  }
+
+  return { ok: true, binding: 'unbound' }
+}
+
+function materializePersistedExecutionPayload(
+  input: RunCustomerAiEmployeeTaskInput,
+  binding: ExecutionMaterialBinding,
+): Record<string, unknown> {
+  const payload = sanitizedExecutionInputPayload(input.inputPayload)
+  if (binding === 'knowledge') {
+    return {
+      knowledgeItemId: payload.knowledgeItemId,
+      locale: input.locale ?? (typeof payload.locale === 'string' ? payload.locale : 'en'),
+    }
+  }
+  if (binding === 'chat') {
+    return {
+      chatSessionId: payload.chatSessionId,
+      locale: input.locale ?? (typeof payload.locale === 'string' ? payload.locale : 'en'),
+    }
+  }
+  if (binding === 'tool') {
+    return typeof payload.locale === 'string' ? { locale: payload.locale } : {}
+  }
+  return {}
 }
 
 function sanitizedExecutionInputPayload(payload: Record<string, unknown> | undefined): Record<string, unknown> {
@@ -144,8 +285,12 @@ export async function assertActorAuthorizedForExecution(
   customerAccountId: string,
   actorUserId: string,
 ): Promise<CustomerAiResult<true>> {
-  if (isAuthorizedWorkflowServiceIdentity(actorUserId)) {
-    return { ok: true, value: true }
+  if (isWorkflowWorkerServiceIdentity(actorUserId)) {
+    return {
+      ok: false,
+      error: 'FORBIDDEN',
+      message: 'Service identity cannot authorize customer-facing execution intake',
+    }
   }
   const user = await prisma.user.findUnique({ where: { id: actorUserId }, select: { role: true } })
   if (user && store.isStaff(actorUserId, user.role)) {
@@ -158,7 +303,7 @@ export async function assertActorAuthorizedForExecution(
 }
 
 type CustomerAiExecutionGuardResult =
-  | { ok: true; serverClassification: string }
+  | { ok: true; serverClassification: string; materialBinding: ExecutionMaterialBinding }
   | { ok: false; error: CustomerAiError; message: string }
 
 async function enforceCustomerAiExecutionGuards(
@@ -168,6 +313,11 @@ async function enforceCustomerAiExecutionGuards(
   if (input.untrustedPrompt) {
     const injection = detectCustomerAiPromptInjection(input.untrustedPrompt)
     if (injection) return { ok: false, error: 'POLICY_BLOCKED', message: injection }
+  }
+
+  const material = validateExecutionMaterial(input)
+  if (!material.ok) {
+    return { ok: false, error: 'POLICY_BLOCKED', message: material.message }
   }
 
   const classified = await resolveTrustedServerDataClassification(store, input)
@@ -207,7 +357,7 @@ async function enforceCustomerAiExecutionGuards(
     }
   }
 
-  return { ok: true, serverClassification: classified.classification }
+  return { ok: true, serverClassification: classified.classification, materialBinding: material.binding }
 }
 
 async function assertManagedSiteForAccount(customerAccountId: string, managedSiteId: string | null | undefined) {
@@ -274,7 +424,7 @@ export async function runCustomerAiEmployeeTask(
   if (!guards.ok) {
     return { ok: false, error: guards.error, message: guards.message }
   }
-  const serverClassification = guards.serverClassification
+  const { serverClassification, materialBinding } = guards
 
   const requestFingerprint = buildCustomerAiExecutionRequestFingerprint(input, serverClassification)
   const existing = await prisma.customerAiExecutionRecord.findUnique({
@@ -322,10 +472,8 @@ export async function runCustomerAiEmployeeTask(
         idempotencyKey: input.idempotencyKey,
         requestFingerprint,
         inputJson: {
-          ...sanitizedExecutionInputPayload(input.inputPayload),
+          ...materializePersistedExecutionPayload(input, materialBinding),
           initiatingActorUserId: input.actorUserId,
-          locale: input.locale ?? 'en',
-          ...(input.untrustedPrompt ? { untrustedPrompt: input.untrustedPrompt } : {}),
           ...(input.approvalId ? { approvalId: input.approvalId } : {}),
           serverDataClassification: serverClassification,
         } as Prisma.InputJsonValue,
@@ -658,7 +806,7 @@ export async function runCustomerAiEmployeeExecutionWorkflow(
     return { outcome: 'RETRY', errorClass: 'TRANSIENT', errorCode: 'UNEXPECTED_STATUS', retryAfterMs: 5_000 }
   }
 
-  if (!isAuthorizedWorkflowServiceIdentity(ctx.workerId)) {
+  if (!isTrustedInternalWorkflowWorkerContext(ctx, payload)) {
     return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'WORKFLOW_WORKER_UNAUTHORIZED' }
   }
 
@@ -697,7 +845,6 @@ export async function runCustomerAiEmployeeExecutionWorkflow(
     toolKey: record.toolKey ?? undefined,
     idempotencyKey: record.idempotencyKey,
     locale: typeof inputJson.locale === 'string' ? inputJson.locale : 'en',
-    untrustedPrompt: typeof inputJson.untrustedPrompt === 'string' ? inputJson.untrustedPrompt : undefined,
     approvalId: typeof inputJson.approvalId === 'string' ? inputJson.approvalId : undefined,
     inputPayload: payloadForExecution,
   }
