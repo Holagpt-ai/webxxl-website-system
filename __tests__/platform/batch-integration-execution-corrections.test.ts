@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { hashApprovedMessageMaterial, messageMaterialMatchesDigest } from '@/lib/platform/comms/approved-message-digest'
 import { resolveSafeReturnPath } from '@/lib/platform/oauth/safe-return-path'
 import { createSignedOAuthState } from '@/lib/platform/oauth/signed-state'
@@ -7,6 +9,14 @@ import { INTEGRATION_SCOPE } from '@/lib/platform/integration-execution/scope-co
 
 vi.mock('@/lib/db', () => ({
   prisma: {
+    communicationIntentDispatchClaim: {
+      create: vi.fn(),
+      findUnique: vi.fn(),
+      delete: vi.fn(),
+    },
+    businessSocialConnection: {
+      findFirst: vi.fn(),
+    },
     oAuthStateNonce: {
       create: vi.fn(),
     },
@@ -145,6 +155,125 @@ describe('integration execution corrections', () => {
   it('documents provider-blocked rank and GA4 ingest honestly', () => {
     expect(INTEGRATION_SCOPE.seo.rankVendorIngest).toBe('BLOCKED_LICENSED_PROVIDER')
     expect(INTEGRATION_SCOPE.analytics.ga4ProviderIngest).toBe('BLOCKED_NOT_WIRED')
+  })
+
+  it('enforces single active dispatch claim per intent across idempotency keys', async () => {
+    const { prisma } = await import('@/lib/db')
+    const { acquireCommunicationIntentDispatchClaim } = await import('@/lib/platform/comms/dispatch-claim')
+    vi.mocked(prisma.communicationIntentDispatchClaim.create).mockResolvedValueOnce({} as never)
+    const first = await acquireCommunicationIntentDispatchClaim({
+      intentId: 'intent_1',
+      customerAccountId: 'acct_a',
+      idempotencyKey: 'dispatch_key_a',
+    })
+    expect(first.ok).toBe(true)
+
+    vi.mocked(prisma.communicationIntentDispatchClaim.create).mockRejectedValueOnce({ code: 'P2002' })
+    vi.mocked(prisma.communicationIntentDispatchClaim.findUnique).mockResolvedValueOnce({
+      intentId: 'intent_1',
+      customerAccountId: 'acct_a',
+      idempotencyKey: 'dispatch_key_a',
+    } as never)
+    const second = await acquireCommunicationIntentDispatchClaim({
+      intentId: 'intent_1',
+      customerAccountId: 'acct_a',
+      idempotencyKey: 'dispatch_key_b',
+    })
+    expect(second.ok).toBe(false)
+    if (second.ok) return
+    expect(second.code).toBe('CONFLICT')
+  })
+
+  it('denies sibling Postiz integration attachment', async () => {
+    const { prisma } = await import('@/lib/db')
+    const { verifyPostizIntegrationForCustomerWorkspace } = await import(
+      '@/lib/platform/social/postiz-tenant-publisher'
+    )
+    vi.mocked(prisma.businessSocialConnection.findFirst).mockResolvedValueOnce({
+      id: 'conn_other',
+      customerAccountId: 'acct_b',
+    } as never)
+    const publisher = {
+      listIntegrations: vi.fn().mockResolvedValue({
+        ok: true,
+        value: [{ id: 'int_sibling', name: 'Other', providerIdentifier: 'linkedin' }],
+      }),
+    }
+    const result = await verifyPostizIntegrationForCustomerWorkspace({
+      customerAccountId: 'acct_a',
+      externalIntegrationId: 'int_sibling',
+      platform: 'linkedin',
+      publisher: publisher as never,
+      boundary: null,
+      allowNewIntegration: true,
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.code).toBe('FORBIDDEN')
+  })
+
+  it('atomically rejects concurrent Postiz quota overspend', async () => {
+    const { reservePostizApiQuotaSlot } = await import('@/lib/platform/social/marketing-studio-quota')
+    const tx = {
+      marketingStudioQuotaCounter: {
+        findUnique: vi.fn().mockResolvedValue({
+          usedUnits: 100,
+          customerAccountId: 'acct_a',
+          periodKey: '2026-12',
+          operation: 'postiz_api',
+        }),
+        create: vi.fn(),
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+      },
+    }
+    const atLimit = await reservePostizApiQuotaSlot(tx as never, {
+      customerAccountId: 'acct_a',
+      periodKey: '2026-12',
+    })
+    expect(atLimit.ok).toBe(false)
+    if (atLimit.ok) return
+    expect(atLimit.code).toBe('QUOTA_EXCEEDED')
+  })
+
+  it('rejects wallet reservation bound to a different intent', async () => {
+    const { validateDispatchWalletReservation } = await import('@/lib/platform/comms/dispatch-wallet-validation')
+    const db = {
+      messageUsage: { findFirst: vi.fn().mockResolvedValue(null) },
+      communicationDispatchAttempt: { findFirst: vi.fn().mockResolvedValue(null) },
+      communicationQuote: { findFirst: vi.fn() },
+    }
+    const result = await validateDispatchWalletReservation(db as never, {
+      customerAccountId: 'acct_a',
+      intentId: 'intent_1',
+      channel: 'SMS',
+      purpose: 'MARKETING',
+      contentHash: 'hash_a',
+      quoteId: 'quote_1',
+      recipientNormalizedAddress: '+15551234567',
+      reservation: {
+        id: 'res_1',
+        originAccountId: 'acct_a',
+        campaignId: 'intent_other',
+        channel: 'SMS',
+        usagePurpose: 'MARKETING',
+        amount: 99,
+        rateVersion: 'wallet-rate-v1',
+        requestFingerprint: null,
+        status: 'HELD',
+      },
+    })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.message).toContain('bound')
+  })
+
+  it('does not report publishingOccurred for provider-scheduled (non-published) responses', () => {
+    const src = readFileSync(
+      join(process.cwd(), 'app/api/v1/social/campaigns/[id]/schedule/route.ts'),
+      'utf8',
+    )
+    expect(src).toContain("live.value.publication.status === 'PUBLISHED'")
+    expect(src).toContain('publishingOccurred: publicationPublished')
   })
 
   it('encrypts Google OAuth bundles without exposing raw tokens in secretRef', async () => {

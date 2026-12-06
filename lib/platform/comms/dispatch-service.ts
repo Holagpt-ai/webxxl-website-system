@@ -3,6 +3,11 @@ import { isEmailSendEnabled, isSmsSendEnabled } from '@/config/comms-backend'
 import { isResendLiveTransportEnabled, isTwilioLiveTransportEnabled } from '@/config/wallet-backend'
 import { prisma } from '@/lib/db'
 import { messageMaterialMatchesDigest } from '@/lib/platform/comms/approved-message-digest'
+import {
+  acquireCommunicationIntentDispatchClaim,
+  releaseCommunicationIntentDispatchClaim,
+} from '@/lib/platform/comms/dispatch-claim'
+import { validateDispatchWalletReservation } from '@/lib/platform/comms/dispatch-wallet-validation'
 import { commsProviderDispatchBlocked } from '@/lib/platform/comms/execution-gates'
 import { authorizeOutboundCommunication, authorizeOutboundDispatchRetry } from '@/lib/platform/comms/outbound-authorization-gateway'
 import type { CommsResult } from '@/lib/platform/comms/types'
@@ -19,13 +24,6 @@ const PROVIDER_MAY_HAVE_MESSAGE = new Set<string>([
   'DELIVERED',
   'RECONCILIATION_REQUIRED',
 ])
-
-const ACTIVE_ATTEMPT_STATUSES: CommunicationDispatchStatus[] = [
-  'DISPATCHING',
-  'ACCEPTED_BY_PROVIDER',
-  'DELIVERED',
-  'RECONCILIATION_REQUIRED',
-]
 
 export type DispatchMessageContent = {
   /** SMS body. */
@@ -227,22 +225,6 @@ export async function dispatchCommunicationIntent(
     return replayOutcome(existing, intent.status)
   }
 
-  const conflictingAttempt = await prisma.communicationDispatchAttempt.findFirst({
-    where: {
-      intentId: intent.id,
-      customerAccountId: input.customerAccountId,
-      idempotencyKey: { not: input.idempotencyKey },
-      status: { in: ACTIVE_ATTEMPT_STATUSES },
-    },
-  })
-  if (conflictingAttempt) {
-    return {
-      ok: false,
-      code: 'CONFLICT',
-      message: 'Intent already has an in-flight or reconciled dispatch attempt',
-    }
-  }
-
   const gateBlock = commsProviderDispatchBlocked()
   if (gateBlock && !gateBlock.ok) {
     return recordBlockedAttempt({
@@ -347,28 +329,54 @@ export async function dispatchCommunicationIntent(
       channel: true,
       usagePurpose: true,
       amount: true,
+      rateVersion: true,
+      requestFingerprint: true,
+      status: true,
     },
   })
   if (!reservation) {
     return blocked('WALLET_RESERVATION_REQUIRED', 'AWAITING_WALLET')
   }
-  if (reservation.campaignId !== intent.id || reservation.originAccountId !== input.customerAccountId) {
-    return { ok: false, code: 'FORBIDDEN', message: 'Wallet reservation is not bound to this intent and account' }
+
+  const walletCheck = await validateDispatchWalletReservation(prisma, {
+    customerAccountId: input.customerAccountId,
+    intentId: intent.id,
+    channel: intent.channel,
+    purpose: intent.purpose,
+    contentHash: intent.contentHash,
+    quoteId: intent.quoteId,
+    recipientNormalizedAddress: recipient.normalizedAddress,
+    reservation,
+  })
+  if (!walletCheck.ok) {
+    if (walletCheck.code === 'FORBIDDEN' && walletCheck.message.includes('insufficient')) {
+      return blocked('WALLET_RESERVATION_INVALID')
+    }
+    return walletCheck
   }
-  if (reservation.channel && reservation.channel !== intent.channel) {
-    return { ok: false, code: 'FORBIDDEN', message: 'Wallet reservation channel does not match intent' }
-  }
-  if (reservation.usagePurpose && reservation.usagePurpose !== intent.purpose) {
-    return { ok: false, code: 'FORBIDDEN', message: 'Wallet reservation purpose does not match intent' }
-  }
-  if (!reservation.amount || reservation.amount < 1) {
-    return blocked('WALLET_RESERVATION_INVALID')
+
+  const claim = await acquireCommunicationIntentDispatchClaim({
+    intentId: intent.id,
+    customerAccountId: input.customerAccountId,
+    idempotencyKey: input.idempotencyKey,
+  })
+  if (!claim.ok) {
+    const raced = await prisma.communicationDispatchAttempt.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+    })
+    if (raced && raced.intentId === intent.id) {
+      return replayOutcome(raced, intent.status)
+    }
+    return { ok: false, code: claim.code, message: claim.message }
   }
 
   const sender = await prisma.senderIdentity.findFirst({
     where: { id: intent.senderIdentityId, customerAccountId: input.customerAccountId, revokedAt: null },
   })
-  if (!sender) return { ok: false, code: 'NOT_FOUND', message: 'Sender identity not found for account' }
+  if (!sender) {
+    await releaseCommunicationIntentDispatchClaim(intent.id, 'BLOCKED')
+    return { ok: false, code: 'NOT_FOUND', message: 'Sender identity not found for account' }
+  }
 
   const providerKey = intent.channel === 'SMS' ? 'twilio' : 'resend'
 
@@ -420,6 +428,7 @@ export async function dispatchCommunicationIntent(
         detail: { attemptId: attempt.id, status, providerKey, reason: extra.reason ?? null },
       },
     })
+    await releaseCommunicationIntentDispatchClaim(intent.id, status)
     return {
       ok: true,
       value: {

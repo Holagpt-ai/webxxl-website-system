@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createPostizSocialPublisher } from '@/lib/platform/providers/postiz-social'
+import { createPostizSocialPublisherForCustomer } from '@/lib/platform/social/postiz-tenant-publisher'
 import { socialRouteError } from '@/lib/platform/social/http'
 import { requireSocialApiActor } from '@/lib/platform/social/route-auth'
 import { reconcileSocialPublicationPrisma } from '@/lib/platform/social/scheduling-gateway-prisma'
@@ -11,8 +11,17 @@ export async function POST(_request: Request, { params }: Params) {
   try {
     const { id: publicationId } = await params
     const actor = await requireSocialApiActor()
+    const tenant = await createPostizSocialPublisherForCustomer({
+      customerAccountId: actor.customerAccountId,
+    })
+    if (!tenant.ok) {
+      return NextResponse.json(
+        { code: tenant.code, message: tenant.message },
+        { status: socialResultHttpStatus(tenant.code) },
+      )
+    }
     const result = await reconcileSocialPublicationPrisma(
-      createPostizSocialPublisher(),
+      tenant.value.publisher,
       publicationId,
       actor.customerAccountId,
     )

@@ -3585,6 +3585,7 @@ model CommunicationIntent {
   recipients      CommunicationRecipient[]
   approvals       CommunicationApproval[]
   dispatchAttempts CommunicationDispatchAttempt[]
+  dispatchClaim    CommunicationIntentDispatchClaim?
   providerEvents  CommunicationProviderEvent[]
 
   @@index([customerAccountId, status])
@@ -3634,6 +3635,27 @@ model CommunicationDispatchAttempt {
   intent CommunicationIntent @relation(fields: [intentId], references: [id], onDelete: Restrict)
 
   @@index([customerAccountId, status])
+}
+
+model CommunicationIntentDispatchClaim {
+  intentId          String   @id
+  customerAccountId String
+  idempotencyKey    String   @unique
+  createdAt         DateTime @default(now())
+
+  intent CommunicationIntent @relation(fields: [intentId], references: [id], onDelete: Restrict)
+
+  @@index([customerAccountId])
+}
+
+model MarketingStudioQuotaCounter {
+  customerAccountId String
+  periodKey         String
+  operation         String
+  usedUnits         Int      @default(0)
+  updatedAt         DateTime @updatedAt
+
+  @@id([customerAccountId, periodKey, operation])
 }
 
 model CommunicationProviderEvent {

@@ -101,3 +101,23 @@ CREATE UNIQUE INDEX "GoogleProviderOAuthBundle_customerAccountId_managedSiteId_p
 CREATE INDEX "GoogleProviderOAuthBundle_customerAccountId_managedSiteId_idx" ON "GoogleProviderOAuthBundle"("customerAccountId", "managedSiteId");
 ALTER TABLE "GoogleProviderOAuthBundle" ADD CONSTRAINT "GoogleProviderOAuthBundle_customerAccountId_fkey" FOREIGN KEY ("customerAccountId") REFERENCES "CustomerAccount"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "GoogleProviderOAuthBundle" ADD CONSTRAINT "GoogleProviderOAuthBundle_managedSiteId_fkey" FOREIGN KEY ("managedSiteId") REFERENCES "ManagedSite"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+CREATE TABLE "CommunicationIntentDispatchClaim" (
+    "intentId" TEXT NOT NULL,
+    "customerAccountId" TEXT NOT NULL,
+    "idempotencyKey" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "CommunicationIntentDispatchClaim_pkey" PRIMARY KEY ("intentId")
+);
+CREATE UNIQUE INDEX "CommunicationIntentDispatchClaim_idempotencyKey_key" ON "CommunicationIntentDispatchClaim"("idempotencyKey");
+CREATE INDEX "CommunicationIntentDispatchClaim_customerAccountId_idx" ON "CommunicationIntentDispatchClaim"("customerAccountId");
+ALTER TABLE "CommunicationIntentDispatchClaim" ADD CONSTRAINT "CommunicationIntentDispatchClaim_intentId_fkey" FOREIGN KEY ("intentId") REFERENCES "CommunicationIntent"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+CREATE TABLE "MarketingStudioQuotaCounter" (
+    "customerAccountId" TEXT NOT NULL,
+    "periodKey" TEXT NOT NULL,
+    "operation" TEXT NOT NULL,
+    "usedUnits" INTEGER NOT NULL DEFAULT 0,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "MarketingStudioQuotaCounter_pkey" PRIMARY KEY ("customerAccountId","periodKey","operation")
+);

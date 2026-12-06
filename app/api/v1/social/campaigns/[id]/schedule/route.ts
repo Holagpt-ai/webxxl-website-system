@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { isPostizLivePublishingEnabled, isSocialExecutionGatesEnabled } from '@/config/social-marketing'
-import { createPostizSocialPublisher } from '@/lib/platform/providers/postiz-social'
+import { createPostizSocialPublisherForCustomer } from '@/lib/platform/social/postiz-tenant-publisher'
 import { prepareGuardedSchedulingIntentPersist } from '@/lib/platform/social/prepare-guarded-scheduling-persist'
 import { scheduleApprovedSocialCampaignPrisma } from '@/lib/platform/social/scheduling-gateway-prisma'
 import { socialRouteError } from '@/lib/platform/social/http'
@@ -46,7 +46,22 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     if (isPostizLivePublishingEnabled()) {
-      const live = await scheduleApprovedSocialCampaignPrisma(createPostizSocialPublisher(), {
+      const tenant = await createPostizSocialPublisherForCustomer({
+        customerAccountId: actor.customerAccountId,
+      })
+      if (!tenant.ok) {
+        return NextResponse.json(
+          {
+            code: tenant.code,
+            message: tenant.message,
+            intentPersisted: false,
+            schedulingOccurred: false,
+            publishingOccurred: false,
+          },
+          { status: socialResultHttpStatus(tenant.code) },
+        )
+      }
+      const live = await scheduleApprovedSocialCampaignPrisma(tenant.value.publisher, {
         campaignId,
         customerAccountId: actor.customerAccountId,
         actorUserId: actor.userId,
@@ -67,6 +82,7 @@ export async function POST(request: Request, { params }: Params) {
           { status: socialResultHttpStatus(live.code) },
         )
       }
+      const publicationPublished = live.value.publication.status === 'PUBLISHED'
       return NextResponse.json(
         {
           campaignId,
@@ -77,9 +93,11 @@ export async function POST(request: Request, { params }: Params) {
           externalPostRef: live.value.intent.externalPostRef,
           intentPersisted: true,
           schedulingOccurred: true,
-          publishingOccurred: true,
+          publishingOccurred: publicationPublished,
           code: 'PROVIDER_SCHEDULED',
-          message: 'Post scheduled with provider',
+          message: publicationPublished
+            ? 'Post published with provider'
+            : 'Post scheduled with provider; publication not verified yet',
         },
         { status: 200 },
       )

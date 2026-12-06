@@ -3,10 +3,11 @@ import {
   isPostizLivePublishingEnabled,
   isSocialMarketingEnabled,
   marketingStudioDefaultPeriodKey,
-  marketingStudioQuotaPolicy,
 } from '@/config/social-marketing'
 import { prisma } from '@/lib/db'
 import { consumeSocialApprovalForSchedulingAtomic } from '@/lib/platform/social/approval-persist-service'
+import { reservePostizApiQuotaSlot } from '@/lib/platform/social/marketing-studio-quota'
+import { assertPostizExternalIntegrationForSchedulePrisma } from '@/lib/platform/social/postiz-isolation-prisma'
 import { socialProviderDispatchBlocked, socialProviderReconcileBlocked } from '@/lib/platform/social/execution-gates'
 import {
   applyReconcileOutcomeToPublicationStatus,
@@ -40,21 +41,6 @@ async function transitionCampaignStatusPrisma(
   const check = assertSocialCampaignTransition(campaign.status as SocialCampaignStatus, to)
   if (!check.ok) return
   await prisma.socialCampaign.update({ where: { id: campaign.id }, data: { status: to } })
-}
-
-async function assertPostizApiQuota(
-  customerAccountId: string,
-): Promise<{ ok: false; code: string; message: string } | null> {
-  const periodKey = marketingStudioDefaultPeriodKey()
-  const policy = marketingStudioQuotaPolicy()
-  const used = await prisma.marketingStudioUsage.aggregate({
-    where: { customerAccountId, periodKey, operation: 'postiz_api' },
-    _sum: { units: true },
-  })
-  if ((used._sum.units ?? 0) >= policy.providerApiCallsPerAccountMonth) {
-    return { ok: false, code: 'QUOTA_EXCEEDED', message: 'Postiz API quota exceeded' }
-  }
-  return null
 }
 
 type IntentWithPublication = {
@@ -155,18 +141,23 @@ export async function scheduleApprovedSocialCampaignPrisma(
     return { ok: false, code: 'NOT_FOUND', message: 'Social connection not found' }
   }
 
+  const integrationAllowed = await assertPostizExternalIntegrationForSchedulePrisma(
+    input.customerAccountId,
+    connection.externalChannelRef,
+  )
+  if (!integrationAllowed.ok) return integrationAllowed
+
   await transitionCampaignStatusPrisma(campaign.id, input.customerAccountId, 'SCHEDULING')
 
   const periodKey = marketingStudioDefaultPeriodKey()
-  const policy = marketingStudioQuotaPolicy()
 
   const claimed = await prisma.$transaction(async (tx) => {
-    const apiUsed = await tx.marketingStudioUsage.aggregate({
-      where: { customerAccountId: input.customerAccountId, periodKey, operation: 'postiz_api' },
-      _sum: { units: true },
+    const quota = await reservePostizApiQuotaSlot(tx, {
+      customerAccountId: input.customerAccountId,
+      periodKey,
     })
-    if ((apiUsed._sum.units ?? 0) >= policy.providerApiCallsPerAccountMonth) {
-      return { ok: false as const, code: 'QUOTA_EXCEEDED', message: 'Postiz API quota exceeded' }
+    if (!quota.ok) {
+      return quota
     }
 
     const consumed = await consumeSocialApprovalForSchedulingAtomic(tx, {
@@ -206,6 +197,16 @@ export async function scheduleApprovedSocialCampaignPrisma(
       data: {
         customerAccountId: input.customerAccountId,
         periodKey,
+        operation: 'postiz_api',
+        units: 1,
+        source: 'schedule.dispatch.quota.prisma',
+        idempotencyKey: `postiz:${input.idempotencyKey}`,
+      },
+    })
+    await tx.marketingStudioUsage.create({
+      data: {
+        customerAccountId: input.customerAccountId,
+        periodKey,
         operation: 'schedule',
         units: 1,
         source: 'schedule.live.prisma',
@@ -238,17 +239,6 @@ export async function scheduleApprovedSocialCampaignPrisma(
     scheduledAt: input.scheduledAt,
     platformType: connection.platform as never,
     idempotencyKey: input.idempotencyKey,
-  })
-
-  await prisma.marketingStudioUsage.create({
-    data: {
-      customerAccountId: input.customerAccountId,
-      periodKey,
-      operation: 'postiz_api',
-      units: 1,
-      source: 'schedule.dispatch.prisma',
-      idempotencyKey: `postiz:${input.idempotencyKey}`,
-    },
   })
 
   if (!dispatch.ok) {
@@ -334,6 +324,18 @@ export async function reconcileSocialPublicationPrisma(
   if (!publication.externalPostRef) {
     return { ok: false, code: 'NO_EXTERNAL_REF', message: 'No provider reference to reconcile' }
   }
+
+  const channel = await prisma.businessSocialConnection.findFirst({
+    where: { id: publication.channelId, customerAccountId },
+  })
+  if (!channel) {
+    return { ok: false, code: 'NOT_FOUND', message: 'Social connection not found' }
+  }
+  const integrationAllowed = await assertPostizExternalIntegrationForSchedulePrisma(
+    customerAccountId,
+    channel.externalChannelRef,
+  )
+  if (!integrationAllowed.ok) return integrationAllowed
 
   const status = await publisher.getPostStatus(publication.externalPostRef)
   if (!status.ok) {

@@ -3,35 +3,14 @@ import { prisma } from '@/lib/db'
 import { verifyAndConsumeSignedOAuthState } from '@/lib/platform/oauth/oauth-state-store'
 import { resolveSafeReturnPath } from '@/lib/platform/oauth/safe-return-path'
 import { createSignedOAuthState } from '@/lib/platform/oauth/signed-state'
-import { createPostizSocialPublisher, type PostizSocialPublisher } from '@/lib/platform/providers/postiz-social'
+import {
+  createPostizSocialPublisherForCustomer,
+  verifyPostizIntegrationForCustomerWorkspace,
+} from '@/lib/platform/social/postiz-tenant-publisher'
 import { requireManagedSiteInAccount } from '@/lib/platform/seo/site-scope'
 import type { SocialResult } from '@/lib/platform/social/types'
 
 const OAUTH_PURPOSE = 'social_postiz_connect'
-
-function defaultPublisher(): PostizSocialPublisher {
-  return createPostizSocialPublisher()
-}
-
-async function verifyPostizIntegrationOwnership(input: {
-  publisher: PostizSocialPublisher
-  externalIntegrationId: string
-  platform: string
-}): Promise<SocialResult<{ displayName: string; platform: string }>> {
-  const listed = await input.publisher.listIntegrations()
-  if (!listed.ok) return listed
-  const match = listed.value.find(
-    (row) => row.id === input.externalIntegrationId && row.providerIdentifier === input.platform,
-  )
-  if (!match) {
-    return {
-      ok: false,
-      code: 'FORBIDDEN',
-      message: 'Integration not found in Postiz workspace or platform mismatch',
-    }
-  }
-  return { ok: true, value: { displayName: match.name, platform: match.providerIdentifier } }
-}
 
 export async function startSocialOAuthConnect(input: {
   customerAccountId: string
@@ -49,6 +28,11 @@ export async function startSocialOAuthConnect(input: {
   if (!isPostizApiEnabled()) {
     return { ok: false, code: 'NOT_CONFIGURED', message: 'POSTIZ_API_ENABLED is false' }
   }
+
+  const tenantPublisher = await createPostizSocialPublisherForCustomer({
+    customerAccountId: input.customerAccountId,
+  })
+  if (!tenantPublisher.ok) return tenantPublisher
 
   if (input.managedSiteId) {
     const site = await requireManagedSiteInAccount({
@@ -90,7 +74,6 @@ export async function completeSocialOAuthCallback(input: {
   externalIntegrationId: string
   sessionCustomerAccountId: string
   sessionUserId: string
-  publisher?: PostizSocialPublisher
 }): Promise<SocialResult<{ connectionId: string; returnPath: string }>> {
   const verified = await verifyAndConsumeSignedOAuthState(input.state, OAUTH_PURPOSE)
   if (!verified.ok) return verified
@@ -120,25 +103,18 @@ export async function completeSocialOAuthCallback(input: {
     if (!site.ok) return site
   }
 
-  const publisher = input.publisher ?? defaultPublisher()
-  const trusted = await verifyPostizIntegrationOwnership({
-    publisher,
+  const tenant = await createPostizSocialPublisherForCustomer({ customerAccountId })
+  if (!tenant.ok) return tenant
+
+  const trusted = await verifyPostizIntegrationForCustomerWorkspace({
+    customerAccountId,
     externalIntegrationId: input.externalIntegrationId,
     platform: channelPlatform,
+    publisher: tenant.value.publisher,
+    boundary: tenant.value.boundary,
+    allowNewIntegration: true,
   })
   if (!trusted.ok) return trusted
-
-  const workspace = await prisma.socialProviderWorkspaceMapping.findFirst({
-    where: { customerAccountId, providerKey: 'postiz' },
-    orderBy: { updatedAt: 'desc' },
-  })
-  if (!workspace) {
-    return {
-      ok: false,
-      code: 'NOT_CONFIGURED',
-      message: 'Postiz workspace mapping required before channel connect',
-    }
-  }
 
   const existingForTenant = await prisma.businessSocialConnection.findFirst({
     where: {
@@ -160,7 +136,7 @@ export async function completeSocialOAuthCallback(input: {
     create: {
       customerAccountId,
       managedSiteId: managedSiteId ?? null,
-      workspaceMappingId: workspace.id,
+      workspaceMappingId: tenant.value.workspaceMappingId,
       providerKey: 'postiz',
       platform: trusted.value.platform,
       externalChannelRef: input.externalIntegrationId,
@@ -171,6 +147,7 @@ export async function completeSocialOAuthCallback(input: {
     },
     update: {
       managedSiteId: managedSiteId ?? null,
+      workspaceMappingId: tenant.value.workspaceMappingId,
       displayName: trusted.value.displayName,
       platform: trusted.value.platform,
       connectionState: 'CONNECTED',
