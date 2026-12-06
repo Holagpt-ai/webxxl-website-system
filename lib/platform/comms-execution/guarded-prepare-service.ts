@@ -6,6 +6,7 @@ import { authorizeOutboundCommunication } from '@/lib/platform/comms/outbound-au
 import { prepareCommsWalletReservation } from '@/lib/platform/comms/wallet-boundary'
 import { evaluateChatwootDirectSendBypass } from '@/lib/platform/comms/policy-engine'
 import type { CommsResult } from '@/lib/platform/comms/types'
+import { hashApprovedMessageMaterial } from '@/lib/platform/comms/approved-message-digest'
 import { loadOutboundAuthorizationInput } from '@/lib/platform/comms-execution/outbound-auth-loader'
 import {
   evaluateWalletHoldEligibility,
@@ -37,6 +38,8 @@ export type GuardedCommsPrepareInput = {
   correlationId?: string
   approvedRegulatedWorkflow?: boolean
   attemptedCrossAccountConversation?: boolean
+  /** Binds approved SMS body or email subject/html at prepare time. */
+  message?: { body?: string; subject?: string; html?: string }
 }
 
 function resolveIntentStatus(input: {
@@ -306,6 +309,15 @@ export async function prepareGuardedCommunication(
     walletHoldEligible: eligibility.eligible,
   })
 
+  const approvedMessageDigest = input.message
+  ? hashApprovedMessageMaterial({
+      channel: input.channel,
+      body: input.message.body,
+      subject: input.message.subject,
+      html: input.message.html,
+    })
+    : null
+
   const intent = await db.communicationIntent.create({
     data: {
       customerAccountId: input.customerAccountId,
@@ -316,6 +328,9 @@ export async function prepareGuardedCommunication(
       senderIdentityId: input.senderIdentityId,
       status,
       contentHash: loaded.value.contentFingerprint,
+      contentVersion: input.contentVersion,
+      policyVersion: input.policyVersion,
+      approvedMessageDigest,
       policyDecision,
       dataClassification: loaded.value.dataClassification,
       approvalRequired,

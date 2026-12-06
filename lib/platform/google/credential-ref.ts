@@ -11,6 +11,9 @@ export function validateGoogleOAuthSecretRef(secretRef: string | null | undefine
   if (trimmed.length > 256) {
     return { ok: false, code: 'VALIDATION', message: 'Google OAuth secret reference too long' }
   }
+  if (trimmed.startsWith('google-oauth-bundle:')) {
+    return { ok: true, value: { configured: true } }
+  }
   for (const pattern of FORBIDDEN_SECRET_PATTERNS) {
     if (pattern.test(trimmed)) {
       return { ok: false, code: 'VALIDATION', message: 'Raw OAuth material must not be stored as secretRef' }

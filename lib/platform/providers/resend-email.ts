@@ -7,9 +7,19 @@ function notConfigured<T>(message: string): ProviderResult<T> {
   return { ok: false, code: 'NOT_CONFIGURED', message }
 }
 
+function resolveResendApiKey(apiKeyRef?: string): string | null {
+  const direct = process.env.RESEND_API_KEY?.trim()
+  if (direct) return direct
+  if (apiKeyRef?.startsWith('env:')) {
+    return process.env[apiKeyRef.slice('env:'.length)]?.trim() || null
+  }
+  return null
+}
+
 export function createResendEmailProvider(options?: {
   transport?: HttpJsonTransport
   apiKeyRef?: string
+  allowLiveTransport?: boolean
 }): EmailProvider & MessagingEmailAdapter {
   const transport = options?.transport
 
@@ -73,16 +83,60 @@ export function createResendEmailProvider(options?: {
           typeof response.json === 'object' && response.json && 'id' in response.json
             ? String((response.json as { id: string }).id)
             : undefined
+        const uncertain = response.status === 408 || response.status === 504 || response.status >= 500
         return {
           ok: true,
           value: {
-            status: response.status >= 200 && response.status < 300 ? 'ACCEPTED' : 'FAILED',
+            status: uncertain
+              ? 'UNKNOWN'
+              : response.status >= 200 && response.status < 300
+                ? 'ACCEPTED'
+                : 'FAILED',
             from: input.from,
             to: input.to,
             subject: input.subject,
             domainRef: input.verifiedDomainRef,
             externalRequest,
             externalMessageRef: id,
+          },
+        }
+      }
+
+      if (options?.allowLiveTransport) {
+        const apiKey = resolveResendApiKey(options.apiKeyRef)
+        if (!apiKey) {
+          return notConfigured('Resend API key not configured')
+        }
+        let res: Response
+        try {
+          res = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(externalRequest),
+          })
+        } catch {
+          return { ok: false, code: 'UNKNOWN', message: 'Resend request failed' }
+        }
+        const json = (await res.json()) as { id?: string }
+        if (res.status === 408 || res.status === 504 || res.status >= 500) {
+          return { ok: false, code: 'UNKNOWN', message: 'Resend response uncertain' }
+        }
+        if (res.status >= 400) {
+          return { ok: false, code: 'DENIED', message: `Resend rejected message (${res.status})` }
+        }
+        return {
+          ok: true,
+          value: {
+            status: 'ACCEPTED',
+            from: input.from,
+            to: input.to,
+            subject: input.subject,
+            domainRef: input.verifiedDomainRef,
+            externalRequest,
+            externalMessageRef: json.id,
           },
         }
       }

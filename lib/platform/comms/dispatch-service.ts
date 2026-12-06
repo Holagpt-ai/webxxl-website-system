@@ -1,6 +1,8 @@
 import type { CommunicationDispatchStatus, CommunicationIntentStatus } from '@prisma/client'
 import { isEmailSendEnabled, isSmsSendEnabled } from '@/config/comms-backend'
+import { isResendLiveTransportEnabled, isTwilioLiveTransportEnabled } from '@/config/wallet-backend'
 import { prisma } from '@/lib/db'
+import { messageMaterialMatchesDigest } from '@/lib/platform/comms/approved-message-digest'
 import { commsProviderDispatchBlocked } from '@/lib/platform/comms/execution-gates'
 import { authorizeOutboundCommunication, authorizeOutboundDispatchRetry } from '@/lib/platform/comms/outbound-authorization-gateway'
 import type { CommsResult } from '@/lib/platform/comms/types'
@@ -17,6 +19,13 @@ const PROVIDER_MAY_HAVE_MESSAGE = new Set<string>([
   'DELIVERED',
   'RECONCILIATION_REQUIRED',
 ])
+
+const ACTIVE_ATTEMPT_STATUSES: CommunicationDispatchStatus[] = [
+  'DISPATCHING',
+  'ACCEPTED_BY_PROVIDER',
+  'DELIVERED',
+  'RECONCILIATION_REQUIRED',
+]
 
 export type DispatchMessageContent = {
   /** SMS body. */
@@ -172,6 +181,41 @@ export async function dispatchCommunicationIntent(
   })
   if (!intent) return { ok: false, code: 'NOT_FOUND', message: 'Intent not found' }
 
+  if (intent.contentVersion && intent.contentVersion !== input.contentVersion) {
+    return { ok: false, code: 'FORBIDDEN', message: 'contentVersion does not match prepared intent' }
+  }
+  if (intent.policyVersion && intent.policyVersion !== input.policyVersion) {
+    return { ok: false, code: 'FORBIDDEN', message: 'policyVersion does not match prepared intent' }
+  }
+
+  const material = {
+    channel: intent.channel,
+    body: input.message.body,
+    subject: input.message.subject,
+    html: input.message.html,
+  }
+  const expectedDigest =
+    intent.approvedMessageDigest ??
+    (typeof intent.quoteId === 'string'
+      ? ((
+          await prisma.communicationQuote.findFirst({
+            where: { id: intent.quoteId, customerAccountId: input.customerAccountId },
+            select: { detail: true },
+          })
+        )?.detail as { approvedMessageDigest?: string } | null)?.approvedMessageDigest
+      : null)
+
+  if (intent.approvalRequired) {
+    if (!expectedDigest) {
+      return { ok: false, code: 'FORBIDDEN', message: 'Approved message digest not bound to intent' }
+    }
+    if (!messageMaterialMatchesDigest(expectedDigest, material)) {
+      return { ok: false, code: 'FORBIDDEN', message: 'Dispatch message does not match approved content' }
+    }
+  } else if (expectedDigest && !messageMaterialMatchesDigest(expectedDigest, material)) {
+    return { ok: false, code: 'FORBIDDEN', message: 'Dispatch message does not match approved content' }
+  }
+
   // Idempotent replay never re-evaluates gates or touches the provider.
   const existing = await prisma.communicationDispatchAttempt.findUnique({
     where: { idempotencyKey: input.idempotencyKey },
@@ -181,6 +225,22 @@ export async function dispatchCommunicationIntent(
       return { ok: false, code: 'CONFLICT', message: 'Dispatch idempotency key bound to another intent' }
     }
     return replayOutcome(existing, intent.status)
+  }
+
+  const conflictingAttempt = await prisma.communicationDispatchAttempt.findFirst({
+    where: {
+      intentId: intent.id,
+      customerAccountId: input.customerAccountId,
+      idempotencyKey: { not: input.idempotencyKey },
+      status: { in: ACTIVE_ATTEMPT_STATUSES },
+    },
+  })
+  if (conflictingAttempt) {
+    return {
+      ok: false,
+      code: 'CONFLICT',
+      message: 'Intent already has an in-flight or reconciled dispatch attempt',
+    }
   }
 
   const gateBlock = commsProviderDispatchBlocked()
@@ -280,10 +340,29 @@ export async function dispatchCommunicationIntent(
       status: 'HELD',
       expiresAt: { gt: new Date() },
     },
-    select: { id: true },
+    select: {
+      id: true,
+      originAccountId: true,
+      campaignId: true,
+      channel: true,
+      usagePurpose: true,
+      amount: true,
+    },
   })
   if (!reservation) {
     return blocked('WALLET_RESERVATION_REQUIRED', 'AWAITING_WALLET')
+  }
+  if (reservation.campaignId !== intent.id || reservation.originAccountId !== input.customerAccountId) {
+    return { ok: false, code: 'FORBIDDEN', message: 'Wallet reservation is not bound to this intent and account' }
+  }
+  if (reservation.channel && reservation.channel !== intent.channel) {
+    return { ok: false, code: 'FORBIDDEN', message: 'Wallet reservation channel does not match intent' }
+  }
+  if (reservation.usagePurpose && reservation.usagePurpose !== intent.purpose) {
+    return { ok: false, code: 'FORBIDDEN', message: 'Wallet reservation purpose does not match intent' }
+  }
+  if (!reservation.amount || reservation.amount < 1) {
+    return blocked('WALLET_RESERVATION_INVALID')
   }
 
   const sender = await prisma.senderIdentity.findFirst({
@@ -370,7 +449,10 @@ export async function dispatchCommunicationIntent(
       if (!input.message.body?.trim()) {
         return finalize('BLOCKED', intent.status, { reason: 'MESSAGE_BODY_REQUIRED' })
       }
-      const sms = createTwilioSmsProvider({ transport: input.transports?.sms })
+      const sms = createTwilioSmsProvider({
+        transport: input.transports?.sms,
+        allowLiveTransport: isTwilioLiveTransportEnabled(),
+      })
       const result = await sms.prepareSend(providerContext, {
         messagingTenantRef: sender.providerSubaccountRef ?? '',
         senderRef: sender.senderRef,
@@ -388,7 +470,10 @@ export async function dispatchCommunicationIntent(
       if (!domain) {
         return finalize('BLOCKED', intent.status, { reason: 'SENDER_DOMAIN_UNRESOLVED' })
       }
-      const email = createResendEmailProvider({ transport: input.transports?.email })
+      const email = createResendEmailProvider({
+        transport: input.transports?.email,
+        allowLiveTransport: isResendLiveTransportEnabled(),
+      })
       const result = await email.prepareSend(providerContext, {
         verifiedDomainRef: `@${domain}`,
         from: sender.senderRef,
@@ -402,10 +487,14 @@ export async function dispatchCommunicationIntent(
     }
 
     if (!prepared.ok) {
-      const noSendOccurred = prepared.code === 'NOT_CONFIGURED' || prepared.code === 'DENIED' || prepared.code === 'UNAUTHORIZED'
+      const noSendOccurred =
+        prepared.code === 'NOT_CONFIGURED' || prepared.code === 'DENIED' || prepared.code === 'UNAUTHORIZED'
+      if (prepared.code === 'UNKNOWN') {
+        return finalize('RECONCILIATION_REQUIRED', 'RECONCILIATION_REQUIRED', { reason: prepared.code })
+      }
       return noSendOccurred
         ? finalize('BLOCKED', intent.status, { reason: prepared.code })
-        : finalize('FAILED', 'FAILED', { reason: prepared.code })
+        : finalize('RECONCILIATION_REQUIRED', 'RECONCILIATION_REQUIRED', { reason: prepared.code })
     }
     if (prepared.status === 'ACCEPTED' || prepared.status === 'DELIVERED') {
       return finalize('ACCEPTED_BY_PROVIDER', 'ACCEPTED_BY_PROVIDER', {
@@ -414,6 +503,9 @@ export async function dispatchCommunicationIntent(
     }
     if (prepared.status === 'FAILED') {
       return finalize('FAILED', 'FAILED', { reason: 'PROVIDER_REJECTED' })
+    }
+    if (prepared.status === 'UNKNOWN') {
+      return finalize('RECONCILIATION_REQUIRED', 'RECONCILIATION_REQUIRED', { reason: 'PROVIDER_STATUS_UNKNOWN' })
     }
     if (prepared.status === 'PREPARED') {
       return finalize('BLOCKED', intent.status, { reason: 'LIVE_TRANSPORT_NOT_ACTIVATED' })

@@ -9,6 +9,7 @@ export type OAuthStatePayload = {
   connectionId?: string
   providerSource?: string
   propertyRef?: string
+  returnPath?: string
   nonce: string
   exp: number
 }

@@ -2,7 +2,9 @@ import { isSeoGoogleOauthEnabled } from '@/config/seo-backend'
 import { prisma } from '@/lib/db'
 import { validateGoogleOAuthSecretRef } from '@/lib/platform/google/credential-ref'
 import { validateGooglePropertyRef } from '@/lib/platform/google/property-ref'
-import { createSignedOAuthState, verifySignedOAuthState } from '@/lib/platform/oauth/signed-state'
+import { verifyAndConsumeSignedOAuthState } from '@/lib/platform/oauth/oauth-state-store'
+import { createSignedOAuthState } from '@/lib/platform/oauth/signed-state'
+import { createGoogleOAuthTokenBroker } from '@/lib/platform/google/oauth-token-vault'
 import { matchGscPropertyToSite, parseGscPropertyRef } from '@/lib/platform/seo/property-match'
 import { requireManagedSiteInAccount } from '@/lib/platform/seo/site-scope'
 import type { SeoResult } from '@/lib/platform/seo/types'
@@ -140,7 +142,7 @@ export async function completeGoogleSeoOAuthCallback(input: {
     return { ok: false, code: 'NOT_CONFIGURED', message: 'SEO_GOOGLE_OAUTH_ENABLED is false' }
   }
 
-  const verified = verifySignedOAuthState(input.state, GOOGLE_SEO_OAUTH_PURPOSE)
+  const verified = await verifyAndConsumeSignedOAuthState(input.state, GOOGLE_SEO_OAUTH_PURPOSE)
   if (!verified.ok) {
     return {
       ok: false,
@@ -168,7 +170,7 @@ export async function completeGoogleSeoOAuthCallback(input: {
   const parsed = parseGscPropertyRef(propertyRef)
   if (!parsed.ok) return parsed
 
-  const broker = input.broker ?? unconfiguredGoogleOAuthTokenBroker
+  const broker = input.broker ?? createGoogleOAuthTokenBroker()
   const stored = await broker.exchangeAndStore({
     code: input.code,
     redirectUri: googleSeoOAuthRedirectUri(managedSiteId),

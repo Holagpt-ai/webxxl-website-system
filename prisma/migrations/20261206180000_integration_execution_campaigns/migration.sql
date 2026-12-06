@@ -70,3 +70,34 @@ ALTER TABLE "CommunicationCampaign" ADD CONSTRAINT "CommunicationCampaign_custom
 ALTER TABLE "CommunicationCampaignRevision" ADD CONSTRAINT "CommunicationCampaignRevision_campaignId_fkey" FOREIGN KEY ("campaignId") REFERENCES "CommunicationCampaign"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "CommunicationCampaignApproval" ADD CONSTRAINT "CommunicationCampaignApproval_campaignId_fkey" FOREIGN KEY ("campaignId") REFERENCES "CommunicationCampaign"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "CommunicationCampaignApproval" ADD CONSTRAINT "CommunicationCampaignApproval_revisionId_fkey" FOREIGN KEY ("revisionId") REFERENCES "CommunicationCampaignRevision"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE "CommunicationIntent" ADD COLUMN IF NOT EXISTS "contentVersion" TEXT;
+ALTER TABLE "CommunicationIntent" ADD COLUMN IF NOT EXISTS "policyVersion" TEXT;
+ALTER TABLE "CommunicationIntent" ADD COLUMN IF NOT EXISTS "approvedMessageDigest" TEXT;
+
+CREATE TABLE "OAuthStateNonce" (
+    "id" TEXT NOT NULL,
+    "purpose" TEXT NOT NULL,
+    "nonce" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "OAuthStateNonce_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX "OAuthStateNonce_expiresAt_idx" ON "OAuthStateNonce"("expiresAt");
+
+CREATE TABLE "GoogleProviderOAuthBundle" (
+    "id" TEXT NOT NULL,
+    "customerAccountId" TEXT NOT NULL,
+    "managedSiteId" TEXT NOT NULL,
+    "propertyRef" TEXT NOT NULL,
+    "ciphertext" TEXT NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "revokedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "GoogleProviderOAuthBundle_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "GoogleProviderOAuthBundle_customerAccountId_managedSiteId_propertyRef_key" ON "GoogleProviderOAuthBundle"("customerAccountId", "managedSiteId", "propertyRef");
+CREATE INDEX "GoogleProviderOAuthBundle_customerAccountId_managedSiteId_idx" ON "GoogleProviderOAuthBundle"("customerAccountId", "managedSiteId");
+ALTER TABLE "GoogleProviderOAuthBundle" ADD CONSTRAINT "GoogleProviderOAuthBundle_customerAccountId_fkey" FOREIGN KEY ("customerAccountId") REFERENCES "CustomerAccount"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "GoogleProviderOAuthBundle" ADD CONSTRAINT "GoogleProviderOAuthBundle_managedSiteId_fkey" FOREIGN KEY ("managedSiteId") REFERENCES "ManagedSite"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

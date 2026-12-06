@@ -567,6 +567,7 @@ model CustomerAccount {
   communicationIntents         CommunicationIntent[]
   communicationAuditEvents       CommunicationAuditEvent[]
   communicationCampaigns         CommunicationCampaign[]
+  googleProviderOAuthBundles     GoogleProviderOAuthBundle[]
   siteAnalyticsConnections     SiteAnalyticsConnection[]
   seoSiteProfiles              SeoSiteProfile[]
   seoCrawlRuns                 SeoCrawlRun[]
@@ -989,6 +990,7 @@ model ManagedSite {
   analyticsSiteCaptureCredentials AnalyticsSiteCaptureCredential[]
   managedSiteLeadIntakeCredentials ManagedSiteLeadIntakeCredential[]
   managedSiteLeads                 ManagedSiteLead[]
+  googleProviderOAuthBundles       GoogleProviderOAuthBundle[]
 
   @@index([customerAccountId])
   @@index([projectId])
@@ -3569,6 +3571,9 @@ model CommunicationIntent {
   senderIdentityId  String?
   status            CommunicationIntentStatus @default(DRAFT)
   contentHash       String
+  contentVersion    String?
+  policyVersion     String?
+  approvedMessageDigest String?
   policyDecision    String
   dataClassification CommsDataClassification  @default(GENERAL_BUSINESS)
   approvalRequired  Boolean                   @default(true)
@@ -3820,6 +3825,34 @@ model SiteAnalyticsConnection {
 
   @@unique([managedSiteId, provider, propertyRef])
   @@index([customerAccountId, provider, dataState])
+}
+
+model OAuthStateNonce {
+  id        String   @id
+  purpose   String
+  nonce     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model GoogleProviderOAuthBundle {
+  id                String    @id @default(cuid())
+  customerAccountId String
+  managedSiteId     String
+  propertyRef       String
+  ciphertext        String
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+  managedSite     ManagedSite     @relation(fields: [managedSiteId], references: [id], onDelete: Restrict)
+
+  @@unique([customerAccountId, managedSiteId, propertyRef])
+  @@index([customerAccountId, managedSiteId])
 }
 
 model SeoSiteProfile {

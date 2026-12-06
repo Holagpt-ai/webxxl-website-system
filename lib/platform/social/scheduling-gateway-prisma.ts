@@ -6,7 +6,7 @@ import {
   marketingStudioQuotaPolicy,
 } from '@/config/social-marketing'
 import { prisma } from '@/lib/db'
-import { verifySocialApprovalForSchedulingPrisma } from '@/lib/platform/social/approval-persist-service'
+import { consumeSocialApprovalForSchedulingAtomic } from '@/lib/platform/social/approval-persist-service'
 import { socialProviderDispatchBlocked, socialProviderReconcileBlocked } from '@/lib/platform/social/execution-gates'
 import {
   applyReconcileOutcomeToPublicationStatus,
@@ -158,8 +158,27 @@ export async function scheduleApprovedSocialCampaignPrisma(
   await transitionCampaignStatusPrisma(campaign.id, input.customerAccountId, 'SCHEDULING')
 
   const periodKey = marketingStudioDefaultPeriodKey()
+  const policy = marketingStudioQuotaPolicy()
 
-  const created = await prisma.$transaction(async (tx) => {
+  const claimed = await prisma.$transaction(async (tx) => {
+    const apiUsed = await tx.marketingStudioUsage.aggregate({
+      where: { customerAccountId: input.customerAccountId, periodKey, operation: 'postiz_api' },
+      _sum: { units: true },
+    })
+    if ((apiUsed._sum.units ?? 0) >= policy.providerApiCallsPerAccountMonth) {
+      return { ok: false as const, code: 'QUOTA_EXCEEDED', message: 'Postiz API quota exceeded' }
+    }
+
+    const consumed = await consumeSocialApprovalForSchedulingAtomic(tx, {
+      approvalId: input.approvalId,
+      campaignId: input.campaignId,
+      revisionId: revision.id,
+      contentHash: revision.contentHash,
+    })
+    if (!consumed.ok) {
+      return consumed
+    }
+
     const intent = await tx.socialSchedulingIntent.create({
       data: {
         idempotencyKey: input.idempotencyKey,
@@ -169,7 +188,7 @@ export async function scheduleApprovedSocialCampaignPrisma(
         customerAccountId: input.customerAccountId,
         channelId: input.channelId,
         scheduledAt: input.scheduledAt,
-        status: 'PENDING',
+        status: 'DISPATCHED',
         dispatchLeaseOwner: input.actorUserId,
       },
     })
@@ -197,29 +216,17 @@ export async function scheduleApprovedSocialCampaignPrisma(
       data: {
         publicationId: publication.id,
         eventKind: 'DISPATCH_STARTED',
-        detail: { channelId: input.channelId },
+        detail: { channelId: input.channelId, approvalConsumed: true },
       },
     })
-    return { intent, publication }
+    return { ok: true as const, value: { intent, publication } }
   })
 
-  const apiQuota = await assertPostizApiQuota(input.customerAccountId)
-  if (apiQuota) {
-    await prisma.socialSchedulingIntent.update({
-      where: { id: created.intent.id },
-      data: { status: 'FAILED', lastErrorCode: apiQuota.code },
-    })
-    await prisma.socialPublication.update({
-      where: { id: created.publication.id },
-      data: { status: 'FAILED' },
-    })
-    return apiQuota
+  if (!claimed.ok) {
+    await transitionCampaignStatusPrisma(input.campaignId, input.customerAccountId, 'FAILED')
+    return claimed
   }
-
-  await prisma.socialSchedulingIntent.update({
-    where: { id: created.intent.id },
-    data: { status: 'DISPATCHED', updatedAt: new Date() },
-  })
+  const created = claimed.value
 
   const caption =
     campaign.locale === 'es' && revision.captionEs ? revision.captionEs : revision.captionEn
@@ -278,15 +285,6 @@ export async function scheduleApprovedSocialCampaignPrisma(
     await transitionCampaignStatusPrisma(input.campaignId, input.customerAccountId, 'FAILED')
     return dispatch
   }
-
-  const approvalCheck = await verifySocialApprovalForSchedulingPrisma({
-    approvalId: input.approvalId,
-    campaignId: input.campaignId,
-    revisionId: revision.id,
-    contentHash: revision.contentHash,
-    consumeUse: true,
-  })
-  if (!approvalCheck.ok) return approvalCheck
 
   const updated = await prisma.$transaction(async (tx) => {
     const intent = await tx.socialSchedulingIntent.update({

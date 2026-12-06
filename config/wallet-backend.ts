@@ -40,6 +40,24 @@ export function isResendTransportEnabled(): boolean {
   return envFlag('RESEND_TRANSPORT_ENABLED', false)
 }
 
+/** Live Twilio HTTP dispatch (default off; requires SMS_SEND + adapter flags). */
+export function isTwilioLiveTransportEnabled(): boolean {
+  return (
+    envFlag('TWILIO_LIVE_TRANSPORT_ENABLED', false) &&
+    isTwilioAdapterEnabled() &&
+    envFlag('SMS_SEND_ENABLED', false)
+  )
+}
+
+/** Live Resend HTTP dispatch (default off; requires email send + transport flags). */
+export function isResendLiveTransportEnabled(): boolean {
+  return (
+    envFlag('RESEND_LIVE_TRANSPORT_ENABLED', false) &&
+    isResendTransportEnabled() &&
+    envFlag('EMAIL_SEND_ENABLED', false)
+  )
+}
+
 export function isWalletCommsIntegrationEnabled(): boolean {
   return envFlag('WALLET_COMMS_INTEGRATION_ENABLED', false)
 }
