@@ -6,12 +6,12 @@
 
 | # | Field | Value |
 |---|---|---|
-| 1 | Last verified checkpoint | Same as [`PROJECT_MEMORY.md`](PROJECT_MEMORY.md) canonical checkpoint. `main` **`77b214facd0354a55d37be189859c55bc4264e16`** after PR **#156**. INT-GAP-AI implementation **IN PR** on `feat/int-gap-ai-workforce-2026-12-06`. |
-| 2 | GitHub SHA, branch, active PR | `main` **`77b214f`**. Active: **`feat/int-gap-ai-workforce-2026-12-06`** (INT-GAP-AI; open PR pending push). |
-| 3 | Production deployment | Post-#156 production SHA **UNVERIFIED**. Migrations for campaign + AI durable **not applied**. |
+| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`77b214facd0354a55d37be189859c55bc4264e16`** (PR **#156** MERGED). Post-#156 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Execution flags default **off**. **AUTH-STAGING-8C** pending. |
+| 2 | GitHub SHA, branch, active PR | `main` **`77b214f`**. [**PR #157**](https://github.com/Holagpt-ai/webxxl-website-system/pull/157) **`feat/int-gap-ai-workforce-2026-12-06`** @ **`c00a3fa`** (INT-GAP-AI; not merged). |
+| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; new migrations **not applied**. |
 | 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | Owner review INT-GAP-AI PR; migration apply authorization; **AUTH-STAGING-8C**. |
-| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; execution flags **off**; no live inference/worker cron authorized. |
+| 5 | Next task / responsible platform | Owner: merge INT-GAP-AI PR; authorize migrations; **AUTH-STAGING-8C**. |
+| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**. INT-GAP-AI **IN PR**. No live inference/worker cron without authorization. |
 
 ## 2026-12-06 — INT-GAP-AI (IN PR)
 
