@@ -6,6 +6,22 @@ import { recoverStaleCustomerAiExecutions } from '@/lib/platform/customer-ai-wor
 import { runCustomerAiEmployeeExecutionWorkflow } from '@/lib/platform/customer-ai-workforce/employee-execution-service'
 import { getWorkflowHandler } from '@/lib/platform/workflow/handlers/registry'
 
+const prismaStoreMocks = vi.hoisted(() => ({
+  hasOperatingMembership: vi.fn(),
+  findEmployeeById: vi.fn(),
+  isStaff: vi.fn(),
+}))
+
+vi.mock('@/lib/platform/customer-ai-workforce/prisma-store', () => ({
+  prismaCustomerAiStore: {
+    hasOperatingMembership: prismaStoreMocks.hasOperatingMembership,
+    isStaff: prismaStoreMocks.isStaff,
+    findEmployeeById: prismaStoreMocks.findEmployeeById,
+    findKnowledgeById: vi.fn(),
+    findChatSessionById: vi.fn(),
+  },
+}))
+
 vi.mock('@/lib/platform/ai-workforce-execution/prisma-orchestration-port', () => ({
   createPrismaOrchestrationPort: () => ({
     isAccountPaused: vi.fn().mockResolvedValue(false),
@@ -33,6 +49,9 @@ describe('INT-GAP-AI execution corrections', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
     vi.clearAllMocks()
+    prismaStoreMocks.hasOperatingMembership.mockReset()
+    prismaStoreMocks.findEmployeeById.mockReset()
+    prismaStoreMocks.isStaff.mockReset()
   })
 
   it('rejects client-supplied PHI classification (fail closed)', async () => {
@@ -233,6 +252,67 @@ describe('INT-GAP-AI execution corrections', () => {
     expect(result.outcome).toBe('FAILED_TERMINAL')
     if (result.outcome !== 'FAILED_TERMINAL') return
     expect(result.errorCode).toBe('WORKFLOW_WORKER_UNAUTHORIZED')
+  })
+
+  it('worker completes trusted TOOL_READ replay when persisted payload is permitted', async () => {
+    const { prisma } = await import('@/lib/db')
+    const persistedTask = {
+      customerAccountId: 'acct_a',
+      employeeId: 'emp_a',
+      managedSiteId: null as string | null,
+      actorUserId: 'user_a',
+      taskKind: 'TOOL_READ' as const,
+      toolKey: 'crm.contacts.search',
+      idempotencyKey: 'k-worker-ok',
+      locale: 'en',
+      inputPayload: {},
+    }
+    const requestFingerprint = buildCustomerAiExecutionRequestFingerprint(persistedTask, 'GENERAL_BUSINESS')
+    prismaStoreMocks.hasOperatingMembership.mockResolvedValue(true)
+    prismaStoreMocks.isStaff.mockReturnValue(false)
+    prismaStoreMocks.findEmployeeById.mockResolvedValue({
+      id: 'emp_a',
+      customerAccountId: 'acct_a',
+      emergencyPaused: false,
+      status: 'ACTIVE',
+    })
+    vi.mocked(prisma.user.findUnique).mockResolvedValueOnce({ role: 'CUSTOMER' } as never)
+    vi.mocked(prisma.customerAiExecutionRecord.findUnique).mockResolvedValueOnce({
+      id: 'exec_ok',
+      customerAccountId: 'acct_a',
+      employeeId: 'emp_a',
+      managedSiteId: null,
+      taskKind: 'TOOL_READ',
+      toolKey: 'crm.contacts.search',
+      status: 'RUNNING',
+      leaseToken: 'lease-token',
+      leaseExpiresAt: new Date(Date.now() + 60_000),
+      idempotencyKey: 'k-worker-ok',
+      requestFingerprint,
+      publicId: 'pub_ok',
+      inputJson: {
+        initiatingActorUserId: 'user_a',
+        serverDataClassification: 'GENERAL_BUSINESS',
+      },
+    } as never)
+    vi.mocked(prisma.customerAiExecutionRecord.updateMany).mockResolvedValue({ count: 1 })
+    const result = await runCustomerAiEmployeeExecutionWorkflow(
+      {
+        job: {
+          customerAccountId: 'acct_a',
+          jobKind: 'CUSTOMER_AI_EMPLOYEE_EXECUTE',
+          sourceType: 'CustomerAiExecutionRecord',
+          sourceId: 'exec_ok',
+        } as never,
+        attemptNumber: 1,
+        leaseToken: 'lease-token',
+        leaseFence: 1,
+        workerId: 'workflow-worker:local',
+      },
+      { executionRecordId: 'exec_ok' },
+    )
+    expect(result.outcome).toBe('COMPLETED')
+    expect(prismaStoreMocks.hasOperatingMembership).toHaveBeenCalledWith('user_a', 'acct_a')
   })
 
   it('rejects unverified healthcare prompt without trusted binding', async () => {

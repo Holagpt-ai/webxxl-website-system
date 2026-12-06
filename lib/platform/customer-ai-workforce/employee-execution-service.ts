@@ -191,6 +191,48 @@ export function validateExecutionMaterial(
   return { ok: true, binding: 'unbound' }
 }
 
+/** Persisted on execution records; excluded from customer payload validation at worker replay. */
+const PERSISTED_EXECUTION_INTERNAL_JSON_KEYS = new Set([
+  'initiatingActorUserId',
+  'serverDataClassification',
+  'approvalId',
+])
+
+export function reconstructTaskInputFromExecutionRecord(
+  record: {
+    customerAccountId: string
+    employeeId: string
+    managedSiteId: string | null
+    taskKind: string
+    toolKey: string | null
+    idempotencyKey: string
+    inputJson: unknown
+  },
+  initiatingActorUserId: string,
+): RunCustomerAiEmployeeTaskInput {
+  const inputJson = (record.inputJson ?? {}) as Record<string, unknown>
+  const taskPayload: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(inputJson)) {
+    if (PERSISTED_EXECUTION_INTERNAL_JSON_KEYS.has(key)) continue
+    taskPayload[key] = value
+  }
+  if (record.taskKind === 'TOOL_READ') {
+    delete taskPayload.locale
+  }
+  return {
+    customerAccountId: record.customerAccountId,
+    employeeId: record.employeeId,
+    managedSiteId: record.managedSiteId,
+    actorUserId: initiatingActorUserId,
+    taskKind: record.taskKind as RunCustomerAiEmployeeTaskInput['taskKind'],
+    toolKey: record.toolKey ?? undefined,
+    idempotencyKey: record.idempotencyKey,
+    locale: typeof taskPayload.locale === 'string' ? taskPayload.locale : 'en',
+    approvalId: typeof inputJson.approvalId === 'string' ? inputJson.approvalId : undefined,
+    inputPayload: sanitizedExecutionInputPayload(taskPayload),
+  }
+}
+
 function materializePersistedExecutionPayload(
   input: RunCustomerAiEmployeeTaskInput,
   binding: ExecutionMaterialBinding,
@@ -835,19 +877,7 @@ export async function runCustomerAiEmployeeExecutionWorkflow(
     return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'EXECUTION_DISABLED' }
   }
 
-  const payloadForExecution = sanitizedExecutionInputPayload(inputJson)
-  const taskInput: RunCustomerAiEmployeeTaskInput = {
-    customerAccountId: record.customerAccountId,
-    employeeId: record.employeeId,
-    managedSiteId: record.managedSiteId,
-    actorUserId: initiatingActorUserId,
-    taskKind: record.taskKind as RunCustomerAiEmployeeTaskInput['taskKind'],
-    toolKey: record.toolKey ?? undefined,
-    idempotencyKey: record.idempotencyKey,
-    locale: typeof inputJson.locale === 'string' ? inputJson.locale : 'en',
-    approvalId: typeof inputJson.approvalId === 'string' ? inputJson.approvalId : undefined,
-    inputPayload: payloadForExecution,
-  }
+  const taskInput = reconstructTaskInputFromExecutionRecord(record, initiatingActorUserId)
 
   const result = await executeClaimedCustomerAiEmployeeTask(prismaCustomerAiStore, taskInput, {
     recordId: record.id,
