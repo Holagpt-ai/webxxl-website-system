@@ -105,13 +105,25 @@ describe('Social API OPEN-001 gates (Batch 22A)', () => {
     })
   })
 
-  it('returns SOCIAL_MARKETING_DISABLED before OPEN-001 when backend flag is off', async () => {
+  it('returns SOCIAL_MARKETING_DISABLED after OPEN-001 when backend flag is off (Batch 15 order)', async () => {
     vi.stubEnv('SOCIAL_MARKETING_ENABLED', 'false')
+    vi.mocked(requireCustomerMembership).mockResolvedValue(portalFor(SUBSCRIBER) as never)
+    vi.mocked(loadSubscriberEvidenceForAccount).mockResolvedValue({
+      ...emptySubscriberEvidence(SUBSCRIBER),
+      subscriptions: [
+        {
+          customerAccountId: SUBSCRIBER,
+          productKey: WEBSITE_SUBSCRIPTION_PRODUCT_KEY,
+          status: 'ACTIVE',
+        },
+      ],
+      loadOutcome: 'ok',
+    })
     await expect(requireSocialApiActor()).rejects.toMatchObject({
       code: 'SOCIAL_MARKETING_DISABLED',
       status: 403,
     })
-    expect(requireCustomerMembership).not.toHaveBeenCalled()
+    expect(requireCustomerMembership).toHaveBeenCalled()
   })
 
   it('requires both core.social-automation and core.marketing-studio for included-free access', () => {

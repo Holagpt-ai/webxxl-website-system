@@ -97,17 +97,15 @@ Record outcomes in [`BATCH8B-STAGING-ACCEPTANCE-REPORT.md`](BATCH8B-STAGING-ACCE
 
 ---
 
-## 5. Historical test failures (not release blockers)
+## 5. Historical test failures — **RESOLVED** (2026-12-06)
 
-Pre-existing on `main`; **not** application regressions from PR **#153**:
+Pre-existing on `main` before technical closeout; **not** application regressions from PR **#153**. Corrected in the remaining technical closeout PR (test hygiene only; auth and migration safeguards unchanged):
 
-| Test | Issue |
+| Test | Resolution |
 |---|---|
-| `__tests__/admin/batch6-customer-access.test.ts` §11–13 | Switch-account mock expectation |
-| `__tests__/platform/open001-social-route-auth.test.ts` | Flag-order expectation vs Batch **#152** OPEN-001 ordering |
-| `__tests__/platform/batch40-final-migration-chain.test.ts` | Folder count 41 vs fixture 39 |
-
-Optional bounded hygiene PR after acceptance; **not** required for stabilization sign-off.
+| `__tests__/admin/batch6-customer-access.test.ts` §11–13 | Restore `findUnique` mock + `cookies().delete` for account switch |
+| `__tests__/platform/open001-social-route-auth.test.ts` | Align with Batch **15** OPEN-001-before-flag order |
+| `__tests__/platform/batch40-final-migration-chain.test.ts` | Self-referential migration chain integrity vs fixed count **39** |
 
 ---
 

@@ -31,7 +31,7 @@
 
 ## Gate D — launch certification
 
-Deferred during active build batches (Issue **#109** build-first policy). Broad browser QA, CRM end-to-end, live cross-tenant reads, and cross-module acceptance run only in **Batch 8 — Release & Activation** after owner authorization. Focused unit/integration tests, `tsc`, CI, and security-boundary regressions remain **mandatory** in every development PR.
+Deferred during active build batches (Issue **#109** build-first policy). Source-development batches **10A–15** and consolidated customer UI (**PR #153**) are **MERGED** on `main` @ `5c5a2e0` (through **PR #154** legal). Remaining work is **integration activation** ([`ISSUE_REGISTER.md`](ISSUE_REGISTER.md) INT-GAP-* rows) and owner gates (**AUTH-STAGING-8C**, Batch **10A** production migrate, **POLICY-SUB-001**) — not another broad implementation audit. Broad browser QA, CRM end-to-end, live cross-tenant reads, and cross-module acceptance run only in **Batch 8 — Release & Activation** after owner authorization. Focused unit/integration tests, `tsc`, CI, and security-boundary regressions remain **mandatory** in every development PR.
 
 ## Automation in this repository
 

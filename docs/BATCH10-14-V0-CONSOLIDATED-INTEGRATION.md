@@ -29,11 +29,9 @@ Locales: English (unprefixed) and Spanish (`/es/...`). No provider activation, l
 - `__tests__/platform/batch14-analytics.test.ts` + `batch14-comms-analytics-http.test.ts` — **16/16 PASS**
 - `__tests__/platform/batch15-api-auth-alignment.test.ts` — **5/5 PASS**
 
-## Known baseline failures (reproduce on `main`, not introduced by this UI PR)
+## Historical baseline test failures — resolved 2026-12-06
 
-- `__tests__/admin/batch6-customer-access.test.ts` — switch account case **11–13**
-- `__tests__/platform/open001-social-route-auth.test.ts` — flag-order expectation stale vs Batch **#152** OPEN-001 ordering
-- `__tests__/platform/batch40-final-migration-chain.test.ts` — folder count **41** vs fixture **39**
+Previously on `main` (not introduced by PR **#153**). Fixed in remaining technical closeout PR: batch6 switch-account mocks, OPEN-001 social flag-order test vs Batch **15**, migration chain self-count assertion.
 
 ## Deferred
 
