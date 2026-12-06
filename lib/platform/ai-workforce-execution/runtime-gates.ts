@@ -35,12 +35,15 @@ export function isAiWorkforceExecutionHttpMutationEnabled(): boolean {
 }
 
 export function isAiWorkforceExecutionDurablePersistenceConnected(): boolean {
-  return false
+  if (process.env.NODE_ENV === 'test' && process.env.AI_WORKFORCE_EXECUTION_DURABLE_ENABLED !== 'true') {
+    return false
+  }
+  return isAiWorkforceExecutionDurablePersistenceEnabled()
 }
 
 export function describeAiWorkforceOrchestrationPersistence(): {
-  persistence: 'IN_MEMORY_PROCESS_LOCAL'
-  productionSafe: false
+  persistence: 'IN_MEMORY_PROCESS_LOCAL' | 'PRISMA_DURABLE'
+  productionSafe: boolean
   durablePersistenceConnected: boolean
   httpMutationsEnabled: boolean
   pilotDurableDoesNotSatisfyBatch6: true
@@ -49,8 +52,8 @@ export function describeAiWorkforceOrchestrationPersistence(): {
   const httpMutationsEnabled = isAiWorkforceExecutionHttpMutationEnabled()
   const durablePersistenceConnected = isAiWorkforceExecutionDurablePersistenceConnected()
   return {
-    persistence: 'IN_MEMORY_PROCESS_LOCAL',
-    productionSafe: false,
+    persistence: durablePersistenceConnected ? 'PRISMA_DURABLE' : 'IN_MEMORY_PROCESS_LOCAL',
+    productionSafe: durablePersistenceConnected,
     durablePersistenceConnected,
     httpMutationsEnabled,
     pilotDurableDoesNotSatisfyBatch6: true,

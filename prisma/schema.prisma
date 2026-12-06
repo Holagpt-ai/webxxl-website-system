@@ -587,6 +587,14 @@ model CustomerAccount {
   customerAiUsagePolicy        CustomerAiAccountUsagePolicy?
   customerAiPilotTasks         CustomerAiPilotTask[]
   customerAiPilotApprovals       CustomerAiPilotApproval[]
+  aiWorkforcePreparations        AiWorkforcePreparationRecord[]
+  aiWorkforcePreparationApprovals AiWorkforcePreparationApprovalRecord[]
+  aiWorkforceAccountPause        AiWorkforceAccountPause?
+  aiWorkforceBudgetPeriods       AiWorkforceBudgetPeriod[]
+  aiWorkforceBudgetReservations  AiWorkforceBudgetReservation[]
+  customerAiExecutionRecords     CustomerAiExecutionRecord[]
+  customerAiAccountBudgetCounters CustomerAiAccountBudgetCounter[]
+  automationWorkerHeartbeats     AutomationWorkerHeartbeat[]
   analyticsConversionDefinitions AnalyticsConversionDefinition[]
   analyticsConversionObservations AnalyticsConversionObservation[]
   webxxlConversionEvents       WebxxlConversionEvent[]
@@ -4800,6 +4808,7 @@ model CustomerAiEmployee {
   chatSessions    CustomerAiChatSession[]
   usageCounters   CustomerAiEmployeeUsageCounter[]
   pilotTasks      CustomerAiPilotTask[]
+  executionRecords CustomerAiExecutionRecord[]
 
   @@index([customerAccountId, status])
   @@index([customerAccountId, createdAt])
@@ -5178,4 +5187,179 @@ model AnalyticsCaptureRateWindow {
 
   @@id([publicKeyId, windowStart])
   @@index([expiresAt])
+}
+
+/// Batch 6 account-scoped AI workforce preparation (durable orchestration).
+enum AiWorkforcePreparationStatus {
+  PENDING_APPROVAL
+  PREPARED
+  APPROVED_EFFECT_BLOCKED
+  REJECTED
+}
+
+enum AiWorkforceApprovalStatus {
+  ACTIVE
+  CONSUMED
+  REVOKED
+  EXPIRED
+}
+
+model AiWorkforcePreparationRecord {
+  id                       String                       @id
+  customerAccountId        String
+  managedSiteId            String?
+  actorUserId              String
+  toolKey                  String
+  domain                   String
+  locale                   String
+  idempotencyKey           String
+  requestFingerprint       String
+  actionHash               String
+  status                   AiWorkforcePreparationStatus
+  executionState           String
+  coverageState            String
+  customerChargeUsd        Int                          @default(0)
+  estimatedInternalSubunits Int
+  outbound                 String
+  moneyEffect              String
+  liveInference            String
+  persistenceLabel         String
+  externalEffectCount      Int                          @default(0)
+  workflowJson             Json
+  draftJson                Json
+  approvalId               String?
+  approverUserId           String?
+  createdAt                DateTime                     @default(now())
+  updatedAt                DateTime                     @updatedAt
+
+  customerAccount CustomerAccount                         @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+  approvalRecords AiWorkforcePreparationApprovalRecord[]
+
+  @@unique([customerAccountId, idempotencyKey])
+  @@index([customerAccountId, createdAt])
+}
+
+model AiWorkforcePreparationApprovalRecord {
+  id                String                    @id
+  preparationId     String
+  customerAccountId String
+  toolKey           String
+  actionHash        String
+  allowedDecision   String
+  status            AiWorkforceApprovalStatus   @default(ACTIVE)
+  issuerUserId      String
+  expiresAt         DateTime
+  useCount          Int                       @default(0)
+  maxUses           Int                       @default(1)
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  preparation     AiWorkforcePreparationRecord @relation(fields: [preparationId], references: [id], onDelete: Cascade)
+  customerAccount CustomerAccount              @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+
+  @@index([preparationId])
+  @@index([customerAccountId, createdAt])
+}
+
+model AiWorkforceAccountPause {
+  customerAccountId String   @id
+  active            Boolean
+  reason            String?
+  setByUserId       String
+  updatedAt         DateTime @updatedAt
+
+  customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+}
+
+model AiWorkforceBudgetPeriod {
+  customerAccountId String
+  periodKey         String
+  usedSubunits      Int      @default(0)
+  updatedAt         DateTime @updatedAt
+
+  customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+
+  @@id([customerAccountId, periodKey])
+}
+
+model AiWorkforceBudgetReservation {
+  id                String   @id @default(cuid())
+  customerAccountId String
+  periodKey         String
+  idempotencyKey    String
+  amountSubunits    Int
+  createdAt         DateTime @default(now())
+
+  customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+
+  @@unique([customerAccountId, periodKey, idempotencyKey])
+}
+
+enum CustomerAiExecutionStatus {
+  QUEUED
+  CLAIMED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  RECONCILIATION_REQUIRED
+}
+
+/// Authorized AI employee execution attempt (no live provider call while execution flags are off).
+model CustomerAiExecutionRecord {
+  id                 String                    @id @default(cuid())
+  publicId           String                    @unique
+  customerAccountId  String
+  employeeId         String
+  managedSiteId      String?
+  taskKind           String
+  toolKey            String?
+  status             CustomerAiExecutionStatus @default(QUEUED)
+  idempotencyKey     String
+  requestFingerprint String
+  inputJson          Json                      @default("{}")
+  outputJson         Json?
+  failureClass       String?
+  provenanceKind     String
+  leaseOwner         String?
+  leaseToken         String?
+  leaseExpiresAt     DateTime?
+  claimedAt          DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+
+  customerAccount CustomerAccount    @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+  employee        CustomerAiEmployee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@unique([customerAccountId, idempotencyKey])
+  @@index([status, leaseExpiresAt])
+  @@index([customerAccountId, createdAt])
+}
+
+model CustomerAiAccountBudgetCounter {
+  customerAccountId String
+  periodKey         String
+  reservedSubunits  Int      @default(0)
+  executionCount    Int      @default(0)
+  updatedAt         DateTime @updatedAt
+
+  customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+
+  @@id([customerAccountId, periodKey])
+}
+
+/// Durable AUTO-10 worker heartbeat (observability; worker remains flag-gated).
+model AutomationWorkerHeartbeat {
+  id           String   @id @default(cuid())
+  workerId     String
+  customerAccountId String?
+  claimedJobs  Int      @default(0)
+  completedJobs Int     @default(0)
+  detailJson   Json     @default("{}")
+  heartbeatAt  DateTime @default(now())
+
+  customerAccount CustomerAccount? @relation(fields: [customerAccountId], references: [id], onDelete: SetNull)
+
+  @@index([workerId, heartbeatAt])
 }

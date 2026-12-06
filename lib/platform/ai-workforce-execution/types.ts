@@ -75,7 +75,7 @@ export type AiWorkforcePreparation = {
   outbound: 'BLOCKED'
   moneyEffect: 'NONE'
   liveInference: 'DISABLED'
-  persistence: 'IN_MEMORY_PREPARATION'
+  persistence: 'IN_MEMORY_PREPARATION' | 'DURABLE_PREPARATION'
   externalEffectCount: 0
   workflow: WorkflowHandoffVisibility
   draft: Record<string, unknown>

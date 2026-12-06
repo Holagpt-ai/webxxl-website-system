@@ -1,6 +1,6 @@
 # WebXXL Project Memory
 
-**Evidence review:** 2026-12-06 · **Repo:** `Holagpt-ai/webxxl-website-system` · **`main`:** `1fe44f444b4f6c8329a5775693e9b61f97c76ada` · **PR #155 MERGED** (test closeout); **PR #154** legal; Batches **10A–15** + consolidated integration **IN PR**
+**Evidence review:** 2026-12-06 · **Repo:** `Holagpt-ai/webxxl-website-system` · **`main`:** `77b214facd0354a55d37be189859c55bc4264e16` · **PR #156 MERGED** (INT-GAP Social/SEO/Comms); **PR #155** test closeout; INT-GAP-AI **IN PR**
 
 This file is the operating index. The approved product contract remains [`docs/platform/docs/01-MASTER-TAD.md`](platform/docs/01-MASTER-TAD.md) and ADR-001 through ADR-017 in [`docs/platform/docs/15-DECISIONS-CHANGELOG.md`](platform/docs/15-DECISIONS-CHANGELOG.md).
 
@@ -35,16 +35,20 @@ Merged code is not an activated service. A production deployment of a SHA is not
 
 | # | Field | Value |
 |---|---|---|
-| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21: staff-authenticated Production `GET /api/v1/admin/operations/database-verification` → `VERIFIED_PRODUCTION`, migration ledger **40**, ADMIN dashboard operational on `https://www.webbxxl.com`. Evidence: [`RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md`](RELEASE-001-STEP6A-LIVE-VERIFICATION-RESULT.md). GitHub `main` **`1fe44f444b4f6c8329a5775693e9b61f97c76ada`** (PR **#155** MERGED test closeout; PR **#154** legal; PR **#153** UI). Production deploy **`8264939222`** @ `5c5a2e0` **success** 2026-12-03 (prior to #155; post-#155 deploy **UNVERIFIED**). Authenticated EN/ES customer matrix **NOT VERIFIED** — **AUTH-STAGING-8C** pending. Consolidated Social/SEO/Comms integration source **IN PR** (flags **off**). |
-| 2 | GitHub SHA, branch, active PR | GitHub `main` **`1fe44f444b4f6c8329a5775693e9b61f97c76ada`**. [**PR #156**](https://github.com/Holagpt-ai/webxxl-website-system/pull/156) **`feat/consolidated-integration-execution-2026-12-06`** @ **`f69fee0`** (INT-GAP Social/SEO/Comms source; not activation). |
-| 3 | Production deployment | GitHub Production deployment **`8264939222`** @ `5c5a2e0e611e028e43f8099bca04cc671d7dc0ca`, Vercel **success** 2026-12-03T18:17:12Z (post-#154). Prior **`8036279476`** @ `f52ed8f` (post-#153). Migration ledger **40/40**; Batch **10A** migrate **not applied**. Providers/flags **not verified**. |
+| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`77b214facd0354a55d37be189859c55bc4264e16`** (PR **#156** MERGED). Post-#156 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Execution flags default **off**. **AUTH-STAGING-8C** pending. |
+| 2 | GitHub SHA, branch, active PR | `main` **`77b214f`**. INT-GAP-AI branch **`feat/int-gap-ai-workforce-2026-12-06`** — **IN PR** (pending). |
+| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; new migrations **not applied**. |
 | 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | **Owner:** review/merge consolidated integration PR; **separate** migration apply for campaign tables; flag activation; **AUTH-STAGING-8C**. Batch **10A** production migrate separate authorization. |
-| 6 | Open blocker / gate IDs | **RELEASE-001** runtime DB **VERIFIED** (Step 6A); production migrations **40/40** (+ campaign migration **not applied**); **AUTH-STAGING-8C**; **POLICY-SUB-001**. **INT-GAP-SOCIAL/SEO/COMMS** source **IN PR** — **not activated**. **INT-GAP-AI/COMMERCE** out of scope. No live sends / payments / DNS without authorization. |
+| 5 | Next task / responsible platform | Owner: merge INT-GAP-AI PR; authorize migrations; **AUTH-STAGING-8C**. |
+| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**. INT-GAP-AI **IN PR**. No live inference/worker cron without authorization. |
 
-## 2026-12-06 — Consolidated integration execution (IN PR)
+## 2026-12-06 — INT-GAP-AI durable workforce (IN PR)
 
-Social Postiz live dispatch + OAuth, SEO Google/crawl/opportunities, Comms dispatch + campaigns + Chatwoot sync. All execution flags default **off**; campaign migration source-only.
+Prisma Batch 6 orchestration, AI execution records, tool runtime, worker heartbeats. Defaults **off**.
+
+## 2026-12-06 — Consolidated integration execution (MERGED)
+
+[PR **#156**](https://github.com/Holagpt-ai/webxxl-website-system/pull/156) @ `77b214facd0354a55d37be189859c55bc4264e16`. Flags **off**; campaign migration source-only.
 
 ## 2026-12-06 — Remaining technical closeout (MERGED)
 

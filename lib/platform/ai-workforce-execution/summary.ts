@@ -88,6 +88,7 @@ export function getAiWorkforceExecutionSummary(input: {
   customerAccountId: string
   managedSiteId?: string | null
   store?: AiWorkforceOrchestrationStore
+  accountPaused?: boolean
 }): AiWorkforceExecutionSummary {
   const executionOn = isCustomerAiExecutionEnabled()
   const outboundOn = isCustomerAiOutboundEnabled()
@@ -135,7 +136,9 @@ export function getAiWorkforceExecutionSummary(input: {
       silentPaidUpgrade: false,
     }),
     pauseControls: available('lib/platform/ai-workforce-execution/orchestration.ts', {
-      accountPaused: input.store ? isAccountWorkforcePaused(input.store, input.customerAccountId) : false,
+      accountPaused:
+        input.accountPaused ??
+        (input.store ? isAccountWorkforcePaused(input.store, input.customerAccountId) : false),
       agentSelfPause: false,
     }),
     workflowHandoff: available(

@@ -13,6 +13,7 @@ import { dispatchPendingOutbox } from '@/lib/platform/workflow/outbox'
 import { recoverAbandonedJobs } from '@/lib/platform/workflow/recovery'
 import type { HandlerExecutionResult } from '@/lib/platform/workflow/types'
 import { classifyHandlerException } from '@/lib/platform/workflow/worker-errors'
+import { recoverStaleCustomerAiExecutions } from '@/lib/platform/customer-ai-workforce/employee-execution-service'
 
 export type WorkflowWorkerRunResult = {
   outboxDispatched: number
@@ -201,6 +202,7 @@ export async function runWorkflowWorkerBatch(input?: {
   const workerId = input?.workerId ?? `workflow-worker:${process.env.HOSTNAME ?? 'local'}`
   result.outboxDispatched = await dispatchPendingOutbox(25)
   result.recovered = await recoverAbandonedJobs()
+  await recoverStaleCustomerAiExecutions()
 
   const claimed = await prismaWorkflowProvider.claim({
     workerId,
@@ -275,6 +277,22 @@ export async function runWorkflowWorkerBatch(input?: {
     else if (outcome === 'blocked') result.blocked += 1
     else if (outcome === 'reconcile') result.awaitingReconciliation += 1
   }
+
+  await prisma.automationWorkerHeartbeat.create({
+    data: {
+      workerId,
+      claimedJobs: result.claimed,
+      completedJobs: result.completed,
+      detailJson: {
+        outboxDispatched: result.outboxDispatched,
+        recovered: result.recovered,
+        retried: result.retried,
+        failed: result.failed,
+        blocked: result.blocked,
+        awaitingReconciliation: result.awaitingReconciliation,
+      },
+    },
+  })
 
   return result
 }
