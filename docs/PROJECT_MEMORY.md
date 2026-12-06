@@ -36,7 +36,7 @@ Merged code is not an activated service. A production deployment of a SHA is not
 | # | Field | Value |
 |---|---|---|
 | 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`77b214facd0354a55d37be189859c55bc4264e16`** (PR **#156** MERGED). Post-#156 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Execution flags default **off**. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`77b214f`**. [**PR #157**](https://github.com/Holagpt-ai/webxxl-website-system/pull/157) **`feat/int-gap-ai-workforce-2026-12-06`** @ **`cafabd3`** (`cafabd35413a6f94773be1bcd935b43f6e6fcc4f`; not merged). Implementation commit **`4ff7d94`**. |
+| 2 | GitHub SHA, branch, active PR | `main` **`77b214f`**. [**PR #157**](https://github.com/Holagpt-ai/webxxl-website-system/pull/157) **`feat/int-gap-ai-workforce-2026-12-06`** @ **`f8d8a72`** (`f8d8a7238b96cab8d94cab253e1639149dd67521`; not merged). Implementation commit **`4ff7d94`**. |
 | 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; new migrations **not applied**. |
 | 4 | Last updated | 2026-12-06 |
 | 5 | Next task / responsible platform | Owner: merge INT-GAP-AI PR; authorize migrations; **AUTH-STAGING-8C**. |
