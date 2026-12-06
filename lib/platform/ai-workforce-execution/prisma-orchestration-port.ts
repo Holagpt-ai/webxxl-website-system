@@ -6,7 +6,15 @@ import type {
 } from '@prisma/client'
 import { prisma as defaultPrisma } from '@/lib/db'
 import type { AiWorkforcePreparationApprovalRecord } from '@/lib/platform/ai-workforce-execution/approval-records'
+import { newAiWorkforceApprovalId, newAiWorkforcePreparationId } from '@/lib/platform/ai-workforce-execution/durable-ids'
 import type { WorkforceOrchestrationPort } from '@/lib/platform/ai-workforce-execution/orchestration-port'
+import {
+  bindApprovalAndPreparationTx,
+  insertApprovalRecord,
+  insertPreparationRecord,
+  reserveWorkforceBudgetTx,
+  updatePreparationDecision,
+} from '@/lib/platform/ai-workforce-execution/orchestration-prisma-ops'
 import type {
   AiWorkforceCoverageState,
   AiWorkforceDomain,
@@ -95,12 +103,13 @@ function toApproval(row: {
 }
 
 export function createPrismaOrchestrationPort(db = defaultPrisma): WorkforceOrchestrationPort {
-  let sequence = 0
   return {
     kind: 'prisma',
     async nextId() {
-      sequence += 1
-      return `aiw_${Date.now()}_${sequence}`
+      return newAiWorkforcePreparationId()
+    },
+    async nextApprovalId() {
+      return newAiWorkforceApprovalId()
     },
     async findPreparationById(id) {
       const row = await db.aiWorkforcePreparationRecord.findUnique({ where: { id } })
@@ -113,71 +122,38 @@ export function createPrismaOrchestrationPort(db = defaultPrisma): WorkforceOrch
       return row ? toPreparation(row) : null
     },
     async savePreparation(preparation) {
-      const data = {
-        id: preparation.id,
-        customerAccountId: preparation.customerAccountId,
-        managedSiteId: preparation.managedSiteId,
-        actorUserId: preparation.actorUserId,
-        toolKey: preparation.toolKey,
-        domain: preparation.domain,
-        locale: preparation.locale,
-        idempotencyKey: preparation.idempotencyKey,
-        requestFingerprint: preparation.requestFingerprint,
-        actionHash: preparation.actionHash,
-        status: preparation.status as AiWorkforcePreparationStatus,
-        executionState: preparation.executionState,
-        coverageState: preparation.coverageState,
-        estimatedInternalSubunits: preparation.estimatedInternalSubunits,
-        outbound: preparation.outbound,
-        moneyEffect: preparation.moneyEffect,
-        liveInference: preparation.liveInference,
-        persistenceLabel:
-          preparation.persistence === 'DURABLE_PREPARATION' ? 'DURABLE_PREPARATION' : 'IN_MEMORY_PREPARATION',
-        externalEffectCount: preparation.externalEffectCount,
-        workflowJson: preparation.workflow as object,
-        draftJson: preparation.draft as Prisma.InputJsonValue,
-        approvalId: preparation.approvalId,
-        approverUserId: preparation.approverUserId,
+      const existing = await db.aiWorkforcePreparationRecord.findUnique({ where: { id: preparation.id } })
+      if (!existing) {
+        const inserted = await db.$transaction((tx) => insertPreparationRecord(tx, preparation))
+        if (!inserted.ok) throw Object.assign(new Error(inserted.message), { code: inserted.code })
+        return
       }
-      await db.aiWorkforcePreparationRecord.upsert({
-        where: { id: preparation.id },
-        create: data,
-        update: {
-          status: data.status,
-          coverageState: data.coverageState,
-          workflowJson: data.workflowJson,
-          draftJson: data.draftJson as Prisma.InputJsonValue,
-          approvalId: data.approvalId,
-          approverUserId: data.approverUserId,
-          estimatedInternalSubunits: data.estimatedInternalSubunits,
-        },
+      if (existing.customerAccountId !== preparation.customerAccountId) {
+        throw Object.assign(new Error('Tenant mismatch on preparation update'), { code: 'FORBIDDEN' })
+      }
+      if (existing.status !== 'PENDING_APPROVAL') {
+        if (existing.requestFingerprint !== preparation.requestFingerprint) {
+          throw Object.assign(new Error('Terminal preparation is immutable'), { code: 'FORBIDDEN' })
+        }
+        return
+      }
+      const updated = await updatePreparationDecision(db, {
+        preparationId: preparation.id,
+        customerAccountId: preparation.customerAccountId,
+        expectedStatus: 'PENDING_APPROVAL',
+        next: preparation,
       })
+      if (!updated.ok) {
+        throw Object.assign(new Error(updated.message), { code: updated.code })
+      }
     },
     async getApproval(id) {
       const row = await db.aiWorkforcePreparationApprovalRecord.findUnique({ where: { id } })
       return row ? toApproval(row) : null
     },
     async saveApproval(approval) {
-      await db.aiWorkforcePreparationApprovalRecord.upsert({
-        where: { id: approval.id },
-        create: {
-          id: approval.id,
-          preparationId: approval.preparationId,
-          customerAccountId: approval.customerAccountId,
-          toolKey: approval.toolKey,
-          actionHash: approval.actionHash,
-          allowedDecision: approval.allowedDecision,
-          status: approval.status as AiWorkforceApprovalStatus,
-          issuerUserId: approval.issuerUserId,
-          expiresAt: new Date(approval.expiresAt),
-          useCount: approval.useCount,
-          maxUses: approval.maxUses,
-        },
-        update: {
-          status: approval.status as AiWorkforceApprovalStatus,
-          useCount: approval.useCount,
-        },
-      })
+      const inserted = await db.$transaction((tx) => insertApprovalRecord(tx, approval))
+      if (!inserted.ok) throw Object.assign(new Error(inserted.message), { code: inserted.code })
     },
     async consumeApprovalAtomic(input) {
       const row = await db.aiWorkforcePreparationApprovalRecord.findUnique({ where: { id: input.approvalId } })
@@ -217,6 +193,13 @@ export function createPrismaOrchestrationPort(db = defaultPrisma): WorkforceOrch
       if (!after) return { ok: false, code: 'APPROVAL_INVALID', message: 'Approval not active' }
       return { ok: true, approval: toApproval(after) }
     },
+    async bindApprovalAndPreparationAtomic(input) {
+      try {
+        return await db.$transaction((tx) => bindApprovalAndPreparationTx(tx, input))
+      } catch {
+        return { ok: false, code: 'CONFLICT', message: 'Approval binding transaction failed' }
+      }
+    },
     async isAccountPaused(customerAccountId) {
       const row = await db.aiWorkforceAccountPause.findUnique({ where: { customerAccountId } })
       return row?.active === true
@@ -247,69 +230,9 @@ export function createPrismaOrchestrationPort(db = defaultPrisma): WorkforceOrch
     },
     async reserveBudgetAtomic(input) {
       try {
-        await db.$transaction(async (tx) => {
-          const existingReservation = await tx.aiWorkforceBudgetReservation.findUnique({
-            where: {
-              customerAccountId_periodKey_idempotencyKey: {
-                customerAccountId: input.customerAccountId,
-                periodKey: input.periodKey,
-                idempotencyKey: input.idempotencyKey,
-              },
-            },
-          })
-          if (existingReservation) return
-
-          const period = await tx.aiWorkforceBudgetPeriod.findUnique({
-            where: {
-              customerAccountId_periodKey: {
-                customerAccountId: input.customerAccountId,
-                periodKey: input.periodKey,
-              },
-            },
-          })
-          const used = period?.usedSubunits ?? 0
-          if (used + input.amountSubunits > input.hardCeilingSubunits) {
-            throw Object.assign(new Error('BUDGET_EXCEEDED'), { code: 'BUDGET_EXCEEDED' })
-          }
-          await tx.aiWorkforceBudgetReservation.create({
-            data: {
-              customerAccountId: input.customerAccountId,
-              periodKey: input.periodKey,
-              idempotencyKey: input.idempotencyKey,
-              amountSubunits: input.amountSubunits,
-            },
-          })
-          if (!period) {
-            await tx.aiWorkforceBudgetPeriod.create({
-              data: {
-                customerAccountId: input.customerAccountId,
-                periodKey: input.periodKey,
-                usedSubunits: input.amountSubunits,
-              },
-            })
-          } else {
-            const inc = await tx.aiWorkforceBudgetPeriod.updateMany({
-              where: {
-                customerAccountId: input.customerAccountId,
-                periodKey: input.periodKey,
-                usedSubunits: used,
-              },
-              data: { usedSubunits: { increment: input.amountSubunits } },
-            })
-            if (inc.count !== 1) throw Object.assign(new Error('BUDGET_RACE'), { code: 'BUDGET_RACE' })
-          }
-        })
-        return { ok: true }
+        return await db.$transaction((tx) => reserveWorkforceBudgetTx(tx, input))
       } catch (error) {
-        if (isP2002(error)) return { ok: true }
         const code = (error as { code?: string }).code
-        if (code === 'BUDGET_EXCEEDED') {
-          return {
-            ok: false,
-            code: 'BUDGET_EXCEEDED',
-            message: 'Account AI preparation ceiling exceeded. Customer charge remains 0.',
-          }
-        }
         if (code === 'BUDGET_RACE') {
           return { ok: false, code: 'CONFLICT', message: 'Budget reservation race; retry' }
         }

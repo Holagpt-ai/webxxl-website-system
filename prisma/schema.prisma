@@ -593,6 +593,7 @@ model CustomerAccount {
   aiWorkforceBudgetPeriods       AiWorkforceBudgetPeriod[]
   aiWorkforceBudgetReservations  AiWorkforceBudgetReservation[]
   customerAiExecutionRecords     CustomerAiExecutionRecord[]
+  customerAiExecutionBudgetReservations CustomerAiExecutionBudgetReservation[]
   customerAiAccountBudgetCounters CustomerAiAccountBudgetCounter[]
   automationWorkerHeartbeats     AutomationWorkerHeartbeat[]
   analyticsConversionDefinitions AnalyticsConversionDefinition[]
@@ -5283,12 +5284,13 @@ model AiWorkforceBudgetPeriod {
 }
 
 model AiWorkforceBudgetReservation {
-  id                String   @id @default(cuid())
-  customerAccountId String
-  periodKey         String
-  idempotencyKey    String
-  amountSubunits    Int
-  createdAt         DateTime @default(now())
+  id                 String   @id @default(cuid())
+  customerAccountId  String
+  periodKey          String
+  idempotencyKey     String
+  requestFingerprint String
+  amountSubunits     Int
+  createdAt          DateTime @default(now())
 
   customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
 
@@ -5335,6 +5337,23 @@ model CustomerAiExecutionRecord {
   @@unique([customerAccountId, idempotencyKey])
   @@index([status, leaseExpiresAt])
   @@index([customerAccountId, createdAt])
+}
+
+model CustomerAiExecutionBudgetReservation {
+  id                 String   @id @default(cuid())
+  customerAccountId  String
+  employeeId         String
+  periodKey          String
+  idempotencyKey     String
+  requestFingerprint String
+  amountSubunits     Int      @default(0)
+  consumed           Boolean  @default(false)
+  createdAt          DateTime @default(now())
+
+  customerAccount CustomerAccount @relation(fields: [customerAccountId], references: [id], onDelete: Restrict)
+
+  @@unique([customerAccountId, employeeId, idempotencyKey])
+  @@index([customerAccountId, periodKey])
 }
 
 model CustomerAiAccountBudgetCounter {

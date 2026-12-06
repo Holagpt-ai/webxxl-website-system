@@ -1,3 +1,4 @@
+import { newAiWorkforceApprovalId, newAiWorkforcePreparationId } from '@/lib/platform/ai-workforce-execution/durable-ids'
 import type { AiWorkforcePreparationApprovalRecord } from '@/lib/platform/ai-workforce-execution/approval-records'
 import type { WorkforceOrchestrationPort } from '@/lib/platform/ai-workforce-execution/orchestration-port'
 import { verifyAccountWorkforcePreparationApproval } from '@/lib/platform/ai-workforce-execution/approval-records'
@@ -11,7 +12,10 @@ export function createMemoryOrchestrationPort(store: AiWorkforceOrchestrationSto
   return {
     kind: 'memory',
     async nextId() {
-      return store.nextId()
+      return newAiWorkforcePreparationId()
+    },
+    async nextApprovalId() {
+      return newAiWorkforceApprovalId()
     },
     async findPreparationById(id) {
       return store.preparations.get(id) ?? null
@@ -22,7 +26,29 @@ export function createMemoryOrchestrationPort(store: AiWorkforceOrchestrationSto
       if (!id) return null
       return store.preparations.get(id) ?? null
     },
+    async bindApprovalAndPreparationAtomic(input) {
+      const verified = await this.consumeApprovalAtomic({
+        approvalId: input.approvalId,
+        customerAccountId: input.customerAccountId,
+        preparationId: input.preparationId,
+        actionHash: input.actionHash,
+        decision: input.decision,
+        at: input.at,
+      })
+      if (!verified.ok) return verified
+      const current = store.preparations.get(input.preparationId)
+      if (!current || current.status !== 'PENDING_APPROVAL') {
+        return { ok: false, code: 'APPROVAL_ALREADY_BOUND', message: 'Preparation already has a human decision' }
+      }
+      const updated = { ...current, ...input.preparationUpdate, replayed: false }
+      store.preparations.set(updated.id, updated)
+      return verified
+    },
     async savePreparation(preparation) {
+      const existing = store.preparations.get(preparation.id)
+      if (existing && existing.status !== 'PENDING_APPROVAL' && preparation.status !== existing.status) {
+        throw Object.assign(new Error('Terminal preparation is immutable'), { code: 'CONFLICT' })
+      }
       store.preparations.set(preparation.id, preparation)
       store.byIdempotency.set(
         idempotencyScope(preparation.customerAccountId, preparation.idempotencyKey),
@@ -71,7 +97,13 @@ export function createMemoryOrchestrationPort(store: AiWorkforceOrchestrationSto
     },
     async reserveBudgetAtomic(input) {
       const scope = idempotencyScope(input.customerAccountId, input.idempotencyKey)
-      if (store.budget.has(scope)) return { ok: true }
+      const prior = store.budget.get(scope)
+      if (prior) {
+        if (prior.requestFingerprint && prior.requestFingerprint !== input.requestFingerprint) {
+          return { ok: false, code: 'IDEMPOTENCY_CONFLICT', message: 'Budget idempotency fingerprint mismatch' }
+        }
+        return { ok: true }
+      }
       let used = 0
       for (const row of store.budget.values()) {
         if (row.customerAccountId === input.customerAccountId && row.periodKey === input.periodKey) {
@@ -86,6 +118,7 @@ export function createMemoryOrchestrationPort(store: AiWorkforceOrchestrationSto
         customerAccountId: input.customerAccountId,
         amountSubunits: input.amountSubunits,
         periodKey: input.periodKey,
+        requestFingerprint: input.requestFingerprint,
       })
       return { ok: true }
     },

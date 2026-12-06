@@ -13,9 +13,9 @@
 | 5 | Next task / responsible platform | Owner: merge INT-GAP-AI PR; authorize migrations; **AUTH-STAGING-8C**. |
 | 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**. INT-GAP-AI **IN PR**. No live inference/worker cron without authorization. |
 
-## 2026-12-06 — INT-GAP-AI (IN PR)
+## 2026-12-06 — INT-GAP-AI final corrections (IN PR #157)
 
-Durable Batch 6 orchestration (Prisma), customer AI execution records, tool runtime, worker heartbeats. See PR body for env flags and activation restrictions.
+Durable IDs and Prisma transaction ops (budget fingerprint binding, atomic approval+preparation bind). Customer AI execution: canonical fingerprint, lease predicates, mock provider-neutral inference (`CUSTOMER_AI_PILOT_TEST_SYNTHETIC` only), per-account/employee budget commit, healthcare rejection, AUTO-10 handler `CUSTOMER_AI_EMPLOYEE_EXECUTE` + optional `WORKFLOW_ENQUEUE_ENABLED` path. Behavioral tests: `int-gap-ai-workforce-prisma-ops`, `int-gap-ai-workforce-execution-corrections`. Migration `20261206200000_int_gap_ai_workforce_durable` **source-only**. **BLOCKED:** live paid model provider authorization, production migration apply, worker cron.
 
 ## 2026-12-06 — Consolidated integration execution (MERGED)
 

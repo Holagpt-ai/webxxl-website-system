@@ -158,6 +158,7 @@ export async function prepareAccountWorkforceActionAsync(
     customerAccountId: input.customerAccountId,
     periodKey,
     idempotencyKey: input.idempotencyKey,
+    requestFingerprint: fingerprint,
     amountSubunits: amount,
     hardCeilingSubunits: hardCeiling,
   })
@@ -268,7 +269,7 @@ export async function issueAccountWorkforcePreparationApprovalAsync(
   }
   const at = input.at ?? new Date()
   const expiresAt = new Date(at.getTime() + Math.floor(ttl) * 1000)
-  const approvalId = `aiw_apr_${await port.nextId()}`
+  const approvalId = (await port.nextApprovalId?.()) ?? `aiw_apr_${await port.nextId()}`
   await port.saveApproval({
     id: approvalId,
     preparationId: preparation.id,
@@ -319,6 +320,32 @@ export async function bindHumanApprovedActionAsync(
     return fail('PAUSED', 'Paused accounts cannot bind new workforce actions')
   }
 
+  const preparationUpdate = {
+    status: (input.decision === 'APPROVED' ? 'APPROVED_EFFECT_BLOCKED' : 'REJECTED') as AiWorkforcePreparation['status'],
+    approvalId: input.approvalId,
+    approverUserId: input.approverUserId,
+    workflow: describeWorkflowHandoff({
+      idempotencyKey: current.idempotencyKey,
+      actionHash: current.actionHash,
+    }),
+    coverageState: current.coverageState,
+  }
+  if (port.bindApprovalAndPreparationAtomic) {
+    const bound = await port.bindApprovalAndPreparationAtomic({
+      approvalId: input.approvalId,
+      customerAccountId: input.customerAccountId,
+      preparationId: input.preparationId,
+      actionHash: input.actionHash,
+      decision: input.decision,
+      at: new Date(),
+      preparationUpdate,
+    })
+    if (!bound.ok) return bound
+    const refreshed = await port.findPreparationById(input.preparationId)
+    if (!refreshed) return fail('NOT_FOUND', 'Preparation missing after bind')
+    return { ok: true, value: { ...refreshed, ...preparationUpdate, replayed: false } }
+  }
+
   const verified = await port.consumeApprovalAtomic({
     approvalId: input.approvalId,
     customerAccountId: input.customerAccountId,
@@ -328,23 +355,7 @@ export async function bindHumanApprovedActionAsync(
     at: new Date(),
   })
   if (!verified.ok) return verified
-
-  const updated: AiWorkforcePreparation = {
-    ...current,
-    status: input.decision === 'APPROVED' ? 'APPROVED_EFFECT_BLOCKED' : 'REJECTED',
-    approvalId: input.approvalId,
-    approverUserId: input.approverUserId,
-    executionState: 'DISABLED',
-    outbound: 'BLOCKED',
-    moneyEffect: 'NONE',
-    liveInference: 'DISABLED',
-    externalEffectCount: 0,
-    workflow: describeWorkflowHandoff({
-      idempotencyKey: current.idempotencyKey,
-      actionHash: current.actionHash,
-    }),
-    replayed: false,
-  }
+  const updated: AiWorkforcePreparation = { ...current, ...preparationUpdate, replayed: false }
   await port.savePreparation(updated)
   return { ok: true, value: updated }
 }

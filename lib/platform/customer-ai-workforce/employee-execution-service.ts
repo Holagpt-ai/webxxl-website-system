@@ -1,29 +1,35 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
+import type { Prisma } from '@prisma/client'
 import {
   customerAiUsagePeriodKey,
   isCustomerAiExecutionEnabled,
-  isCustomerAiPilotTestSyntheticEnabled,
 } from '@/config/customer-ai-workforce'
-import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import { invokeRegisteredToolRead } from '@/lib/platform/ai-tools/tool-runtime'
+import { createPrismaOrchestrationPort } from '@/lib/platform/ai-workforce-execution/prisma-orchestration-port'
 import { denyBillingGroupSiblingCustomerAiAccess } from '@/lib/platform/customer-ai-workforce/account-isolation'
-import { reserveCustomerAiExecutionBudget } from '@/lib/platform/customer-ai-workforce/execution-budget'
+import { commitCustomerAiModelUsageBudget } from '@/lib/platform/customer-ai-workforce/execution-budget'
+import { buildCustomerAiExecutionRequestFingerprint } from '@/lib/platform/customer-ai-workforce/execution-fingerprint'
 import { authorizeCustomerAiToolCall } from '@/lib/platform/customer-ai-workforce/execution-gateway'
+import { runProviderNeutralModelInference } from '@/lib/platform/customer-ai-workforce/model-inference'
 import { detectCustomerAiPromptInjection } from '@/lib/platform/customer-ai-workforce/pilot-prep-gates'
 import { buildRetrievalResult } from '@/lib/platform/customer-ai-workforce/retrieval-contract'
 import type { CustomerAiStore } from '@/lib/platform/customer-ai-workforce/store'
 import type { CustomerAiResult } from '@/lib/platform/customer-ai-workforce/types'
+import { maybeEnqueueCustomerAiEmployeeExecution } from '@/lib/platform/customer-ai-workforce/employee-execution-workflow'
+import { prismaCustomerAiStore } from '@/lib/platform/customer-ai-workforce/prisma-store'
+import type { HandlerExecutionContext, HandlerExecutionResult } from '@/lib/platform/workflow/types'
 
 const EXECUTION_LEASE_MS = 120_000
-const DEFAULT_HARD_CEILING_SUBUNITS = 50_000
+const DEFAULT_ACCOUNT_HARD_CEILING_SUBUNITS = 50_000
+const DEFAULT_EMPLOYEE_TOKEN_CEILING = 10_000
 
 export type RunCustomerAiEmployeeTaskInput = {
   customerAccountId: string
   employeeId: string
   managedSiteId?: string | null
   actorUserId: string
-  taskKind: 'TOOL_READ' | 'KNOWLEDGE_RETRIEVAL' | 'STRUCTURED_PREP'
+  taskKind: 'TOOL_READ' | 'KNOWLEDGE_RETRIEVAL' | 'STRUCTURED_PREP' | 'MODEL_INFERENCE'
   toolKey?: string
   idempotencyKey: string
   locale?: string
@@ -38,29 +44,83 @@ export type CustomerAiExecutionOutcome = {
   executionId: string
   publicId: string
   status: string
-  provenanceKind: 'EXECUTION_DISABLED' | 'DETERMINISTIC_TEMPLATE' | 'SERVER_QUERY' | 'SYNTHETIC_TEST'
+  provenanceKind:
+    | 'EXECUTION_DISABLED'
+    | 'DETERMINISTIC_TEMPLATE'
+    | 'SERVER_QUERY'
+    | 'SYNTHETIC_TEST'
+    | 'MOCK_INFERENCE'
+    | 'PROVIDER_BLOCKED'
   output: Record<string, unknown>
   liveInference: false
   externalEffects: false
   replayed?: boolean
 }
 
-function fingerprint(input: RunCustomerAiEmployeeTaskInput): string {
-  return createHash('sha256')
-    .update(
-      JSON.stringify({
-        customerAccountId: input.customerAccountId,
-        employeeId: input.employeeId,
-        taskKind: input.taskKind,
-        toolKey: input.toolKey ?? null,
-        locale: input.locale ?? 'en',
-      }),
-    )
-    .digest('hex')
-}
-
 function isP2002(error: unknown): boolean {
   return typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002'
+}
+
+function resolveServerDataClassification(input: RunCustomerAiEmployeeTaskInput): string {
+  const client = input.inputPayload?.dataClassification
+  if (typeof client === 'string') return client
+  return 'GENERAL_BUSINESS'
+}
+
+async function assertManagedSiteForAccount(customerAccountId: string, managedSiteId: string | null | undefined) {
+  if (!managedSiteId) return { ok: true as const }
+  const site = await prisma.managedSite.findFirst({
+    where: { id: managedSiteId, customerAccountId },
+    select: { id: true },
+  })
+  if (!site) return { ok: false as const, code: 'NOT_FOUND', message: 'Managed site not found for account' }
+  return { ok: true as const }
+}
+
+async function assertAccountNotPaused(customerAccountId: string) {
+  const paused = await createPrismaOrchestrationPort().isAccountPaused(customerAccountId)
+  if (paused) return { ok: false as const, code: 'EXECUTION_DISABLED', message: 'Account workforce preparation is paused' }
+  return { ok: true as const }
+}
+
+async function failExecution(
+  recordId: string,
+  leaseToken: string,
+  failureClass: string,
+  status: 'FAILED' | 'CANCELLED' = 'FAILED',
+) {
+  await prisma.customerAiExecutionRecord.updateMany({
+    where: { id: recordId, leaseToken, status: { in: ['QUEUED', 'RUNNING'] } },
+    data: { status, failureClass, completedAt: new Date(), leaseToken: null, leaseExpiresAt: null },
+  })
+}
+
+async function completeExecution(
+  recordId: string,
+  leaseToken: string,
+  data: {
+    status: 'SUCCEEDED' | 'FAILED' | 'RECONCILIATION_REQUIRED'
+    provenanceKind: string
+    outputJson: Prisma.InputJsonValue
+    failureClass?: string
+  },
+) {
+  await prisma.customerAiExecutionRecord.updateMany({
+    where: {
+      id: recordId,
+      leaseToken,
+      status: 'RUNNING',
+    },
+    data: {
+      status: data.status,
+      provenanceKind: data.provenanceKind,
+      outputJson: data.outputJson,
+      failureClass: data.failureClass ?? null,
+      completedAt: new Date(),
+      leaseToken: null,
+      leaseExpiresAt: null,
+    },
+  })
 }
 
 export async function runCustomerAiEmployeeTask(
@@ -72,6 +132,11 @@ export async function runCustomerAiEmployeeTask(
     if (injection) return { ok: false, error: 'POLICY_BLOCKED', message: injection }
   }
 
+  const serverClassification = resolveServerDataClassification(input)
+  if (serverClassification === 'PHI' || serverClassification === 'REGULATED_HEALTHCARE') {
+    return { ok: false, error: 'POLICY_BLOCKED', message: 'Healthcare boundary' }
+  }
+
   const employee = await store.findEmployeeById(input.employeeId)
   if (!employee || employee.customerAccountId !== input.customerAccountId) {
     return { ok: false, error: 'TENANT_MISMATCH', message: 'Employee scope mismatch' }
@@ -80,7 +145,22 @@ export async function runCustomerAiEmployeeTask(
     return { ok: false, error: 'EXECUTION_DISABLED', message: 'Employee not active' }
   }
 
-  const requestFingerprint = fingerprint(input)
+  const pause = await assertAccountNotPaused(input.customerAccountId)
+  if (!pause.ok) return { ok: false, error: 'EXECUTION_DISABLED', message: pause.message }
+
+  const site = await assertManagedSiteForAccount(input.customerAccountId, input.managedSiteId)
+  if (!site.ok) return { ok: false, error: 'NOT_FOUND', message: site.message }
+
+  if (input.operatingMemberships && input.billingGroupSiblingAccounts) {
+    const operating = input.operatingMemberships.some(
+      (m) => m.userId === input.actorUserId && m.customerAccountId === input.customerAccountId,
+    )
+    if (!operating) {
+      return { ok: false, error: 'FORBIDDEN', message: 'Actor not authorized for account execution' }
+    }
+  }
+
+  const requestFingerprint = buildCustomerAiExecutionRequestFingerprint(input, serverClassification)
   const existing = await prisma.customerAiExecutionRecord.findUnique({
     where: {
       customerAccountId_idempotencyKey: {
@@ -108,11 +188,6 @@ export async function runCustomerAiEmployeeTask(
     }
   }
 
-  const classification = input.inputPayload?.dataClassification
-  if (classification === 'PHI' || classification === 'REGULATED_HEALTHCARE') {
-    return { ok: false, error: 'POLICY_BLOCKED', message: 'Healthcare boundary' }
-  }
-
   const publicId = `cai_exec_${randomUUID().replace(/-/g, '').slice(0, 16)}`
   const leaseToken = randomUUID()
   const leaseExpiresAt = new Date(Date.now() + EXECUTION_LEASE_MS)
@@ -130,18 +205,66 @@ export async function runCustomerAiEmployeeTask(
         status: 'QUEUED',
         idempotencyKey: input.idempotencyKey,
         requestFingerprint,
-        inputJson: (input.inputPayload ?? {}) as Prisma.InputJsonValue,
+        inputJson: {
+          ...(input.inputPayload ?? {}),
+          serverDataClassification: serverClassification,
+        } as Prisma.InputJsonValue,
         provenanceKind: 'EXECUTION_DISABLED',
         leaseOwner: input.actorUserId,
         leaseToken,
         leaseExpiresAt,
-        claimedAt: new Date(),
       },
     })
     recordId = created.id
   } catch (error) {
     if (!isP2002(error)) throw error
-    return { ok: false, error: 'VALIDATION', message: 'Duplicate execution enqueue race' }
+    const raced = await prisma.customerAiExecutionRecord.findUnique({
+      where: {
+        customerAccountId_idempotencyKey: {
+          customerAccountId: input.customerAccountId,
+          idempotencyKey: input.idempotencyKey,
+        },
+      },
+    })
+    if (raced && raced.requestFingerprint === requestFingerprint) {
+      return {
+        ok: true,
+        value: {
+          executionId: raced.id,
+          publicId: raced.publicId,
+          status: raced.status,
+          provenanceKind: raced.provenanceKind as CustomerAiExecutionOutcome['provenanceKind'],
+          output: (raced.outputJson ?? {}) as Record<string, unknown>,
+          liveInference: false,
+          externalEffects: false,
+          replayed: true,
+        },
+      }
+    }
+    return { ok: false, error: 'VALIDATION', message: 'Idempotency conflict' }
+  }
+
+  const enqueue = await maybeEnqueueCustomerAiEmployeeExecution({
+    executionRecordId: recordId,
+    customerAccountId: input.customerAccountId,
+    employeeId: input.employeeId,
+    managedSiteId: input.managedSiteId,
+    idempotencyKey: input.idempotencyKey,
+    requestFingerprint,
+  })
+  if (enqueue.queued) {
+    return {
+      ok: true,
+      value: {
+        executionId: recordId,
+        publicId,
+        status: 'QUEUED',
+        provenanceKind: 'EXECUTION_DISABLED',
+        output: { workflowJobId: enqueue.workflowJobId, workflow: 'CUSTOMER_AI_EMPLOYEE_EXECUTE' },
+        liveInference: false,
+        externalEffects: false,
+      },
+    }
   }
 
   const claimed = await prisma.customerAiExecutionRecord.updateMany({
@@ -151,31 +274,26 @@ export async function runCustomerAiEmployeeTask(
       leaseToken,
       leaseExpiresAt: { gt: new Date() },
     },
-    data: { status: 'RUNNING' },
+    data: { status: 'RUNNING', claimedAt: new Date() },
   })
   if (claimed.count !== 1) {
     return { ok: false, error: 'VALIDATION', message: 'Execution claim failed' }
   }
 
-  const budget = await prisma.$transaction((tx) =>
-    reserveCustomerAiExecutionBudget(tx, {
-      customerAccountId: input.customerAccountId,
-      amountSubunits: 1,
-      hardCeilingSubunits: DEFAULT_HARD_CEILING_SUBUNITS,
-      periodKey: customerAiUsagePeriodKey(),
-    }),
-  )
-  if (!budget.ok) {
-    await prisma.customerAiExecutionRecord.update({
-      where: { id: recordId },
-      data: { status: 'FAILED', failureClass: budget.code, completedAt: new Date() },
-    })
-    return {
-      ok: false,
-      error: 'POLICY_BLOCKED',
-      message: budget.message,
-    }
-  }
+  return executeClaimedCustomerAiEmployeeTask(store, input, {
+    recordId,
+    publicId,
+    leaseToken,
+    requestFingerprint,
+  })
+}
+
+export async function executeClaimedCustomerAiEmployeeTask(
+  store: CustomerAiStore,
+  input: RunCustomerAiEmployeeTaskInput,
+  execution: { recordId: string; publicId: string; leaseToken: string; requestFingerprint: string },
+): Promise<CustomerAiResult<CustomerAiExecutionOutcome>> {
+  const { recordId, publicId, leaseToken, requestFingerprint } = execution
 
   if (!isCustomerAiExecutionEnabled()) {
     const output =
@@ -191,17 +309,10 @@ export async function runCustomerAiEmployeeTask(
             message: 'AI execution remains disabled; preparation-only outcome persisted',
             synthesis: 'DETERMINISTIC_TEMPLATE' as const,
           }
-
-    await prisma.customerAiExecutionRecord.update({
-      where: { id: recordId },
-      data: {
-        status: 'SUCCEEDED',
-        provenanceKind: 'EXECUTION_DISABLED',
-        outputJson: output as Prisma.InputJsonValue,
-        completedAt: new Date(),
-        leaseToken: null,
-        leaseExpiresAt: null,
-      },
+    await completeExecution(recordId, leaseToken, {
+      status: 'SUCCEEDED',
+      provenanceKind: 'EXECUTION_DISABLED',
+      outputJson: output as Prisma.InputJsonValue,
     })
     return {
       ok: true,
@@ -217,6 +328,70 @@ export async function runCustomerAiEmployeeTask(
     }
   }
 
+  if (input.taskKind === 'MODEL_INFERENCE' || input.taskKind === 'STRUCTURED_PREP') {
+    const inference = runProviderNeutralModelInference({
+      taskKind: input.taskKind,
+      locale: input.locale ?? 'en',
+      promptExcerpt: input.untrustedPrompt?.slice(0, 200),
+    })
+    if (!inference.ok) {
+      const provenanceKind = inference.kind === 'BLOCKED' ? 'PROVIDER_BLOCKED' : 'EXECUTION_DISABLED'
+      await completeExecution(recordId, leaseToken, {
+        status: inference.kind === 'BLOCKED' ? 'FAILED' : 'SUCCEEDED',
+        provenanceKind,
+        outputJson: { message: inference.message, synthesis: provenanceKind },
+        failureClass: inference.kind === 'BLOCKED' ? inference.code : undefined,
+      })
+      if (inference.kind === 'BLOCKED') {
+        return { ok: false, error: 'EXECUTION_DISABLED', message: inference.message }
+      }
+      return {
+        ok: true,
+        value: {
+          executionId: recordId,
+          publicId,
+          status: 'SUCCEEDED',
+          provenanceKind: 'EXECUTION_DISABLED',
+          output: { message: inference.message },
+          liveInference: false,
+          externalEffects: false,
+        },
+      }
+    }
+    const budget = await prisma.$transaction((tx) =>
+      commitCustomerAiModelUsageBudget(tx, {
+        customerAccountId: input.customerAccountId,
+        employeeId: input.employeeId,
+        idempotencyKey: input.idempotencyKey,
+        requestFingerprint,
+        tokenSubunits: inference.tokensAttributed,
+        accountHardCeilingSubunits: DEFAULT_ACCOUNT_HARD_CEILING_SUBUNITS,
+        employeeHardCeilingSubunits: DEFAULT_EMPLOYEE_TOKEN_CEILING,
+      }),
+    )
+    if (!budget.ok) {
+      await failExecution(recordId, leaseToken, budget.code)
+      return { ok: false, error: 'POLICY_BLOCKED', message: budget.message }
+    }
+    await completeExecution(recordId, leaseToken, {
+      status: 'SUCCEEDED',
+      provenanceKind: 'MOCK_INFERENCE',
+      outputJson: inference.structuredOutput as Prisma.InputJsonValue,
+    })
+    return {
+      ok: true,
+      value: {
+        executionId: recordId,
+        publicId,
+        status: 'SUCCEEDED',
+        provenanceKind: 'MOCK_INFERENCE',
+        output: inference.structuredOutput,
+        liveInference: false,
+        externalEffects: false,
+      },
+    }
+  }
+
   if (input.toolKey) {
     const toolAuth = await authorizeCustomerAiToolCall(store, {
       employeeId: input.employeeId,
@@ -225,10 +400,7 @@ export async function runCustomerAiEmployeeTask(
       accessMode: 'READ',
     })
     if (!toolAuth.ok) {
-      await prisma.customerAiExecutionRecord.update({
-        where: { id: recordId },
-        data: { status: 'FAILED', failureClass: toolAuth.error, completedAt: new Date() },
-      })
+      await failExecution(recordId, leaseToken, toolAuth.error)
       return toolAuth
     }
 
@@ -257,30 +429,15 @@ export async function runCustomerAiEmployeeTask(
       customerAiStore: store,
     })
     if (!toolResult.ok) {
-      await prisma.customerAiExecutionRecord.update({
-        where: { id: recordId },
-        data: { status: 'FAILED', failureClass: toolResult.code, completedAt: new Date() },
-      })
+      await failExecution(recordId, leaseToken, toolResult.code)
       return { ok: false, error: 'FORBIDDEN', message: toolResult.message }
     }
 
-    const provenanceKind =
-      toolResult.data.synthesis === 'SERVER_QUERY'
-        ? 'SERVER_QUERY'
-        : isCustomerAiPilotTestSyntheticEnabled()
-          ? 'SYNTHETIC_TEST'
-          : 'DETERMINISTIC_TEMPLATE'
-
-    await prisma.customerAiExecutionRecord.update({
-      where: { id: recordId },
-      data: {
-        status: 'SUCCEEDED',
-        provenanceKind,
-        outputJson: toolResult.data as Prisma.InputJsonValue,
-        completedAt: new Date(),
-        leaseToken: null,
-        leaseExpiresAt: null,
-      },
+    const provenanceKind = toolResult.data.synthesis === 'SERVER_QUERY' ? 'SERVER_QUERY' : 'DETERMINISTIC_TEMPLATE'
+    await completeExecution(recordId, leaseToken, {
+      status: 'SUCCEEDED',
+      provenanceKind,
+      outputJson: toolResult.data as Prisma.InputJsonValue,
     })
     return {
       ok: true,
@@ -296,14 +453,10 @@ export async function runCustomerAiEmployeeTask(
     }
   }
 
-  await prisma.customerAiExecutionRecord.update({
-    where: { id: recordId },
-    data: {
-      status: 'SUCCEEDED',
-      provenanceKind: 'DETERMINISTIC_TEMPLATE',
-      outputJson: { message: 'No tool requested', synthesis: 'DETERMINISTIC_TEMPLATE' } as Prisma.InputJsonValue,
-      completedAt: new Date(),
-    },
+  await completeExecution(recordId, leaseToken, {
+    status: 'SUCCEEDED',
+    provenanceKind: 'DETERMINISTIC_TEMPLATE',
+    outputJson: { message: 'No tool requested', synthesis: 'DETERMINISTIC_TEMPLATE' },
   })
   return {
     ok: true,
@@ -319,21 +472,112 @@ export async function runCustomerAiEmployeeTask(
   }
 }
 
+export async function runCustomerAiEmployeeExecutionWorkflow(
+  ctx: HandlerExecutionContext,
+  payload: Record<string, unknown>,
+): Promise<HandlerExecutionResult> {
+  const executionRecordId = typeof payload.executionRecordId === 'string' ? payload.executionRecordId : null
+  if (!executionRecordId) {
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'MISSING_EXECUTION_RECORD' }
+  }
+  const record = await prisma.customerAiExecutionRecord.findUnique({ where: { id: executionRecordId } })
+  if (!record) {
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'EXECUTION_NOT_FOUND' }
+  }
+  if (ctx.job.customerAccountId && ctx.job.customerAccountId !== record.customerAccountId) {
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: 'TENANT_MISMATCH' }
+  }
+  if (record.status === 'SUCCEEDED' || record.status === 'FAILED' || record.status === 'CANCELLED') {
+    return { outcome: 'COMPLETED', resultRef: `execution_terminal:${record.id}` }
+  }
+  if (record.status === 'RECONCILIATION_REQUIRED') {
+    return { outcome: 'RETRY', errorClass: 'TRANSIENT', errorCode: 'RECONCILIATION_REQUIRED', retryAfterMs: 15_000 }
+  }
+
+  const workerLeaseExpiresAt = new Date(Date.now() + EXECUTION_LEASE_MS)
+  if (record.status === 'QUEUED') {
+    const claimed = await prisma.customerAiExecutionRecord.updateMany({
+      where: {
+        id: record.id,
+        status: 'QUEUED',
+        leaseExpiresAt: { gt: new Date() },
+      },
+      data: {
+        status: 'RUNNING',
+        leaseToken: ctx.leaseToken,
+        leaseOwner: ctx.workerId,
+        leaseExpiresAt: workerLeaseExpiresAt,
+        claimedAt: new Date(),
+      },
+    })
+    if (claimed.count !== 1) {
+      return { outcome: 'RETRY', errorClass: 'TRANSIENT', errorCode: 'CLAIM_RACE', retryAfterMs: 5_000 }
+    }
+  } else if (record.status === 'RUNNING') {
+    if (record.leaseToken !== ctx.leaseToken) {
+      return { outcome: 'RETRY', errorClass: 'TRANSIENT', errorCode: 'LEASE_MISMATCH', retryAfterMs: 5_000 }
+    }
+    if (!record.leaseExpiresAt || record.leaseExpiresAt < new Date()) {
+      return { outcome: 'RETRY', errorClass: 'TRANSIENT', errorCode: 'LEASE_EXPIRED', retryAfterMs: 5_000 }
+    }
+  } else {
+    return { outcome: 'RETRY', errorClass: 'TRANSIENT', errorCode: 'UNEXPECTED_STATUS', retryAfterMs: 5_000 }
+  }
+
+  const inputJson = (record.inputJson ?? {}) as Record<string, unknown>
+  const actorUserId = record.leaseOwner ?? ctx.workerId
+  const taskInput: RunCustomerAiEmployeeTaskInput = {
+    customerAccountId: record.customerAccountId,
+    employeeId: record.employeeId,
+    managedSiteId: record.managedSiteId,
+    actorUserId,
+    taskKind: record.taskKind as RunCustomerAiEmployeeTaskInput['taskKind'],
+    toolKey: record.toolKey ?? undefined,
+    idempotencyKey: record.idempotencyKey,
+    locale: typeof inputJson.locale === 'string' ? inputJson.locale : 'en',
+    untrustedPrompt: typeof inputJson.untrustedPrompt === 'string' ? inputJson.untrustedPrompt : undefined,
+    approvalId: typeof inputJson.approvalId === 'string' ? inputJson.approvalId : undefined,
+    inputPayload: inputJson,
+  }
+
+  const result = await executeClaimedCustomerAiEmployeeTask(prismaCustomerAiStore, taskInput, {
+    recordId: record.id,
+    publicId: record.publicId,
+    leaseToken: ctx.leaseToken,
+    requestFingerprint: record.requestFingerprint,
+  })
+  if (!result.ok) {
+    if (result.error === 'POLICY_BLOCKED') {
+      return { outcome: 'BLOCKED', errorCode: result.error }
+    }
+    return { outcome: 'FAILED_TERMINAL', errorClass: 'PERMANENT', errorCode: result.error }
+  }
+  return { outcome: 'COMPLETED', resultRef: `execution:${record.id}:${result.value.status}` }
+}
+
 export async function recoverStaleCustomerAiExecutions(now = new Date()): Promise<number> {
   const stale = await prisma.customerAiExecutionRecord.findMany({
     where: {
-      status: { in: ['CLAIMED', 'RUNNING'] },
+      status: { in: ['QUEUED', 'RUNNING'] },
       leaseExpiresAt: { lt: now },
     },
     take: 50,
-    select: { id: true },
+    select: { id: true, leaseToken: true },
   })
   if (stale.length === 0) return 0
-  const res = await prisma.customerAiExecutionRecord.updateMany({
-    where: { id: { in: stale.map((s) => s.id) } },
-    data: { status: 'RECONCILIATION_REQUIRED', failureClass: 'LEASE_EXPIRED' },
-  })
-  return res.count
+  let count = 0
+  for (const row of stale) {
+    const res = await prisma.customerAiExecutionRecord.updateMany({
+      where: {
+        id: row.id,
+        leaseToken: row.leaseToken ?? undefined,
+        status: { in: ['QUEUED', 'RUNNING'] },
+      },
+      data: { status: 'RECONCILIATION_REQUIRED', failureClass: 'LEASE_EXPIRED' },
+    })
+    count += res.count
+  }
+  return count
 }
 
 export function assertSiblingDenial(input: {

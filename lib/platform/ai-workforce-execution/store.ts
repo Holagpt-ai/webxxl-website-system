@@ -14,6 +14,7 @@ export type AccountBudgetReservation = {
   customerAccountId: string
   amountSubunits: number
   periodKey: string
+  requestFingerprint?: string
 }
 
 export type AiWorkforceOrchestrationStore = {

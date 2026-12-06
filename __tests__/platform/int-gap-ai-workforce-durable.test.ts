@@ -10,7 +10,7 @@ import {
   prepareAccountWorkforceActionAsync,
 } from '@/lib/platform/ai-workforce-execution/orchestration-async'
 import { createAiWorkforceOrchestrationStore } from '@/lib/platform/ai-workforce-execution/store'
-import { reserveCustomerAiExecutionBudget } from '@/lib/platform/customer-ai-workforce/execution-budget'
+import { commitCustomerAiModelUsageBudget } from '@/lib/platform/customer-ai-workforce/execution-budget'
 import { classifyToolRuntimeMode } from '@/lib/platform/ai-tools/tool-runtime'
 
 const AESTHETICS = ABMED_AESTHETICS_ACCOUNT_ID
@@ -90,16 +90,29 @@ describe('INT-GAP-AI durable safeguards', () => {
 
   it('rejects concurrent AI execution budget overspend', async () => {
     const tx = {
+      customerAiExecutionBudgetReservation: {
+        findUnique: vi.fn().mockResolvedValue(null),
+        create: vi.fn(),
+      },
       customerAiAccountBudgetCounter: {
         findUnique: vi.fn().mockResolvedValue({ reservedSubunits: 49_999, executionCount: 1 }),
         create: vi.fn(),
         updateMany: vi.fn().mockResolvedValue({ count: 0 }),
       },
+      customerAiEmployeeUsageCounter: {
+        findUnique: vi.fn().mockResolvedValue({ tokensReserved: 0 }),
+        create: vi.fn(),
+        updateMany: vi.fn(),
+      },
     }
-    const result = await reserveCustomerAiExecutionBudget(tx as never, {
+    const result = await commitCustomerAiModelUsageBudget(tx as never, {
       customerAccountId: AESTHETICS,
-      amountSubunits: 2,
-      hardCeilingSubunits: 50_000,
+      employeeId: 'emp_test',
+      tokenSubunits: 2,
+      accountHardCeilingSubunits: 50_000,
+      employeeHardCeilingSubunits: 10_000,
+      idempotencyKey: 'exec-budget-1',
+      requestFingerprint: 'fp_budget',
       periodKey: '2026-12',
     })
     expect(result.ok).toBe(false)

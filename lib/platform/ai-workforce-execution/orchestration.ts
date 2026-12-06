@@ -273,6 +273,7 @@ export function prepareAccountWorkforceAction(
     customerAccountId: input.customerAccountId,
     amountSubunits: amount,
     periodKey,
+    requestFingerprint: fingerprint,
   })
   return { ok: true, value: preparation }
 }

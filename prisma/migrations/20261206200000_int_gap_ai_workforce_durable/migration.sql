@@ -82,10 +82,27 @@ CREATE TABLE "AiWorkforceBudgetReservation" (
     "customerAccountId" TEXT NOT NULL,
     "periodKey" TEXT NOT NULL,
     "idempotencyKey" TEXT NOT NULL,
+    "requestFingerprint" TEXT NOT NULL,
     "amountSubunits" INTEGER NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "AiWorkforceBudgetReservation_pkey" PRIMARY KEY ("id")
 );
+
+CREATE TABLE "CustomerAiExecutionBudgetReservation" (
+    "id" TEXT NOT NULL,
+    "customerAccountId" TEXT NOT NULL,
+    "employeeId" TEXT NOT NULL,
+    "periodKey" TEXT NOT NULL,
+    "idempotencyKey" TEXT NOT NULL,
+    "requestFingerprint" TEXT NOT NULL,
+    "amountSubunits" INTEGER NOT NULL DEFAULT 0,
+    "consumed" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "CustomerAiExecutionBudgetReservation_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "CustomerAiExecutionBudgetReservation_customerAccountId_employeeId_idempotencyKey_key" ON "CustomerAiExecutionBudgetReservation"("customerAccountId", "employeeId", "idempotencyKey");
+CREATE INDEX "CustomerAiExecutionBudgetReservation_customerAccountId_periodKey_idx" ON "CustomerAiExecutionBudgetReservation"("customerAccountId", "periodKey");
+ALTER TABLE "CustomerAiExecutionBudgetReservation" ADD CONSTRAINT "CustomerAiExecutionBudgetReservation_customerAccountId_fkey" FOREIGN KEY ("customerAccountId") REFERENCES "CustomerAccount"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 CREATE UNIQUE INDEX "AiWorkforceBudgetReservation_customerAccountId_periodKey_idempotencyKey_key" ON "AiWorkforceBudgetReservation"("customerAccountId", "periodKey", "idempotencyKey");
 ALTER TABLE "AiWorkforceBudgetReservation" ADD CONSTRAINT "AiWorkforceBudgetReservation_customerAccountId_fkey" FOREIGN KEY ("customerAccountId") REFERENCES "CustomerAccount"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 

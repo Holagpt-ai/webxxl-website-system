@@ -42,9 +42,9 @@ Merged code is not an activated service. A production deployment of a SHA is not
 | 5 | Next task / responsible platform | Owner: merge INT-GAP-AI PR; authorize migrations; **AUTH-STAGING-8C**. |
 | 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**. INT-GAP-AI **IN PR**. No live inference/worker cron without authorization. |
 
-## 2026-12-06 — INT-GAP-AI durable workforce (IN PR)
+## 2026-12-06 — INT-GAP-AI final corrections (IN PR #157)
 
-Prisma Batch 6 orchestration, AI execution records, tool runtime, worker heartbeats. Defaults **off**.
+Collision-safe durable IDs, Prisma transaction ops (budget fingerprint + atomic approval bind), customer AI execution integrity (fingerprint, leases, mock inference, healthcare gate), AUTO-10 `CUSTOMER_AI_EMPLOYEE_EXECUTE`. Migration source-only; flags default **off**. Live model provider **BLOCKED**.
 
 ## 2026-12-06 — Consolidated integration execution (MERGED)
 
