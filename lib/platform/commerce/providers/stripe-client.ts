@@ -28,7 +28,7 @@ export function createStripeSdk(deps: StripeSdkDeps = {}): Stripe | null {
   if (!secret) return null
   assertStripeSecretKeyMode(secret)
   return new Stripe(secret, {
-    apiVersion: '2024-11-20.acacia',
+    apiVersion: '2025-02-24.acacia',
     timeout: 30_000,
     maxNetworkRetries: 2,
     typescript: true,

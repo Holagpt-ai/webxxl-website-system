@@ -520,6 +520,11 @@ export async function createCheckout(
   const orderItems = await store.listItems(order.id)
   const primaryItem = orderItems[0]
   const price = primaryItem ? await store.findPrice(primaryItem.productPriceId) : null
+  const providerMaps = primaryItem ? await store.listProviderMaps(primaryItem.productPriceId) : []
+  const externalPriceRef =
+    providerMaps.find((row) => row.providerKey === provider.key && row.status === 'ACTIVE')?.externalPriceRef ??
+    providerMaps.find((row) => row.providerKey === provider.key)?.externalPriceRef ??
+    null
   const created = await provider.createCheckout({
     orderId: order.id,
     orderPublicId: order.publicId,
@@ -527,7 +532,7 @@ export async function createCheckout(
     currency: order.currency,
     idempotencyKey: input.idempotencyKey,
     billingInterval: price?.billingInterval,
-    externalPriceRef: price?.externalPriceRef ?? null,
+    externalPriceRef,
   })
   const now = new Date()
   const checkout = {

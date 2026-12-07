@@ -117,7 +117,8 @@ function mockStripeFromState(state: StripeMockState): Stripe {
     },
     subscriptions: {
       async create(params: Stripe.SubscriptionCreateParams) {
-        const id = `sub_mock_${params.metadata?.orderId ?? 'sub'}`
+        const meta = params.metadata as Record<string, string> | undefined
+        const id = `sub_mock_${meta?.orderId ?? 'sub'}`
         const sub: Stripe.Subscription = {
           id,
           object: 'subscription',
@@ -315,6 +316,7 @@ export function createStripeBillingProvider(deps: StripeProviderDeps = {}): Bill
       if (!client) return { ok: false, error: 'NOT_CONFIGURED' }
       try {
         const sub = await client.subscriptions.create({
+          customer: `cus_${input.orderId}`,
           metadata: { orderId: input.orderId },
           items: [
             {
@@ -322,7 +324,7 @@ export function createStripeBillingProvider(deps: StripeProviderDeps = {}): Bill
                 currency: 'usd',
                 unit_amount: 100,
                 recurring: { interval: input.billingInterval === 'YEAR' ? 'year' : 'month' },
-                product_data: { name: `Order ${input.orderId}` },
+                product: `prod_order_${input.orderId}`,
               },
             },
           ],
