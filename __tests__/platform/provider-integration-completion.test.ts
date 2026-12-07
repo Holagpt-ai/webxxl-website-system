@@ -27,7 +27,7 @@ describe('Provider integration completion', () => {
     const ga4 = parseGa4SessionRows({
       rows: [{ dimensionValues: [{ value: '20260101' }], metricValues: [{ value: '42' }] }],
     })
-    expect(ga4).toEqual([{ date: '20260101', sessions: 42 }])
+    expect(ga4).toEqual([{ date: '2026-01-01', sessions: 42 }])
     const gbp = parseGbpDailyMetricSeries({
       timeSeries: { datedValues: [{ date: { year: 2026, month: 1, day: 2 }, value: '7' }] },
     })

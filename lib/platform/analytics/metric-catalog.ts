@@ -8,6 +8,7 @@ export const ANALYTICS_GA4_METRICS = {
 export const ANALYTICS_GA4_ACQUISITION_DIMENSION = 'sessionDefaultChannelGroup'
 
 export const ANALYTICS_GBP_METRICS = {
+  impressionsDesktopSearch: 'gbp.BUSINESS_IMPRESSIONS_DESKTOP_SEARCH',
   views: 'gbp.businessProfileViews',
   searches: 'gbp.businessSearchQueries',
   actions: 'gbp.businessActions',

@@ -27,17 +27,42 @@ export function buildGa4RunReportUrl(propertyRef: string): string {
 
 export type Ga4DailySessionRow = { date: string; sessions: number | null }
 
+function isValidCalendarDate(isoDate: string): boolean {
+  const day = new Date(`${isoDate}T00:00:00.000Z`)
+  if (Number.isNaN(day.getTime())) return false
+  return day.toISOString().slice(0, 10) === isoDate
+}
+
+/** GA4 Data API returns dates as YYYYMMDD; persisted observations use YYYY-MM-DD. */
+export function normalizeGa4ApiDate(raw: string): string | null {
+  const trimmed = raw.trim()
+  if (/^\d{8}$/.test(trimmed)) {
+    const iso = `${trimmed.slice(0, 4)}-${trimmed.slice(4, 6)}-${trimmed.slice(6, 8)}`
+    return isValidCalendarDate(iso) ? iso : null
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return isValidCalendarDate(trimmed) ? trimmed : null
+  }
+  return null
+}
+
+export function parseGa4SessionMetricValue(raw: string | undefined): number | null {
+  if (raw == null || raw === '') return null
+  const sessions = Number(raw)
+  if (!Number.isFinite(sessions) || sessions < 0) return null
+  return sessions
+}
+
 export function parseGa4SessionRows(response: Ga4RunReportResponse): Ga4DailySessionRow[] {
   const rows: Ga4DailySessionRow[] = []
   for (const row of response.rows ?? []) {
-    const date = row.dimensionValues?.[0]?.value
+    const rawDate = row.dimensionValues?.[0]?.value
+    if (!rawDate) continue
+    const date = normalizeGa4ApiDate(rawDate)
     if (!date) continue
-    const raw = row.metricValues?.[0]?.value
-    const sessions = raw == null || raw === '' ? null : Number(raw)
-    rows.push({
-      date,
-      sessions: Number.isFinite(sessions) ? sessions : null,
-    })
+    const sessions = parseGa4SessionMetricValue(row.metricValues?.[0]?.value)
+    if (sessions == null) continue
+    rows.push({ date, sessions })
   }
   return rows
 }

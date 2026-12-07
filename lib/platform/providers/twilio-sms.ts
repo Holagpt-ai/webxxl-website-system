@@ -49,6 +49,60 @@ export function createTwilioSmsProvider(options?: {
       return { ok: true, value: { status: 'NOT_CONFIGURED' } }
     },
 
+    async fetchMessageDeliveryStatus(context, input) {
+      if (!context.customerAccountId) {
+        return { ok: false, code: 'UNAUTHORIZED', message: 'Customer account required' }
+      }
+      if (!isTwilioAdapterEnabled()) {
+        return { ok: false, code: 'NOT_CONFIGURED', message: 'Twilio adapter flag is off' }
+      }
+      if (!input.providerMessageRef.trim()) {
+        return { ok: false, code: 'NOT_CONFIGURED', message: 'providerMessageRef required' }
+      }
+
+      const accountSid = resolveTwilioAccountSid(input.accountSidRef ?? options?.accountSidRef)
+      if (transport && isWalletProviderMockTransportAllowed()) {
+        const url = `https://api.twilio.com/2010-04-01/Accounts/${accountSid ?? 'mock'}/Messages/${encodeURIComponent(input.providerMessageRef)}.json`
+        if (!transport.getJson) {
+          return { ok: false, code: 'NOT_CONFIGURED', message: 'Twilio status transport does not support GET' }
+        }
+        const response = await transport.getJson(url, { Authorization: 'Basic mock' })
+        if (response.status === 404) {
+          return { ok: false, code: 'DENIED', message: 'Twilio message not found' }
+        }
+        if (response.status >= 400) {
+          return { ok: false, code: 'UNAVAILABLE', message: `Twilio status HTTP ${response.status}` }
+        }
+        const rawStatus =
+          typeof response.json === 'object' && response.json && 'status' in response.json
+            ? String((response.json as { status: string }).status)
+            : 'unknown'
+        return { ok: true, value: { rawStatus, mappedStatus: this.mapProviderStatus(rawStatus) } }
+      }
+
+      if (options?.allowLiveTransport && accountSid && resolveTwilioAuthToken()) {
+        const credentials = Buffer.from(`${accountSid}:${resolveTwilioAuthToken()}`).toString('base64')
+        const url = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages/${encodeURIComponent(input.providerMessageRef)}.json`
+        let res: Response
+        try {
+          res = await fetch(url, { headers: { Authorization: `Basic ${credentials}` } })
+        } catch {
+          return { ok: false, code: 'UNKNOWN', message: 'Twilio status request failed' }
+        }
+        const json = (await res.json()) as { status?: string }
+        if (res.status === 404) {
+          return { ok: false, code: 'DENIED', message: 'Twilio message not found' }
+        }
+        if (res.status >= 400) {
+          return { ok: false, code: 'UNAVAILABLE', message: `Twilio status HTTP ${res.status}` }
+        }
+        const rawStatus = json.status ?? 'unknown'
+        return { ok: true, value: { rawStatus, mappedStatus: this.mapProviderStatus(rawStatus) } }
+      }
+
+      return { ok: false, code: 'NOT_CONFIGURED', message: 'Twilio live message status transport is not activated' }
+    },
+
     async prepareSend(context, input) {
       if (!context.customerAccountId) {
         return { ok: false, code: 'UNAUTHORIZED', message: 'Customer account required' }

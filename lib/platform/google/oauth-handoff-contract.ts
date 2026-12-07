@@ -56,7 +56,7 @@ export async function buildGoogleOAuthHandoffContract(input: {
       blockedReason = 'Provider readiness blocked'
     } else if (row.readinessState === 'NOT_SUPPORTED') {
       blockedReason = 'Provider ingest not supported in current release'
-    } else if (!isGoogleSeoOAuthSource(row.provider.toLowerCase())) {
+    } else if (!isGoogleSeoOAuthSource(row.provider.toLowerCase() as string)) {
       blockedReason = 'Provider OAuth connect is not supported in current release'
     }
     const oauthStartAvailable = blockedReason === undefined
@@ -73,7 +73,8 @@ export async function buildGoogleOAuthHandoffContract(input: {
 
   const limitations = oauthConnectionEnabled
     ? [
-        'Google Search Console connect is available; credentials are bound by opaque secret reference only.',
+        'Google Search Console, GA4, and GBP connect use provider-specific OAuth scopes; credentials are bound by opaque secret reference only.',
+        'Live property/location discovery requires owner-authorized Google API egress; otherwise connections stay PARTIAL until verified.',
         'Use readiness GET and bounded assess POST for stored connection state.',
       ]
     : [

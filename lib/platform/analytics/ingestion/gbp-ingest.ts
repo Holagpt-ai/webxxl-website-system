@@ -3,7 +3,7 @@ import { prisma } from '@/lib/db'
 import { persistGbpDailyMetric } from '@/lib/platform/analytics/ingestion/persist-observations'
 import type { ProviderIngestOutcome, ProviderIngestScope } from '@/lib/platform/analytics/ingestion/provider-ingest'
 import { upsertAnalyticsSyncRun } from '@/lib/platform/analytics/ingestion/sync-run-persist'
-import { queryGbpDailyMetrics, type GbpHttpTransport } from '@/lib/platform/seo/gbp-http'
+import { GBP_PERFORMANCE_DAILY_METRIC, queryGbpDailyMetrics, type GbpHttpTransport } from '@/lib/platform/seo/gbp-http'
 
 function backfillDays(requested?: number): number {
   const raw = requested ?? 1
@@ -121,6 +121,7 @@ export async function runGbpProviderIngest(
       value: row.value,
       dataState: 'READY',
       propertyRef: connection.propertyRef,
+      dailyMetric: GBP_PERFORMANCE_DAILY_METRIC,
       observedAt,
     })
     persistedMetrics += 1

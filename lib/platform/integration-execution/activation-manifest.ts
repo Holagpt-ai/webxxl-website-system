@@ -128,7 +128,8 @@ export const INTEGRATION_ACTIVATION_MANIFEST: IntegrationActivationRow[] = [
     migrationDependencies: [],
     featureFlags: ['All send flags default off'],
     ownerDecisions: ['Carrier A2P/10DLC registration', 'HIPAA/PHI policy for email content'],
-    activationProcedure: 'Wallet funded → consent gates → enable adapter flags → dispatch with reconcile-only status checks first.',
+    activationProcedure:
+      'Wallet funded → consent gates → enable adapter flags → use reconcileCommsDispatchDeliveryStatus with providerMessageRef (mock transport in test; live status fetch requires live transport authorization).',
     rollbackProcedure: 'Disable SMS_SEND_ENABLED and EMAIL_SEND_ENABLED.',
   },
   {

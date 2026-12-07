@@ -32,6 +32,10 @@ export type PreparedEmailMessage = {
 
 export type HttpJsonTransport = {
   postJson(url: string, headers: Record<string, string>, body: unknown): Promise<{ status: number; json: unknown }>
+  getJson?(
+    url: string,
+    headers: Record<string, string>,
+  ): Promise<{ status: number; json: unknown }>
 }
 
 export type SmsPrepareInput = {
@@ -49,14 +53,28 @@ export type EmailPrepareInput = {
   html: string
 }
 
+export type MessageDeliveryStatusQuery = {
+  providerMessageRef: string
+  accountSidRef?: string | null
+  apiKeyRef?: string | null
+}
+
 export type MessagingSmsAdapter = {
   describeStatus(context: ProviderAuthContext): Promise<ProviderResult<{ status: TransportLifecycleStatus }>>
+  fetchMessageDeliveryStatus(
+    context: ProviderAuthContext,
+    input: MessageDeliveryStatusQuery,
+  ): Promise<ProviderResult<{ rawStatus: string; mappedStatus: TransportLifecycleStatus }>>
   prepareSend(context: ProviderAuthContext, input: SmsPrepareInput): Promise<ProviderResult<PreparedSmsMessage>>
   mapProviderStatus(raw: string): TransportLifecycleStatus
 }
 
 export type MessagingEmailAdapter = {
   describeStatus(context: ProviderAuthContext): Promise<ProviderResult<{ status: TransportLifecycleStatus }>>
+  fetchMessageDeliveryStatus(
+    context: ProviderAuthContext,
+    input: MessageDeliveryStatusQuery,
+  ): Promise<ProviderResult<{ rawStatus: string; mappedStatus: TransportLifecycleStatus }>>
   prepareSend(context: ProviderAuthContext, input: EmailPrepareInput): Promise<ProviderResult<PreparedEmailMessage>>
   mapProviderStatus(raw: string): TransportLifecycleStatus
 }

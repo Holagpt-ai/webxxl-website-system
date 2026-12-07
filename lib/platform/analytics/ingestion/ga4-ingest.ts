@@ -8,7 +8,7 @@ function backfillDays(requested?: number): number {
   const raw = requested ?? 1
   return Math.max(1, Math.min(raw, ANALYTICS_INGESTION_MAX_BACKFILL_DAYS))
 }
-import { queryGa4DailySessions, type Ga4HttpTransport } from '@/lib/platform/seo/ga4-http'
+import { normalizeGa4ApiDate, queryGa4DailySessions, type Ga4HttpTransport } from '@/lib/platform/seo/ga4-http'
 
 export type Ga4IngestDeps = {
   transport: Ga4HttpTransport
@@ -114,10 +114,12 @@ export async function runGa4ProviderIngest(
   let persistedMetrics = 0
   for (const row of queried.rows) {
     if (row.sessions == null) continue
+    const dateIso = normalizeGa4ApiDate(row.date)
+    if (!dateIso) continue
     await persistGa4SessionMetric({
       customerAccountId: scope.customerAccountId,
       managedSiteId: scope.managedSiteId,
-      dateIso: row.date,
+      dateIso,
       sessions: row.sessions,
       dataState: 'READY',
       propertyRef: connection.propertyRef,

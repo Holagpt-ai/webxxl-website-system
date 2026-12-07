@@ -5,16 +5,22 @@ export type GbpHttpTransport = {
   }): Promise<{ status: number; json: unknown; errorMessage?: string }>
 }
 
-/** Map stored GBP propertyRef to performance API location resource name. */
-export function toGbpLocationResource(propertyRef: string): string {
-  if (propertyRef.startsWith('locations/')) return propertyRef
-  if (propertyRef.startsWith('accounts/')) return propertyRef.replace('/locations/', '/locations/')
-  return `locations/${propertyRef}`
+/** Provider daily metric fetched by this adapter (Business Profile Performance API). */
+export const GBP_PERFORMANCE_DAILY_METRIC = 'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH' as const
+
+/** Map stored GBP propertyRef to Performance API location resource name (`locations/{id}`). */
+export function toGbpLocationResource(propertyRef: string): string | null {
+  const trimmed = propertyRef.trim()
+  if (/^locations\/\d+$/.test(trimmed)) return trimmed
+  const accountLocation = trimmed.match(/^accounts\/\d+\/locations\/(\d+)$/)
+  if (accountLocation) return `locations/${accountLocation[1]}`
+  if (/^\d+$/.test(trimmed)) return `locations/${trimmed}`
+  return null
 }
 
 export function buildGbpDailyMetricsUrl(locationResource: string, startDate: string, endDate: string): string {
   const params = new URLSearchParams({
-    'dailyMetric': 'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH',
+    dailyMetric: GBP_PERFORMANCE_DAILY_METRIC,
     'dailyRange.startDate.year': startDate.slice(0, 4),
     'dailyRange.startDate.month': startDate.slice(5, 7),
     'dailyRange.startDate.day': startDate.slice(8, 10),
@@ -58,6 +64,9 @@ export async function queryGbpDailyMetrics(input: {
     return { ok: false, code: 'NOT_CONFIGURED', message: 'GBP OAuth not connected' }
   }
   const location = toGbpLocationResource(input.propertyRef)
+  if (!location) {
+    return { ok: false, code: 'NOT_CONFIGURED', message: 'GBP propertyRef is not a valid Performance API location resource' }
+  }
   const url = buildGbpDailyMetricsUrl(location, input.startDate, input.endDate)
   const result = await input.transport.getJson({ url, accessTokenRef: input.accessTokenRef })
   if (result.status === 401 || result.status === 403) {
