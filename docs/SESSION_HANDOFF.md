@@ -7,7 +7,7 @@
 | # | Field | Value |
 |---|---|---|
 | 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`246c4d9914916b5856294ef8e38ce90a613be2d6`** (PR **#158** MERGED). Post-#158 production deploy **UNVERIFIED**. Pending migrations **not applied**: `20261123120000_batch10a_crm_company_suppression_lift`, `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. All provider execution flags default **off**. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`246c4d9`**. [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) **`feat/consolidated-provider-integration-2026-12-06`** @ **`2596c7c`** (`2596c7caabe52d3b00184d475e2a25e0aaa8348d`; not merged). |
+| 2 | GitHub SHA, branch, active PR | `main` **`246c4d9`**. [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) **`feat/consolidated-provider-integration-2026-12-06`** @ **`47dc6cc`** (`47dc6cc29dac75b8605783d62191a754e07987d0`; not merged). |
 | 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#158 SHA deploy **UNVERIFIED**. |
 | 4 | Last updated | 2026-12-06 |
 | 5 | Next task / responsible platform | Owner: review provider integration PR; activate flags per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md); authorize migrations; **AUTH-STAGING-8C**. |
