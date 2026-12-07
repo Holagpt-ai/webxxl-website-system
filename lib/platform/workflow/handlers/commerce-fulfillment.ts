@@ -23,9 +23,19 @@ export async function executeCommerceWorkflow(
   const result = await run(prismaCommerceStore, orderId)
   if (!result.ok) {
     if (result.error === 'MINT_DISABLED' || result.error === 'PROVISIONING_DISABLED' || result.error === 'NOT_CONFIGURED') {
+      if (result.message?.includes('reconciliation')) {
+        return { outcome: 'AWAITING_RECONCILIATION', errorCode: 'PROVISIONING_RECONCILIATION_REQUIRED' }
+      }
       return { outcome: 'BLOCKED', errorCode: result.error }
     }
     return { outcome: 'RETRY', errorClass: 'TRANSIENT', errorCode: result.error }
+  }
+  if (result.value.kind === 'SERVICE' && result.value.status === 'PREPARED') {
+    return {
+      outcome: 'AWAITING_RECONCILIATION',
+      errorCode: 'PROVISIONING_PREPARED',
+      resultRef: `fulfillment:${result.value.id}`,
+    }
   }
   return { outcome: 'COMPLETED', resultRef: result.value.status }
 }
