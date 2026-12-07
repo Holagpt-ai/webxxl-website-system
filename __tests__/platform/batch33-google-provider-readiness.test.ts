@@ -116,7 +116,7 @@ describe('Batch 33 Google provider connection readiness', () => {
     expect(validateGooglePropertyRef('GBP', 'place:abc').ok).toBe(false)
   })
 
-  it('marks GA4/GBP ingest as NOT_SUPPORTED while keeping connection boundaries', async () => {
+  it('marks GA4/GBP overview PARTIAL when connected; live ingest remains flag-gated separately', async () => {
     vi.stubEnv('SEO_GA4_API_ENABLED', 'true')
     vi.stubEnv('SEO_GBP_API_ENABLED', 'true')
     vi.stubEnv('SEO_GOOGLE_OAUTH_ENABLED', 'true')
@@ -161,7 +161,7 @@ describe('Batch 33 Google provider connection readiness', () => {
       idempotencyKey: 'k1',
     })
     expect(gbpOverview.ok).toBe(true)
-    if (gbpOverview.ok) expect(gbpOverview.value.status).toBe('NOT_SUPPORTED')
+    if (gbpOverview.ok) expect(gbpOverview.value.status).toBe('PARTIAL')
   })
 
   it('runs bounded readiness operation without external fetch', async () => {
