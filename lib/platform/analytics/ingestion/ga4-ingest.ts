@@ -1,0 +1,151 @@
+import { prisma } from '@/lib/db'
+import { persistGa4SessionMetric } from '@/lib/platform/analytics/ingestion/persist-observations'
+import type { ProviderIngestOutcome, ProviderIngestScope } from '@/lib/platform/analytics/ingestion/provider-ingest'
+import { upsertAnalyticsSyncRun } from '@/lib/platform/analytics/ingestion/sync-run-persist'
+import { ANALYTICS_INGESTION_MAX_BACKFILL_DAYS } from '@/config/analytics-backend'
+
+function backfillDays(requested?: number): number {
+  const raw = requested ?? 1
+  return Math.max(1, Math.min(raw, ANALYTICS_INGESTION_MAX_BACKFILL_DAYS))
+}
+import { queryGa4DailySessions, type Ga4HttpTransport } from '@/lib/platform/seo/ga4-http'
+
+export type Ga4IngestDeps = {
+  transport: Ga4HttpTransport
+  resolveAccessTokenRef: (input: {
+    customerAccountId: string
+    managedSiteId: string
+    secretRef: string | null
+  }) => Promise<string | null>
+}
+
+export async function runGa4ProviderIngest(
+  scope: ProviderIngestScope,
+  deps: Ga4IngestDeps,
+): Promise<ProviderIngestOutcome & { persistedMetrics?: number }> {
+  const connection = await prisma.siteAnalyticsConnection.findFirst({
+    where: {
+      customerAccountId: scope.customerAccountId,
+      managedSiteId: scope.managedSiteId,
+      provider: 'GA4',
+      revokedAt: null,
+    },
+  })
+  if (!connection || (connection.dataState !== 'READY' && connection.dataState !== 'PARTIAL')) {
+    await upsertAnalyticsSyncRun({
+      customerAccountId: scope.customerAccountId,
+      managedSiteId: scope.managedSiteId,
+      provider: 'GA4',
+      idempotencyKey: scope.idempotencyKey,
+      status: 'SKIPPED',
+      dataState: 'NOT_CONNECTED',
+      errorClass: 'NO_CONNECTION',
+      processedAt: new Date(),
+    })
+    return {
+      provider: 'GA4',
+      status: 'SKIPPED',
+      dataState: 'NOT_CONNECTED',
+      reason: 'No verified GA4 connection',
+      externalFetchAttempted: false,
+    }
+  }
+
+  const tokenRef = await deps.resolveAccessTokenRef({
+    customerAccountId: scope.customerAccountId,
+    managedSiteId: scope.managedSiteId,
+    secretRef: connection.secretRef,
+  })
+  if (!tokenRef) {
+    await upsertAnalyticsSyncRun({
+      customerAccountId: scope.customerAccountId,
+      managedSiteId: scope.managedSiteId,
+      provider: 'GA4',
+      idempotencyKey: scope.idempotencyKey,
+      status: 'BLOCKED',
+      dataState: connection.dataState,
+      errorClass: 'NOT_CONFIGURED',
+      processedAt: new Date(),
+    })
+    return {
+      provider: 'GA4',
+      status: 'BLOCKED',
+      dataState: connection.dataState,
+      reason: 'GA4 OAuth token not configured',
+      externalFetchAttempted: false,
+    }
+  }
+
+  const end = new Date()
+  const start = new Date(end)
+  start.setUTCDate(start.getUTCDate() - backfillDays(scope.backfillDays))
+  const startDate = start.toISOString().slice(0, 10)
+  const endDate = end.toISOString().slice(0, 10)
+
+  const queried = await queryGa4DailySessions({
+    transport: deps.transport,
+    propertyRef: connection.propertyRef,
+    startDate,
+    endDate,
+    accessTokenRef: tokenRef,
+  })
+  const externalFetchAttempted = true
+  if (!queried.ok) {
+    await upsertAnalyticsSyncRun({
+      customerAccountId: scope.customerAccountId,
+      managedSiteId: scope.managedSiteId,
+      provider: 'GA4',
+      idempotencyKey: scope.idempotencyKey,
+      status: 'BLOCKED',
+      dataState: 'FETCHING',
+      errorClass: queried.code,
+      processedAt: new Date(),
+    })
+    return {
+      provider: 'GA4',
+      status: 'BLOCKED',
+      dataState: 'FETCHING',
+      reason: queried.message,
+      externalFetchAttempted,
+    }
+  }
+
+  const observedAt = new Date()
+  let persistedMetrics = 0
+  for (const row of queried.rows) {
+    if (row.sessions == null) continue
+    await persistGa4SessionMetric({
+      customerAccountId: scope.customerAccountId,
+      managedSiteId: scope.managedSiteId,
+      dateIso: row.date,
+      sessions: row.sessions,
+      dataState: 'READY',
+      propertyRef: connection.propertyRef,
+      observedAt,
+    })
+    persistedMetrics += 1
+  }
+
+  const hasEvidence = persistedMetrics > 0
+  await upsertAnalyticsSyncRun({
+    customerAccountId: scope.customerAccountId,
+    managedSiteId: scope.managedSiteId,
+    provider: 'GA4',
+    idempotencyKey: scope.idempotencyKey,
+    status: hasEvidence ? 'COMPLETED' : 'PARTIAL',
+    dataState: hasEvidence ? 'READY' : 'PARTIAL',
+    errorClass: hasEvidence ? null : 'NO_ROWS',
+    processedAt: new Date(),
+  })
+
+  return {
+    provider: 'GA4',
+    status: hasEvidence ? 'COMPLETED' : 'PARTIAL',
+    dataState: hasEvidence ? 'READY' : 'PARTIAL',
+    reason: hasEvidence
+      ? `Persisted ${persistedMetrics} GA4 session daily metrics`
+      : 'GA4 response contained no persistable session rows',
+    externalFetchAttempted,
+    persistedMetrics,
+  }
+}

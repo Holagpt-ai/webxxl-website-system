@@ -135,6 +135,44 @@ export async function persistGscDailyMetrics(input: {
   return { metrics, keywords }
 }
 
+export async function persistGbpDailyMetric(input: {
+  customerAccountId: string
+  managedSiteId: string
+  dateIso: string
+  value: number | null
+  dataState: SeoDataState
+  propertyRef: string
+  observedAt: Date
+}): Promise<void> {
+  const day = new Date(`${input.dateIso}T00:00:00.000Z`)
+  const idempotencyKey = buildSeoMetricIdempotencyKey({
+    managedSiteId: input.managedSiteId,
+    provider: 'GBP',
+    metricDefinition: 'gbp.businessProfileViews',
+    date: input.dateIso,
+  })
+  await prisma.seoMetricObservation.upsert({
+    where: { idempotencyKey },
+    create: {
+      customerAccountId: input.customerAccountId,
+      managedSiteId: input.managedSiteId,
+      provider: 'GBP',
+      metricDefinition: 'gbp.businessProfileViews',
+      value: input.value,
+      dataState: input.dataState,
+      date: day,
+      observedAt: input.observedAt,
+      sourceRef: input.propertyRef,
+      idempotencyKey,
+    },
+    update: {
+      value: input.value,
+      dataState: input.dataState,
+      observedAt: input.observedAt,
+    },
+  })
+}
+
 export async function persistGa4SessionMetric(input: {
   customerAccountId: string
   managedSiteId: string

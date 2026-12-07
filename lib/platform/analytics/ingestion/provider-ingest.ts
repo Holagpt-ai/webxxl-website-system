@@ -1,6 +1,8 @@
 import {
   isAnalyticsIngestionEnabled,
   isAnalyticsProviderFetchEnabled,
+  isAnalyticsGa4LiveTransportEnabled,
+  isAnalyticsGbpLiveTransportEnabled,
   isAnalyticsGscLiveTransportEnabled,
   ANALYTICS_INGESTION_MAX_BACKFILL_DAYS,
 } from '@/config/analytics-backend'
@@ -13,7 +15,11 @@ import {
 import { isWorkflowExternalEffectsEnabled } from '@/config/workflow-backend'
 import { prepareAnalyticsProviderSync } from '@/lib/platform/analytics/ingestion/sync-intent'
 import { upsertAnalyticsSyncRun } from '@/lib/platform/analytics/ingestion/sync-run-persist'
+import { runGa4ProviderIngest, type Ga4IngestDeps } from '@/lib/platform/analytics/ingestion/ga4-ingest'
+import { runGbpProviderIngest, type GbpIngestDeps } from '@/lib/platform/analytics/ingestion/gbp-ingest'
 import { runGscProviderIngest, noopGscTransport, type GscIngestDeps } from '@/lib/platform/analytics/ingestion/gsc-ingest'
+import { createGatedGa4Transport } from '@/lib/platform/seo/ga4-fetch-transport'
+import { createGatedGbpTransport } from '@/lib/platform/seo/gbp-fetch-transport'
 import { resolveGoogleAccessTokenFromSecretRef } from '@/lib/platform/google/token-resolver'
 import { createGatedGscTransport } from '@/lib/platform/seo/gsc-fetch-transport'
 import type { SeoAnalyticsProvider } from '@prisma/client'
@@ -37,6 +43,8 @@ export type ProviderIngestOutcome = {
 
 export type ProviderIngestRuntimeDeps = {
   gsc?: Partial<GscIngestDeps> & { allowNetwork?: boolean }
+  ga4?: Partial<Ga4IngestDeps> & { allowNetwork?: boolean }
+  gbp?: Partial<GbpIngestDeps> & { allowNetwork?: boolean }
 }
 
 function providerApiEnabled(provider: SeoAnalyticsProvider): boolean {
@@ -141,19 +149,19 @@ export async function runAnalyticsProviderIngest(
     }
   }
 
-  if (scope.provider === 'GA4' || scope.provider === 'GBP') {
-    return recordBlocked(scope, {
-      reason: 'Live provider ingest adapter not available for this provider',
-      dataState: 'NOT_CONNECTED',
-      errorClass: 'NOT_SUPPORTED',
-    })
-  }
-
   if (scope.provider === 'RANK_VENDOR') {
+    const { prepareLicensedRankIngest } = await import('@/lib/platform/seo/licensed-rank-provider-contract')
+    const rank = prepareLicensedRankIngest({
+      customerAccountId: scope.customerAccountId,
+      managedSiteId: scope.managedSiteId,
+      query: '*',
+      locale: 'en',
+      idempotencyKey: scope.idempotencyKey,
+    })
     return recordBlocked(scope, {
-      reason: 'Rank vendor ingest requires licensed provider activation',
+      reason: rank.reason,
       dataState: 'NOT_CONNECTED',
-      errorClass: 'NOT_CONNECTED',
+      errorClass: rank.status === 'BLOCKED' ? rank.errorClass : 'NOT_CONNECTED',
     })
   }
 
@@ -204,6 +212,42 @@ export async function runAnalyticsProviderIngest(
         (async ({ secretRef }) => resolveGoogleAccessTokenFromSecretRef(secretRef)),
     }
     return runGscProviderIngest(scope, gscDeps)
+  }
+
+  if (scope.provider === 'GA4') {
+    const allowNetwork = deps.ga4?.allowNetwork ?? isAnalyticsGa4LiveTransportEnabled()
+    if (!allowNetwork) {
+      return recordBlocked(scope, {
+        reason: 'GA4 live transport not activated for this deployment',
+        dataState: 'FETCHING',
+        errorClass: 'NOT_CONFIGURED',
+      })
+    }
+    const ga4Deps: Ga4IngestDeps = {
+      transport: deps.ga4?.transport ?? createGatedGa4Transport(),
+      resolveAccessTokenRef:
+        deps.ga4?.resolveAccessTokenRef ??
+        (async ({ secretRef }) => resolveGoogleAccessTokenFromSecretRef(secretRef)),
+    }
+    return runGa4ProviderIngest(scope, ga4Deps)
+  }
+
+  if (scope.provider === 'GBP') {
+    const allowNetwork = deps.gbp?.allowNetwork ?? isAnalyticsGbpLiveTransportEnabled()
+    if (!allowNetwork) {
+      return recordBlocked(scope, {
+        reason: 'GBP live transport not activated for this deployment',
+        dataState: 'FETCHING',
+        errorClass: 'NOT_CONFIGURED',
+      })
+    }
+    const gbpDeps: GbpIngestDeps = {
+      transport: deps.gbp?.transport ?? createGatedGbpTransport(),
+      resolveAccessTokenRef:
+        deps.gbp?.resolveAccessTokenRef ??
+        (async ({ secretRef }) => resolveGoogleAccessTokenFromSecretRef(secretRef)),
+    }
+    return runGbpProviderIngest(scope, gbpDeps)
   }
 
   return recordBlocked(scope, {

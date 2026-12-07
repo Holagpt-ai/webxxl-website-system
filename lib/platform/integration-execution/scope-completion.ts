@@ -16,8 +16,8 @@ export const INTEGRATION_SCOPE = {
     opportunityLifecycle: 'IMPLEMENTED_SOURCE',
     googlePlacesDiscovery: 'IMPLEMENTED_ADAPTER',
     rankVendorIngest: 'BLOCKED_LICENSED_PROVIDER',
-    ga4LiveIngest: 'BLOCKED_NOT_WIRED',
-    gbpLiveIngest: 'BLOCKED_NOT_WIRED',
+    ga4LiveIngest: 'IMPLEMENTED_FLAG_GATED',
+    gbpLiveIngest: 'IMPLEMENTED_FLAG_GATED',
   },
   comms: {
     dispatchIntegrity: 'IMPLEMENTED_SOURCE',
@@ -26,8 +26,8 @@ export const INTEGRATION_SCOPE = {
   },
   analytics: {
     gscProviderIngest: 'IMPLEMENTED_FLAG_GATED',
-    ga4ProviderIngest: 'BLOCKED_NOT_WIRED',
-    gbpProviderIngest: 'BLOCKED_NOT_WIRED',
+    ga4ProviderIngest: 'IMPLEMENTED_FLAG_GATED',
+    gbpProviderIngest: 'IMPLEMENTED_FLAG_GATED',
     rankVendorIngest: 'BLOCKED_LICENSED_PROVIDER',
     firstPartyCapture: 'MERGED_PRIOR_BATCHES',
   },

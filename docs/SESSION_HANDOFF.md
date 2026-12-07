@@ -1,21 +1,25 @@
 # WebXXL — Session Handoff
 
-**Compiled:** 2026-12-06 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `f7e6effd89a24b31e8530a757646f03cfbe09440` · PR **#157** merged; INT-GAP-COMMERCE **IN PR**
+**Compiled:** 2026-12-06 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `246c4d9914916b5856294ef8e38ce90a613be2d6` · PRs **#155–#158** merged; provider integration **IN PR**
 
 ## Canonical checkpoint (six-field)
 
 | # | Field | Value |
 |---|---|---|
-| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`f7e6effd89a24b31e8530a757646f03cfbe09440`** (PR **#157** MERGED). Post-#157 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Commerce execution flags default **off**; no new commerce migration in INT-GAP-COMMERCE. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`f7e6eff`**. [**PR #158**](https://github.com/Holagpt-ai/webxxl-website-system/pull/158) **`feat/int-gap-commerce-2026-12-06`** @ **`a9df70d`** (`a9df70dbfe89647d336abaaa9a221581b6f5d33b`; not merged). |
-| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#157 SHA deploy **UNVERIFIED**. |
+| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`246c4d9914916b5856294ef8e38ce90a613be2d6`** (PR **#158** MERGED). Post-#158 production deploy **UNVERIFIED**. Pending migrations **not applied**: `20261123120000_batch10a_crm_company_suppression_lift`, `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. All provider execution flags default **off**. **AUTH-STAGING-8C** pending. |
+| 2 | GitHub SHA, branch, active PR | `main` **`246c4d9`**. Consolidated provider integration PR **`feat/consolidated-provider-integration-2026-12-06`** (open PR pending push). |
+| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#158 SHA deploy **UNVERIFIED**. |
 | 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | Owner: review/merge INT-GAP-COMMERCE PR; authorize migrations; payment processor selection; **AUTH-STAGING-8C**. |
-| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; live hosting/domain/mailbox provisioning **BLOCKED**. |
+| 5 | Next task / responsible platform | Owner: review provider integration PR; activate flags per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md); authorize migrations; **AUTH-STAGING-8C**. |
+| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; licensed rank provider **BLOCKED**; live model vendor **BLOCKED**; live Google/comms/social egress **BLOCKED** until owner authorization. |
 
-## 2026-12-06 — INT-GAP-COMMERCE execution (IN PR)
+## 2026-12-06 — Consolidated provider integration (IN PR)
 
-Managed provisioning execution (`managed-provisioning-execution.ts`), checkout expiry (`payment-execution.ts`), SERVICE fulfillment no longer marks `COMPLETED` without provider evidence; AUTO-10 `AWAITING_RECONCILIATION` for prepared service jobs. Tests: `int-gap-commerce-execution.test.ts` plus existing commerce11/batch5/batch32 suites. **No** production migration; **no** live charges/provisioning.
+GA4/GBP ingest adapters, activation manifest, model provider registry, infra neutral contracts, licensed rank contract, comms delivery reconcile, Postiz discovery. Tests: `provider-integration-completion.test.ts`. **No** live activation.
+
+## 2026-12-06 — INT-GAP-COMMERCE execution (MERGED #158 @ `246c4d9`)
+
+Managed provisioning, fail-closed checkout expiry, commerce execution tests. **No** live charges/provisioning.
 
 ## 2026-12-06 — INT-GAP-AI workforce (MERGED #157 @ `f7e6eff`)
 
