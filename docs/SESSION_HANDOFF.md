@@ -7,7 +7,7 @@
 | # | Field | Value |
 |---|---|---|
 | 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`247fab3853b8fa56f620f2b8bb6d795db6c19ea3`** (PR **#160** MERGED). Post-#160 production deploy **UNVERIFIED**. Pending migrations **not applied** (same three). All provider execution flags default **off**. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`247fab3`**. [**PR #161**](https://github.com/Holagpt-ai/webxxl-website-system/pull/161) **OPEN** — `feat/batch2-groq-stripe-2026-12-07` (rebased on #160). |
+| 2 | GitHub SHA, branch, active PR | `main` **`247fab3`**. [**PR #161**](https://github.com/Holagpt-ai/webxxl-website-system/pull/161) **OPEN** — `feat/batch2-groq-stripe-2026-12-07` @ **`9926027`**. |
 | 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#160 SHA deploy **UNVERIFIED**. |
 | 4 | Last updated | 2026-12-07 |
 | 5 | Next task / responsible platform | Owner: review/merge **#161**; staging Groq/Stripe per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md); **POLICY-SUB-001**; migrations; **AUTH-STAGING-8C**. |
