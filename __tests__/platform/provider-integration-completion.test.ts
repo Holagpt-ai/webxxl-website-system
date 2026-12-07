@@ -96,7 +96,10 @@ describe('Provider integration completion', () => {
   })
 
   it('ships activation manifest and migration inventory', () => {
-    expect(INTEGRATION_ACTIVATION_MANIFEST.length).toBeGreaterThanOrEqual(8)
+    expect(INTEGRATION_ACTIVATION_MANIFEST.length).toBeGreaterThanOrEqual(5)
+    expect(INTEGRATION_ACTIVATION_MANIFEST.some((row) => row.integration.includes('Google Analytics'))).toBe(
+      false,
+    )
     expect(FUTURE_INCLUSION_ACTIVATION_MANIFEST).toHaveLength(7)
     expect(FUTURE_INCLUSION_ACTIVATION_MANIFEST.some((row) => row.integration.includes('keyword rank'))).toBe(true)
     expect(INTEGRATION_ACTIVATION_MANIFEST.some((row) => row.integration.includes('keyword rank'))).toBe(false)

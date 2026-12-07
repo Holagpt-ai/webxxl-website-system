@@ -92,7 +92,11 @@ describe('Batch 1 — existing providers operational backend', () => {
         providerMessageRef: 'SM123',
         intent: { channel: 'SMS', senderIdentityId: 'sender_1', customerAccountId: 'acct' },
       })
-      .mockResolvedValueOnce({ detail: { reservationId: 'res_1' } })
+      .mockResolvedValueOnce({
+        status: 'ACCEPTED_BY_PROVIDER',
+        detail: { reservationId: 'res_1' },
+        updatedAt: new Date('2026-01-03T00:00:00.000Z'),
+      })
     hoisted.senderFind.mockResolvedValue({
       id: 'sender_1',
       customerAccountId: 'acct',
@@ -120,6 +124,7 @@ describe('Batch 1 — existing providers operational backend', () => {
       expect(result.value.providerKey).toBe('twilio')
       expect(result.value.persisted).toBe(true)
       expect(result.value.localStatusAfter).toBe('DELIVERED')
+      expect(result.value.statusTransitionApplied).toBe(true)
     }
     expect(hoisted.dispatchUpdate).toHaveBeenCalled()
   })
