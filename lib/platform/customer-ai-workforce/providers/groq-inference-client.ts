@@ -38,6 +38,13 @@ export type GroqInferenceResult =
   | { ok: false; code: GroqInferenceErrorCode; message: string; retryable: boolean }
 
 function defaultTransport(): GroqHttpTransport {
+  if (isGroqHttpTransportMockEnabled()) {
+    return {
+      async postJson() {
+        throw new Error('GROQ_HTTP_TRANSPORT_MOCK_ENABLED requires an injected mock transport')
+      },
+    }
+  }
   return {
     async postJson(url, headers, body, signal) {
       const res = await fetch(url, {
@@ -97,15 +104,23 @@ function parseGroqChatCompletion(json: unknown): GroqInferenceResult | null {
   if (!validateStructuredModelOutput(parsed)) {
     return { ok: false, code: 'INVALID_OUTPUT', message: 'Groq JSON failed structured validation', retryable: false }
   }
-  const usage = body.usage ?? {}
-  const inputTokens = Number(usage.prompt_tokens ?? 1)
-  const outputTokens = Number(usage.completion_tokens ?? 1)
+  const usage = body.usage
+  if (
+    !usage ||
+    typeof usage.prompt_tokens !== 'number' ||
+    typeof usage.completion_tokens !== 'number' ||
+    typeof usage.total_tokens !== 'number'
+  ) {
+    return { ok: false, code: 'INVALID_OUTPUT', message: 'Groq usage metadata missing', retryable: false }
+  }
+  const inputTokens = usage.prompt_tokens
+  const outputTokens = usage.completion_tokens
   return {
     ok: true,
     structuredOutput: parsed,
     inputTokens,
     outputTokens,
-    totalTokens: Number(usage.total_tokens ?? inputTokens + outputTokens),
+    totalTokens: usage.total_tokens,
     modelId: body.model ?? 'unknown',
     correlationId: '',
   }

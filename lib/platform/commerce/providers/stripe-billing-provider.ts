@@ -1,218 +1,400 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import type Stripe from 'stripe'
+import {
+  isCommerceSubscriptionProviderEnabled,
+} from '@/config/commerce-backend'
 import {
   isStripeHttpTransportMockEnabled,
+  resolveStripeBillingPortalReturnUrl,
   resolveStripeSecretKey,
   resolveStripeWebhookSecret,
   stripeCheckoutCancelUrl,
   stripeCheckoutSuccessUrl,
 } from '@/config/stripe-backend'
-import { isCommerceSubscriptionProviderEnabled } from '@/config/commerce-backend'
 import type { BillingProvider, CheckoutCreateInput, ProviderCallResult, VerifiedWebhook } from '@/lib/platform/commerce/providers'
+import { constructStripeWebhookEvent, createStripeSdk, type StripeSdkDeps } from '@/lib/platform/commerce/providers/stripe-client'
+import { mapStripeEventToVerified } from '@/lib/platform/commerce/providers/stripe-event-mapper'
 
-export type StripeHttpTransport = {
-  postForm(
-    path: string,
-    headers: Record<string, string>,
-    body: URLSearchParams,
-  ): Promise<{ status: number; json: unknown }>
+export type StripeMockState = {
+  sessions: Map<string, Stripe.Checkout.Session>
+  paymentIntents: Map<string, Stripe.PaymentIntent>
+  subscriptions: Map<string, Stripe.Subscription>
+  refunds: Map<string, Stripe.Refund>
 }
 
-function defaultStripeTransport(): StripeHttpTransport {
-  if (isStripeHttpTransportMockEnabled()) {
-    return {
-      async postForm(_path, _headers, body) {
-        const orderId = body.get('metadata[orderId]') ?? 'order'
-        return {
-          status: 200,
-          json: { id: `cs_mock_${orderId}`, expires_at: Math.floor(Date.now() / 1000) + 1800 },
-        }
-      },
+export type StripeProviderDeps = StripeSdkDeps & {
+  mockState?: StripeMockState
+}
+
+function verifyStripeWebhookSignatureLocal(rawBody: string, signatureHeader: string | null, secret: string): boolean {
+  if (!signatureHeader || !secret) return false
+  const entries = signatureHeader.split(',').map((piece) => piece.trim())
+  const parts: Record<string, string[]> = {}
+  for (const entry of entries) {
+    const [k, v] = entry.split('=')
+    if (k && v) {
+      parts[k] = parts[k] ?? []
+      parts[k].push(v)
     }
   }
+  const timestamp = parts.t?.[0]
+  const signatures = parts.v1 ?? []
+  if (!timestamp || signatures.length === 0) return false
+  const payload = `${timestamp}.${rawBody}`
+  const expected = createHmac('sha256', secret).update(payload, 'utf8').digest('hex')
+  return signatures.some((candidate) => {
+    const left = Buffer.from(expected)
+    const right = Buffer.from(candidate)
+    if (left.length !== right.length) return false
+    try {
+      return timingSafeEqual(left, right)
+    } catch {
+      return false
+    }
+  })
+}
+
+function freshMockState(): StripeMockState {
   return {
-    async postForm(path, headers, body) {
-      const secret = resolveStripeSecretKey()
-      if (!secret) return { status: 503, json: { error: { message: 'not configured' } } }
-      const res = await fetch(`https://api.stripe.com${path}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${secret}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-          ...headers,
+    sessions: new Map(),
+    paymentIntents: new Map(),
+    subscriptions: new Map(),
+    refunds: new Map(),
+  }
+}
+
+function mockStripeFromState(state: StripeMockState): Stripe {
+  const api = {
+    checkout: {
+      sessions: {
+        async create(params: Stripe.Checkout.SessionCreateParams, options?: Stripe.RequestOptions) {
+          const id = `cs_mock_${params.client_reference_id ?? options?.idempotencyKey ?? 'session'}`
+          const url = `https://checkout.stripe.test/${id}`
+          const session: Stripe.Checkout.Session = {
+            id,
+            object: 'checkout.session',
+            url,
+            expires_at: Math.floor(Date.now() / 1000) + 1800,
+            mode: params.mode ?? 'payment',
+            payment_status: 'unpaid',
+            amount_total: params.line_items?.[0]?.price_data?.unit_amount ?? null,
+            currency: params.line_items?.[0]?.price_data?.currency ?? null,
+            metadata: (params.metadata ?? {}) as Stripe.MetadataParam,
+            payment_intent: null,
+            subscription: null,
+            status: 'open',
+          } as Stripe.Checkout.Session
+          state.sessions.set(id, session)
+          return session
         },
-        body: body.toString(),
-      })
-      const json = (await res.json().catch(() => ({}))) as unknown
-      return { status: res.status, json }
+        async retrieve(id: string) {
+          const session = state.sessions.get(id)
+          if (!session) throw new Error('No such checkout session')
+          return session
+        },
+      },
+    },
+    paymentIntents: {
+      async retrieve(id: string) {
+        const intent = state.paymentIntents.get(id)
+        if (!intent) throw new Error('No such payment_intent')
+        return intent
+      },
+    },
+    refunds: {
+      async create(params: Stripe.RefundCreateParams, options?: Stripe.RequestOptions) {
+        const id = `re_mock_${options?.idempotencyKey ?? Math.random()}`
+        const refund: Stripe.Refund = {
+          id,
+          object: 'refund',
+          amount: params.amount ?? null,
+          payment_intent: params.payment_intent as string,
+          status: 'succeeded',
+        } as Stripe.Refund
+        state.refunds.set(id, refund)
+        return refund
+      },
+    },
+    subscriptions: {
+      async create(params: Stripe.SubscriptionCreateParams) {
+        const id = `sub_mock_${params.metadata?.orderId ?? 'sub'}`
+        const sub: Stripe.Subscription = {
+          id,
+          object: 'subscription',
+          status: 'active',
+          metadata: (params.metadata ?? {}) as Stripe.MetadataParam,
+          cancel_at_period_end: false,
+          current_period_start: Math.floor(Date.now() / 1000),
+          current_period_end: Math.floor(Date.now() / 1000) + 2_592_000,
+        } as Stripe.Subscription
+        state.subscriptions.set(id, sub)
+        return sub
+      },
+      async update(id: string, params: Stripe.SubscriptionUpdateParams) {
+        const sub = state.subscriptions.get(id)
+        if (!sub) throw new Error('No such subscription')
+        const next = {
+          ...sub,
+          cancel_at_period_end: params.cancel_at_period_end ?? sub.cancel_at_period_end,
+          status: params.cancel_at_period_end ? 'active' : sub.status,
+        }
+        state.subscriptions.set(id, next)
+        return next
+      },
+      async cancel(id: string) {
+        const sub = state.subscriptions.get(id)
+        if (!sub) throw new Error('No such subscription')
+        const next = { ...sub, status: 'canceled' as const }
+        state.subscriptions.set(id, next)
+        return next
+      },
+    },
+    billingPortal: {
+      sessions: {
+        async create(params: Stripe.BillingPortal.SessionCreateParams) {
+          return {
+            id: 'bps_mock',
+            object: 'billing_portal.session',
+            url: `https://billing.stripe.test/${params.customer}`,
+          } as Stripe.BillingPortal.Session
+        },
+      },
+    },
+    webhooks: {
+      constructEvent(rawBody: string, signature: string, secret: string) {
+        if (!verifyStripeWebhookSignatureLocal(rawBody, signature, secret)) {
+          throw new Error('Invalid signature')
+        }
+        return JSON.parse(rawBody) as Stripe.Event
+      },
     },
   }
+  return api as unknown as Stripe
 }
 
-export function verifyStripeWebhookSignature(rawBody: string, signatureHeader: string | null, secret: string): boolean {
-  if (!signatureHeader || !secret) return false
-  const parts = Object.fromEntries(
-    signatureHeader.split(',').map((piece) => {
-      const [k, v] = piece.split('=')
-      return [k, v]
-    }),
-  ) as { t?: string; v1?: string }
-  if (!parts.t || !parts.v1) return false
-  const payload = `${parts.t}.${rawBody}`
-  const expected = createHmac('sha256', secret).update(payload, 'utf8').digest('hex')
-  const left = Buffer.from(expected)
-  const right = Buffer.from(parts.v1)
-  if (left.length !== right.length) return false
-  try {
-    return timingSafeEqual(left, right)
-  } catch {
-    return false
+function resolveStripe(deps: StripeProviderDeps): Stripe | null {
+  if (deps.stripe) return deps.stripe
+  if (isStripeHttpTransportMockEnabled()) {
+    return mockStripeFromState(deps.mockState ?? freshMockState())
   }
+  return createStripeSdk(deps)
 }
 
-function mapStripeEventToVerified(event: Record<string, unknown>): VerifiedWebhook | null {
-  const id = typeof event.id === 'string' ? event.id : ''
-  const type = typeof event.type === 'string' ? event.type : ''
-  if (!id || !type) return null
-  const dataObj = event.data as { object?: Record<string, unknown> } | undefined
-  const object = dataObj?.object ?? {}
-  const metadata = (object.metadata ?? {}) as Record<string, string>
-  const orderId = metadata.orderId ?? metadata.commerceOrderId
-  const amountMinor =
-    typeof object.amount_total === 'number'
-      ? object.amount_total
-      : typeof object.amount_received === 'number'
-        ? object.amount_received
-        : typeof object.amount === 'number'
-          ? object.amount
-          : undefined
-  const currency = typeof object.currency === 'string' ? object.currency.toUpperCase() : undefined
-  const checkoutRef = typeof object.id === 'string' && type.startsWith('checkout.') ? object.id : metadata.checkoutSessionId
-  const externalPaymentRef =
-    typeof object.payment_intent === 'string'
-      ? object.payment_intent
-      : typeof object.id === 'string' && type.includes('payment_intent')
-        ? object.id
-        : undefined
-
-  if (type === 'checkout.session.completed' || type === 'payment_intent.succeeded') {
-    return {
-      externalEventId: id,
-      eventType: 'payment.captured',
-      sequence: Math.floor(Date.now() / 1000),
-      orderId: orderId || undefined,
-      checkoutRef: checkoutRef || undefined,
-      amountMinor,
-      currency,
-      externalPaymentRef,
-    }
-  }
-  if (type === 'charge.refunded') {
-    return {
-      externalEventId: id,
-      eventType: 'payment.refunded',
-      sequence: Math.floor(Date.now() / 1000),
-      orderId: orderId || undefined,
-      externalPaymentRef,
-      amountMinor,
-      currency,
-    }
-  }
-  if (type === 'charge.dispute.created') {
-    return {
-      externalEventId: id,
-      eventType: 'payment.disputed',
-      sequence: Math.floor(Date.now() / 1000),
-      orderId: orderId || undefined,
-      externalPaymentRef,
-    }
-  }
-  if (type === 'customer.subscription.deleted' || type === 'customer.subscription.updated') {
-    return {
-      externalEventId: id,
-      eventType: type === 'customer.subscription.deleted' ? 'subscription.cancelled' : 'subscription.updated',
-      sequence: Math.floor(Date.now() / 1000),
-      orderId: orderId || undefined,
-      externalSubscriptionRef: typeof object.id === 'string' ? object.id : undefined,
-    }
-  }
-  return null
+function checkoutMode(input: CheckoutCreateInput): 'payment' | 'subscription' {
+  if (input.checkoutMode) return input.checkoutMode
+  if (input.billingInterval && input.billingInterval !== 'NONE') return 'subscription'
+  return 'payment'
 }
 
-export function createStripeBillingProvider(deps: { transport?: StripeHttpTransport } = {}): BillingProvider {
-  const transport = deps.transport ?? defaultStripeTransport()
+export function createStripeBillingProvider(deps: StripeProviderDeps = {}): BillingProvider {
+  const stripe = resolveStripe(deps)
   return {
     key: 'stripe',
-    async createCheckout(input: CheckoutCreateInput): Promise<ProviderCallResult<{ externalCheckoutRef: string; expiresAt: Date }>> {
-      if (!isStripeHttpTransportMockEnabled() && !resolveStripeSecretKey()) {
+    async createCheckout(input) {
+      if (!stripe && !isStripeHttpTransportMockEnabled() && !resolveStripeSecretKey()) {
         return { ok: false, error: 'NOT_CONFIGURED' }
       }
+      const client = stripe ?? resolveStripe(deps)
+      if (!client) return { ok: false, error: 'NOT_CONFIGURED' }
       const successUrl = stripeCheckoutSuccessUrl()
       const cancelUrl = stripeCheckoutCancelUrl()
       if (!isStripeHttpTransportMockEnabled() && (!successUrl || !cancelUrl)) {
         return { ok: false, error: 'NOT_CONFIGURED' }
       }
       if (input.amountMinor < 1 || !input.currency) return { ok: false, error: 'NOT_CONFIGURED' }
-      const params = new URLSearchParams()
-      params.set('mode', 'payment')
-      params.set('client_reference_id', input.orderPublicId)
-      params.set('success_url', successUrl ?? 'https://example.invalid/commerce/success')
-      params.set('cancel_url', cancelUrl ?? 'https://example.invalid/commerce/cancel')
-      params.set('metadata[orderId]', input.orderId)
-      params.set('metadata[idempotencyKey]', input.idempotencyKey)
-      params.set('line_items[0][quantity]', '1')
-      params.set('line_items[0][price_data][currency]', input.currency.toLowerCase())
-      params.set('line_items[0][price_data][unit_amount]', String(input.amountMinor))
-      params.set('line_items[0][price_data][product_data][name]', `Order ${input.orderPublicId}`)
-      const res = await transport.postForm('/v1/checkout/sessions', { 'Idempotency-Key': input.idempotencyKey }, params)
-      if (res.status >= 400) return { ok: false, error: 'NOT_CONFIGURED' }
-      const json = res.json as { id?: string; expires_at?: number; url?: string }
-      if (!json.id) return { ok: false, error: 'NOT_CONFIGURED' }
-      const expiresAt = json.expires_at ? new Date(json.expires_at * 1000) : new Date(Date.now() + 30 * 60_000)
-      return { ok: true, value: { externalCheckoutRef: json.id, expiresAt } }
-    },
-    async getPaymentStatus(externalPaymentRef) {
-      if (!resolveStripeSecretKey() && !isStripeHttpTransportMockEnabled()) {
+      const mode = checkoutMode(input)
+      const params: Stripe.Checkout.SessionCreateParams = {
+        mode,
+        client_reference_id: input.orderPublicId,
+        success_url: successUrl ?? 'https://example.invalid/commerce/success',
+        cancel_url: cancelUrl ?? 'https://example.invalid/commerce/cancel',
+        metadata: {
+          orderId: input.orderId,
+          idempotencyKey: input.idempotencyKey,
+        },
+      }
+      if (mode === 'subscription') {
+        if (!isCommerceSubscriptionProviderEnabled()) return { ok: false, error: 'NOT_CONFIGURED' }
+        if (input.externalPriceRef) {
+          params.line_items = [{ price: input.externalPriceRef, quantity: 1 }]
+        } else {
+          params.line_items = [
+            {
+              quantity: 1,
+              price_data: {
+                currency: input.currency.toLowerCase(),
+                unit_amount: input.amountMinor,
+                recurring: {
+                  interval: input.billingInterval === 'YEAR' ? 'year' : 'month',
+                },
+                product_data: { name: `Order ${input.orderPublicId}` },
+              },
+            },
+          ]
+        }
+      } else {
+        params.line_items = [
+          {
+            quantity: 1,
+            price_data: {
+              currency: input.currency.toLowerCase(),
+              unit_amount: input.amountMinor,
+              product_data: { name: `Order ${input.orderPublicId}` },
+            },
+          },
+        ]
+      }
+      try {
+        const session = await client.checkout.sessions.create(params, { idempotencyKey: input.idempotencyKey })
+        if (!session.id) return { ok: false, error: 'NOT_CONFIGURED' }
+        const expiresAt = session.expires_at ? new Date(session.expires_at * 1000) : new Date(Date.now() + 30 * 60_000)
+        const hostedCheckoutUrl = session.url ?? null
+        if (!hostedCheckoutUrl) return { ok: false, error: 'NOT_CONFIGURED' }
+        return {
+          ok: true,
+          value: { externalCheckoutRef: session.id, expiresAt, hostedCheckoutUrl },
+        }
+      } catch {
         return { ok: false, error: 'NOT_CONFIGURED' }
       }
-      const params = new URLSearchParams()
-      const res = await transport.postForm(`/v1/payment_intents/${encodeURIComponent(externalPaymentRef)}`, {}, params)
-      if (res.status >= 400) return { ok: true, value: { status: 'UNKNOWN' } }
-      const json = res.json as { status?: string }
-      if (json.status === 'succeeded') return { ok: true, value: { status: 'CAPTURED' } }
-      if (json.status === 'processing' || json.status === 'requires_capture') {
-        return { ok: true, value: { status: 'PENDING' } }
+    },
+    async retrieveCheckout(externalCheckoutRef) {
+      const client = stripe ?? resolveStripe(deps)
+      if (!client) return { ok: false, error: 'NOT_CONFIGURED' }
+      try {
+        const session = await client.checkout.sessions.retrieve(externalCheckoutRef)
+        return {
+          ok: true,
+          value: {
+            hostedCheckoutUrl: session.url ?? null,
+            status: session.status ?? 'unknown',
+            paymentStatus: session.payment_status ?? null,
+            expired: session.status === 'expired',
+          },
+        }
+      } catch {
+        return { ok: false, error: 'NOT_CONFIGURED' }
       }
-      if (json.status === 'canceled') return { ok: true, value: { status: 'FAILED' } }
-      return { ok: true, value: { status: 'UNKNOWN' } }
     },
-    async refund() {
-      return { ok: false, error: 'NOT_CONFIGURED' }
+    async getPaymentStatus(externalPaymentRef) {
+      const client = stripe ?? resolveStripe(deps)
+      if (!client) return { ok: false, error: 'NOT_CONFIGURED' }
+      try {
+        const intent = await client.paymentIntents.retrieve(externalPaymentRef)
+        if (intent.status === 'succeeded') return { ok: true, value: { status: 'CAPTURED' } }
+        if (intent.status === 'processing' || intent.status === 'requires_capture') {
+          return { ok: true, value: { status: 'PENDING' } }
+        }
+        if (intent.status === 'canceled') return { ok: true, value: { status: 'FAILED' } }
+        return { ok: true, value: { status: 'UNKNOWN' } }
+      } catch {
+        return { ok: true, value: { status: 'UNKNOWN' } }
+      }
     },
-    async createSubscription() {
+    async refund(input) {
+      const client = stripe ?? resolveStripe(deps)
+      if (!client) return { ok: false, error: 'NOT_CONFIGURED' }
+      if (input.amountMinor < 1) return { ok: false, error: 'NOT_CONFIGURED' }
+      try {
+        const refund = await client.refunds.create(
+          {
+            payment_intent: input.externalPaymentRef,
+            amount: input.amountMinor,
+          },
+          { idempotencyKey: `refund:${input.externalPaymentRef}:${input.amountMinor}` },
+        )
+        if (!refund.id) return { ok: false, error: 'NOT_CONFIGURED' }
+        return { ok: true, value: { externalRefundRef: refund.id } }
+      } catch {
+        return { ok: false, error: 'NOT_CONFIGURED' }
+      }
+    },
+    async createSubscription(input) {
       if (!isCommerceSubscriptionProviderEnabled()) return { ok: false, error: 'NOT_CONFIGURED' }
-      return { ok: false, error: 'NOT_CONFIGURED' }
+      const client = stripe ?? resolveStripe(deps)
+      if (!client) return { ok: false, error: 'NOT_CONFIGURED' }
+      try {
+        const sub = await client.subscriptions.create({
+          metadata: { orderId: input.orderId },
+          items: [
+            {
+              price_data: {
+                currency: 'usd',
+                unit_amount: 100,
+                recurring: { interval: input.billingInterval === 'YEAR' ? 'year' : 'month' },
+                product_data: { name: `Order ${input.orderId}` },
+              },
+            },
+          ],
+        })
+        return { ok: true, value: { externalSubscriptionRef: sub.id } }
+      } catch {
+        return { ok: false, error: 'NOT_CONFIGURED' }
+      }
     },
-    async cancelSubscription() {
+    async cancelSubscription(input) {
       if (!isCommerceSubscriptionProviderEnabled()) return { ok: false, error: 'NOT_CONFIGURED' }
-      return { ok: false, error: 'NOT_CONFIGURED' }
+      const client = stripe ?? resolveStripe(deps)
+      if (!client) return { ok: false, error: 'NOT_CONFIGURED' }
+      try {
+        if (input.cancelAtPeriodEnd) {
+          await client.subscriptions.update(input.externalSubscriptionRef, { cancel_at_period_end: true })
+          return { ok: true, value: { cancelled: true } }
+        }
+        await client.subscriptions.cancel(input.externalSubscriptionRef)
+        return { ok: true, value: { cancelled: true } }
+      } catch {
+        return { ok: false, error: 'NOT_CONFIGURED' }
+      }
+    },
+    async createBillingPortalSession(input) {
+      const client = stripe ?? resolveStripe(deps)
+      if (!client) return { ok: false, error: 'NOT_CONFIGURED' }
+      const returnUrl = input.returnUrl ?? resolveStripeBillingPortalReturnUrl()
+      if (!returnUrl) return { ok: false, error: 'NOT_CONFIGURED' }
+      try {
+        const session = await client.billingPortal.sessions.create({
+          customer: input.externalCustomerId,
+          return_url: returnUrl,
+        })
+        if (!session.url) return { ok: false, error: 'NOT_CONFIGURED' }
+        return { ok: true, value: { url: session.url } }
+      } catch {
+        return { ok: false, error: 'NOT_CONFIGURED' }
+      }
     },
     async verifyWebhook(rawBody, signature) {
       const secret = resolveStripeWebhookSecret()
-      if (!secret && !isStripeHttpTransportMockEnabled()) {
+      const mockMode = isStripeHttpTransportMockEnabled()
+      if (!secret && !mockMode) {
         return { ok: false, error: 'SIGNATURE_INVALID' }
       }
-      if (secret && !verifyStripeWebhookSignature(rawBody, signature, secret)) {
-        return { ok: false, error: 'SIGNATURE_INVALID' }
+      const webhookSecret = secret ?? 'whsec_mock'
+      const client = stripe ?? resolveStripe(deps)
+      let event: Stripe.Event | null = null
+      if (mockMode && !secret) {
+        if (!verifyStripeWebhookSignatureLocal(rawBody, signature, webhookSecret)) {
+          return { ok: false, error: 'SIGNATURE_INVALID' }
+        }
+        try {
+          event = JSON.parse(rawBody) as Stripe.Event
+        } catch {
+          return { ok: false, error: 'SIGNATURE_INVALID' }
+        }
+      } else {
+        event = constructStripeWebhookEvent(client, rawBody, signature, webhookSecret, mockMode
+          ? (body) => {
+              if (!verifyStripeWebhookSignatureLocal(body, signature, webhookSecret)) {
+                throw new Error('bad sig')
+              }
+              return JSON.parse(body) as Stripe.Event
+            }
+          : undefined)
       }
-      let event: Record<string, unknown>
-      try {
-        event = JSON.parse(rawBody) as Record<string, unknown>
-      } catch {
-        return { ok: false, error: 'SIGNATURE_INVALID' }
-      }
+      if (!event) return { ok: false, error: 'SIGNATURE_INVALID' }
       const mapped = mapStripeEventToVerified(event)
       if (!mapped) return { ok: false, error: 'SIGNATURE_INVALID' }
-      return { ok: true, value: mapped }
+      return { ok: true, value: mapped as VerifiedWebhook }
     },
   }
 }

@@ -38,13 +38,38 @@ export function validateStructuredModelOutput(output: unknown): output is Record
   return typeof output === 'object' && output !== null && !Array.isArray(output)
 }
 
-function estimateGroqCostSubunits(input: { inputTokens: number; outputTokens: number }): number | null {
+export function estimateGroqCostSubunits(input: { inputTokens: number; outputTokens: number }): number | null {
   const inRate = groqInputCostSubunitsPer1k()
   const outRate = groqOutputCostSubunitsPer1k()
   if (inRate == null && outRate == null) return null
   const inPart = inRate != null ? (input.inputTokens / 1000) * inRate : 0
   const outPart = outRate != null ? (input.outputTokens / 1000) * outRate : 0
   return Math.ceil(inPart + outPart)
+}
+
+/** Conservative pre-call reservation using pricing and max output bounds. */
+export function estimateInferenceReservationSubunits(input: {
+  promptExcerpt?: string
+  untrustedPrompt?: string
+  maxOutputTokens: number
+}): number {
+  const text = input.untrustedPrompt ?? input.promptExcerpt ?? ''
+  const estimatedInputTokens = Math.ceil(text.length / 3) + 512
+  const priced = estimateGroqCostSubunits({
+    inputTokens: estimatedInputTokens,
+    outputTokens: input.maxOutputTokens,
+  })
+  if (priced != null) return Math.max(1, priced)
+  return Math.max(1, estimatedInputTokens + input.maxOutputTokens)
+}
+
+export function verifiedInferenceSettlementSubunits(input: {
+  totalTokens: number
+  inputTokens: number
+  outputTokens: number
+}): number {
+  const priced = estimateGroqCostSubunits(input)
+  return Math.max(1, priced ?? input.totalTokens)
 }
 
 function detectHealthcareRejection(content: string | undefined): boolean {

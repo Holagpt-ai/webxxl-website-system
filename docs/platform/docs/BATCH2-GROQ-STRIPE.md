@@ -11,10 +11,18 @@
 
 ## Stripe
 
-- Adapter: `lib/platform/commerce/providers/stripe-billing-provider.ts` wired via `getBillingProvider('stripe')`
-- Routes (existing): `POST /api/v1/commerce/orders/[id]/checkout`, `POST /api/v1/commerce/webhooks/stripe` (`stripe-signature` header)
-- Wallet minting: unchanged `ingestPaymentWebhook` + fulfillment path when `COMMERCE_WALLET_MINT_ENABLED`
-- Tests: mock transport + synthetic signed webhook fixtures (no external Stripe API)
+- SDK: official `stripe` package via `stripe-client.ts` + `stripe-event-mapper.ts`
+- Adapter: `stripe-billing-provider.ts` — checkout (payment/subscription modes), hosted URL, refunds, subscriptions, billing portal, webhook verify (timestamp tolerance + multi-signature)
+- Routes (existing): `POST /api/v1/commerce/orders/[id]/checkout` returns `hostedCheckoutUrl`; `POST /api/v1/commerce/webhooks/stripe`
+- Financial integrity: unpaid `checkout.session.completed` does not capture; duplicate `payment.captured` idempotent; disputes/refunds audited
+- Wallet minting: unchanged `ingestPaymentWebhook` + fulfillment when `COMMERCE_WALLET_MINT_ENABLED`
+- Tests: `STRIPE_HTTP_TRANSPORT_MOCK_ENABLED` in-memory SDK shim (no network)
+
+## Groq execution safeguards (completion)
+
+- `reserveCustomerAiModelUsageBudget` / `settle` / `release` in `execution-budget.ts`
+- Pre-inference reservation in `employee-execution-service` before Groq HTTP
+- Verified usage settlement; missing Groq usage metadata rejected
 
 ## Batch 3 activation (staging)
 

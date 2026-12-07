@@ -195,22 +195,13 @@ describe('Batch 2 — Stripe commerce', () => {
     return `t=${t},v1=${sig}`
   }
 
-  it('creates checkout with server-controlled amount via mock transport', async () => {
+  it('creates checkout with server-controlled amount via Stripe mock SDK', async () => {
     vi.stubEnv('COMMERCE_CHECKOUT_ENABLED', 'true')
     vi.stubEnv('COMMERCE_LIVE_PROVIDER_ENABLED', 'true')
     vi.stubEnv('STRIPE_HTTP_TRANSPORT_MOCK_ENABLED', 'true')
     vi.stubEnv('STRIPE_CHECKOUT_SUCCESS_URL', 'https://example.invalid/success')
     vi.stubEnv('STRIPE_CHECKOUT_CANCEL_URL', 'https://example.invalid/cancel')
-    const provider = createStripeBillingProvider({
-      transport: {
-        async postForm() {
-          return {
-            status: 200,
-            json: { id: 'cs_test_batch2', expires_at: Math.floor(Date.now() / 1000) + 1800 },
-          }
-        },
-      },
-    })
+    const provider = createStripeBillingProvider()
     const created = await provider.createCheckout({
       orderId: 'ord_1',
       orderPublicId: 'pub_1',
@@ -219,6 +210,7 @@ describe('Batch 2 — Stripe commerce', () => {
       idempotencyKey: 'chk_idem',
     })
     expect(created.ok).toBe(true)
+    if (created.ok) expect(created.value.hostedCheckoutUrl).toBeTruthy()
     expect(getBillingProvider('stripe').key).toBe('stripe')
   })
 
@@ -270,12 +262,14 @@ describe('Batch 2 — Stripe commerce', () => {
     const body = JSON.stringify({
       id: 'evt_batch2_1',
       type: 'checkout.session.completed',
+      created: Math.floor(Date.now() / 1000),
       data: {
         object: {
           id: (await db.listCheckouts(created.value.order.id))[0]?.externalCheckoutRef ?? 'cs_test',
           metadata: { orderId: created.value.order.id },
           amount_total: 1500,
           currency: 'usd',
+          payment_status: 'paid',
           payment_intent: 'pi_batch2',
         },
       },
@@ -329,7 +323,15 @@ describe('Batch 2 — Stripe commerce', () => {
     const body = JSON.stringify({
       id: 'evt_tamper',
       type: 'checkout.session.completed',
-      data: { object: { metadata: { orderId: created.value.order.id }, amount_total: 1, currency: 'usd' } },
+      created: Math.floor(Date.now() / 1000),
+      data: {
+        object: {
+          metadata: { orderId: created.value.order.id },
+          amount_total: 1,
+          currency: 'usd',
+          payment_status: 'paid',
+        },
+      },
     })
     const sig = await signStripe(body, 'whsec_tamper')
     const result = await ingestPaymentWebhook(db, { providerKey: 'stripe', rawBody: body, signature: sig })

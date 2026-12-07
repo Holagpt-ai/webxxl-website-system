@@ -477,7 +477,15 @@ export async function createPurchaseOrder(
 export async function createCheckout(
   store: CommerceStore,
   input: { actor: CommerceActor; orderId: string; idempotencyKey: string; providerKey?: string | null },
-): Promise<CommerceResult<{ checkoutId: string; status: string; externalCheckoutRef: string | null; paymentConfirmed: false }>> {
+): Promise<
+  CommerceResult<{
+    checkoutId: string
+    status: string
+    externalCheckoutRef: string | null
+    hostedCheckoutUrl: string | null
+    paymentConfirmed: false
+  }>
+> {
   const order = await store.findOrder(input.orderId)
   if (!order) return { ok: false, error: 'ORDER_NOT_FOUND' }
   const payer = await authorizePayer(store, input.actor, order.billingGroupId, order.customerAccountId, new Date(), 'SERVICE')
@@ -486,15 +494,22 @@ export async function createCheckout(
     const role = await store.findBillingRole(order.billingGroupId, input.actor.userId)
     if (!role || (role.role !== 'GROUP_OWNER' && role.role !== 'BILLING_ADMIN')) return { ok: false, error: 'FORBIDDEN' }
   }
+  const provider = getBillingProvider(input.providerKey)
   const existing = await store.findCheckoutByIdempotency(input.idempotencyKey)
   if (existing) {
     if (existing.orderId !== order.id) return { ok: false, error: 'IDEMPOTENCY_CONFLICT' }
+    let hostedCheckoutUrl: string | null = null
+    if (existing.externalCheckoutRef && provider.retrieveCheckout) {
+      const retrieved = await provider.retrieveCheckout(existing.externalCheckoutRef)
+      if (retrieved.ok) hostedCheckoutUrl = retrieved.value.hostedCheckoutUrl
+    }
     return {
       ok: true,
       value: {
         checkoutId: existing.id,
         status: existing.status,
         externalCheckoutRef: existing.externalCheckoutRef,
+        hostedCheckoutUrl,
         paymentConfirmed: false,
       },
     }
@@ -502,13 +517,17 @@ export async function createCheckout(
   if (order.status !== 'PENDING' && order.status !== 'CHECKOUT_CREATED') {
     return { ok: false, error: 'FORBIDDEN_TRANSITION' }
   }
-  const provider = getBillingProvider(input.providerKey)
+  const orderItems = await store.listItems(order.id)
+  const primaryItem = orderItems[0]
+  const price = primaryItem ? await store.findPrice(primaryItem.productPriceId) : null
   const created = await provider.createCheckout({
     orderId: order.id,
     orderPublicId: order.publicId,
     amountMinor: order.totalMinor,
     currency: order.currency,
     idempotencyKey: input.idempotencyKey,
+    billingInterval: price?.billingInterval,
+    externalPriceRef: price?.externalPriceRef ?? null,
   })
   const now = new Date()
   const checkout = {
@@ -566,6 +585,7 @@ export async function createCheckout(
       checkoutId: checkout.id,
       status: checkout.status,
       externalCheckoutRef: checkout.externalCheckoutRef,
+      hostedCheckoutUrl: created.ok ? created.value.hostedCheckoutUrl : null,
       paymentConfirmed: false,
     },
   }
@@ -1022,6 +1042,15 @@ export async function ingestPaymentWebhook(
   }
 
   if (event.eventType === 'payment.captured') {
+    if (payment.status === 'CAPTURED') {
+      payment.lastEventSequence = Math.max(payment.lastEventSequence, event.sequence)
+      payment.updatedAt = now
+      await store.savePayment(payment)
+      webhook.processingStatus = 'PROCESSED'
+      webhook.processedAt = now
+      await store.saveWebhook(webhook)
+      return { ok: true, value: { processingStatus: 'PROCESSED', orderStatus: order.status, duplicate: true } }
+    }
     if (event.amountMinor !== order.totalMinor || (event.currency && event.currency !== order.currency)) {
       webhook.processingStatus = 'FAILED'
       webhook.failureCode = 'PRICE_MISMATCH'
@@ -1142,6 +1171,34 @@ export async function ingestPaymentWebhook(
     return { ok: true, value: { processingStatus: 'PROCESSED', orderStatus: order.status } }
   }
 
+  if (event.eventType === 'checkout.expired') {
+    webhook.processingStatus = 'PROCESSED'
+    webhook.processedAt = now
+    await store.saveWebhook(webhook)
+    await audit(store, {
+      billingGroupId: order.billingGroupId,
+      action: 'CHECKOUT_EXPIRED_PROVIDER',
+      entityType: 'CommerceCheckoutIntent',
+      entityId: event.checkoutRef ?? order.id,
+      metadata: { orderId: order.id, sequence: event.sequence },
+    })
+    return { ok: true, value: { processingStatus: 'PROCESSED', orderStatus: order.status } }
+  }
+
+  if (event.eventType === 'payment.disputed') {
+    webhook.processingStatus = 'PROCESSED'
+    webhook.processedAt = now
+    await store.saveWebhook(webhook)
+    await audit(store, {
+      billingGroupId: order.billingGroupId,
+      action: 'COMPENSATING_DISPUTE_REVIEW',
+      entityType: 'CommercePayment',
+      entityId: payment.id,
+      metadata: { externalEventId: event.externalEventId, walletAdjustmentRequiresActivation: true },
+    })
+    return { ok: true, value: { processingStatus: 'PROCESSED', orderStatus: order.status } }
+  }
+
   if (event.eventType.startsWith('subscription.')) {
     const subscription = (await store.findSubscriptionByOrder(order.id)) ?? (await ensureSubscriptionFromEvent(store, order, payment))
     if (!subscription) {
@@ -1151,14 +1208,30 @@ export async function ingestPaymentWebhook(
       await store.saveWebhook(webhook)
       return { ok: false, error: 'NOT_CONFIGURED' }
     }
+    if (event.eventType === 'subscription.renewed') {
+      if (event.periodStart) subscription.currentPeriodStart = new Date(event.periodStart)
+      if (event.periodEnd) subscription.currentPeriodEnd = new Date(event.periodEnd)
+      subscription.renewalMetadata = { eventType: event.eventType, sequence: event.sequence }
+      subscription.updatedAt = now
+      await store.saveSubscription(subscription)
+      await ensureInvoice(store, order, payment, event.externalInvoiceRef ?? null, subscription.id)
+      webhook.processingStatus = 'PROCESSED'
+      webhook.processedAt = now
+      await store.saveWebhook(webhook)
+      return { ok: true, value: { processingStatus: 'PROCESSED', orderStatus: order.status } }
+    }
     const next =
       event.eventType === 'subscription.activated'
         ? 'ACTIVE'
         : event.eventType === 'subscription.past_due'
           ? 'PAST_DUE'
+          : event.eventType === 'subscription.cancel_scheduled'
+            ? 'CANCEL_SCHEDULED'
           : event.eventType === 'subscription.cancelled'
             ? 'CANCELLED'
-            : null
+            : event.eventType === 'subscription.updated'
+              ? subscription.status
+              : null
     if (!next || !canTransitionSubscription(subscription.status, next)) {
       webhook.processingStatus = 'FAILED'
       webhook.failureCode = 'FORBIDDEN_TRANSITION'
@@ -1213,6 +1286,7 @@ export async function requestSubscriptionCancellation(
   const provider = getBillingProvider(subscription.providerKey)
   const remote = await provider.cancelSubscription({
     externalSubscriptionRef: subscription.externalSubscriptionRef ?? subscription.publicId,
+    cancelAtPeriodEnd: true,
   })
   if (!canTransitionSubscription(subscription.status, 'CANCEL_SCHEDULED')) {
     return { ok: false as const, error: 'FORBIDDEN_TRANSITION' as const }
