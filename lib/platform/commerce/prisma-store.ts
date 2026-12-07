@@ -1,6 +1,13 @@
 import { Prisma, type CommerceProduct } from '@prisma/client'
 import type { FundingMembership } from '@/lib/platform/billing-authz'
-import { hasUnconfirmedProviderCheckout, UNPAID_CANCELLABLE_ORDER_STATUSES } from '@/lib/platform/commerce/atomic-cancel'
+import {
+  findStaleReadyCheckouts,
+  hasUnconfirmedProviderCheckout,
+  isCheckoutReadyAndValid,
+  isMockCheckoutLocallyExpirable,
+  requiresVerifiedProviderCheckoutExpiry,
+  UNPAID_CANCELLABLE_ORDER_STATUSES,
+} from '@/lib/platform/commerce/atomic-cancel'
 import { prisma } from '@/lib/db'
 import type { CommerceStore } from '@/lib/platform/commerce/store'
 import type {
@@ -440,6 +447,82 @@ export const prismaCommerceStore: CommerceStore = {
       const cancelled = await tx.commerceOrder.findUnique({ where: { id: input.orderId } })
       if (!cancelled) return { kind: 'not_found' as const }
       return { kind: 'cancelled' as const, order: cancelled, priorStatus }
+    })
+  },
+  async atomicExpireStaleCheckoutsForOrder(input) {
+    return prisma.$transaction(async (tx) => {
+      const order = await tx.commerceOrder.findUnique({
+        where: { id: input.orderId },
+        include: { checkouts: true, payments: { orderBy: { createdAt: 'desc' }, take: 1 } },
+      })
+      if (!order) return { kind: 'not_found' as const }
+      const payment = order.payments[0] ?? null
+      if (payment?.status === 'CAPTURED') {
+        return { kind: 'payment_captured' as const, order }
+      }
+      const stale = findStaleReadyCheckouts(order.checkouts, input.now)
+      if (stale.length === 0) {
+        return { kind: 'no_stale_checkouts' as const, order }
+      }
+      if (stale.some((checkout) => requiresVerifiedProviderCheckoutExpiry(checkout))) {
+        return { kind: 'provider_settlement_uncertain' as const, order }
+      }
+      const expirable = stale.filter(
+        (checkout) => !checkout.externalCheckoutRef || isMockCheckoutLocallyExpirable(checkout),
+      )
+      if (expirable.length === 0) {
+        return { kind: 'provider_settlement_uncertain' as const, order }
+      }
+      const expiredCheckoutIds: string[] = []
+      for (const checkout of expirable) {
+        const updated = await tx.commerceCheckoutIntent.updateMany({
+          where: { id: checkout.id, orderId: input.orderId, status: 'READY' },
+          data: { status: 'EXPIRED', updatedAt: input.now },
+        })
+        if (updated.count > 0) expiredCheckoutIds.push(checkout.id)
+      }
+      if (expiredCheckoutIds.length === 0) {
+        const fresh = await tx.commerceOrder.findUnique({ where: { id: input.orderId } })
+        if (!fresh) return { kind: 'not_found' as const }
+        return { kind: 'concurrent_conflict' as const, order: fresh }
+      }
+      const remaining = await tx.commerceCheckoutIntent.findMany({ where: { orderId: input.orderId } })
+      const hasValidCheckout = remaining.some((checkout) => isCheckoutReadyAndValid(checkout, input.now))
+      let orderCancelled = false
+      let current = await tx.commerceOrder.findUnique({ where: { id: input.orderId } })
+      if (!current) return { kind: 'not_found' as const }
+      if (
+        !hasValidCheckout &&
+        UNPAID_CANCELLABLE_ORDER_STATUSES.includes(current.status) &&
+        !hasUnconfirmedProviderCheckout(remaining)
+      ) {
+        const updatedOrder = await tx.commerceOrder.updateMany({
+          where: {
+            id: input.orderId,
+            status: { in: UNPAID_CANCELLABLE_ORDER_STATUSES },
+          },
+          data: {
+            status: 'CANCELLED',
+            failureCode: input.cancelReason ?? 'CHECKOUT_EXPIRED',
+            updatedAt: input.now,
+          },
+        })
+        if (updatedOrder.count > 0) {
+          await tx.commercePayment.updateMany({
+            where: { orderId: input.orderId, status: { not: 'CAPTURED' } },
+            data: { status: 'CANCELLED', updatedAt: input.now },
+          })
+          orderCancelled = true
+          current = await tx.commerceOrder.findUnique({ where: { id: input.orderId } })
+          if (!current) return { kind: 'not_found' as const }
+        }
+      }
+      return {
+        kind: 'expired' as const,
+        order: current,
+        expiredCheckoutIds,
+        orderCancelled,
+      }
     })
   },
   async listReconciliationOrderContexts(billingGroupId, skip, take) {

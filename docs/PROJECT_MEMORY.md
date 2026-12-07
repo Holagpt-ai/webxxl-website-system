@@ -1,6 +1,6 @@
 # WebXXL Project Memory
 
-**Evidence review:** 2026-12-06 · **Repo:** `Holagpt-ai/webxxl-website-system` · **`main`:** `77b214facd0354a55d37be189859c55bc4264e16` · **PR #156 MERGED** (INT-GAP Social/SEO/Comms); **PR #155** test closeout; INT-GAP-AI **IN PR**
+**Evidence review:** 2026-12-06 · **Repo:** `Holagpt-ai/webxxl-website-system` · **`main`:** `f7e6effd89a24b31e8530a757646f03cfbe09440` · **PR #157 MERGED** (INT-GAP-AI); INT-GAP-COMMERCE **IN PR**
 
 This file is the operating index. The approved product contract remains [`docs/platform/docs/01-MASTER-TAD.md`](platform/docs/01-MASTER-TAD.md) and ADR-001 through ADR-017 in [`docs/platform/docs/15-DECISIONS-CHANGELOG.md`](platform/docs/15-DECISIONS-CHANGELOG.md).
 
@@ -35,14 +35,18 @@ Merged code is not an activated service. A production deployment of a SHA is not
 
 | # | Field | Value |
 |---|---|---|
-| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`77b214facd0354a55d37be189859c55bc4264e16`** (PR **#156** MERGED). Post-#156 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Execution flags default **off**. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`77b214f`**. [**PR #157**](https://github.com/Holagpt-ai/webxxl-website-system/pull/157) **`feat/int-gap-ai-workforce-2026-12-06`** @ **`048228c`** (`048228c3a9702ce356c0cf671a2151d99dc08cab`; not merged). Implementation commit **`4ff7d94`**. |
-| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; new migrations **not applied**. |
+| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`f7e6effd89a24b31e8530a757646f03cfbe09440`** (PR **#157** MERGED). Post-#157 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Commerce execution flags default **off**; no new commerce migration in INT-GAP-COMMERCE. **AUTH-STAGING-8C** pending. |
+| 2 | GitHub SHA, branch, active PR | `main` **`f7e6eff`**. [**PR #158**](https://github.com/Holagpt-ai/webxxl-website-system/pull/158) **`feat/int-gap-commerce-2026-12-06`** @ **`a9df70d`** (`a9df70dbfe89647d336abaaa9a221581b6f5d33b`; not merged). |
+| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#157 SHA deploy **UNVERIFIED**. |
 | 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | Owner: merge INT-GAP-AI PR; authorize migrations; **AUTH-STAGING-8C**. |
-| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**. INT-GAP-AI **IN PR**. No live inference/worker cron without authorization. |
+| 5 | Next task / responsible platform | Owner: review/merge INT-GAP-COMMERCE PR; authorize migrations; payment processor selection; **AUTH-STAGING-8C**. |
+| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; live hosting/domain/mailbox provisioning **BLOCKED**. |
 
-## 2026-12-06 — INT-GAP-AI final corrections (IN PR #157)
+## 2026-12-06 — INT-GAP-COMMERCE execution (IN PR)
+
+Provider-neutral payment execution preserved; managed-service fulfillment via `executeManagedServiceProvisioning` (mock `PREPARED` refs or `RECONCILIATION_REQUIRED`; never local `ACTIVE`). Checkout expiry via `expireStaleCheckoutForOrder`. AUTO-10 commerce handler maps prepared service fulfillment to `AWAITING_RECONCILIATION`. Behavioral tests: `int-gap-commerce-execution.test.ts`. Live processor and external provisioning **BLOCKED**.
+
+## 2026-12-06 — INT-GAP-AI workforce (MERGED #157 @ `f7e6eff`)
 
 Collision-safe durable IDs, Prisma transaction ops (budget fingerprint + atomic approval bind), customer AI execution integrity (fingerprint, leases, mock inference, healthcare gate), AUTO-10 `CUSTOMER_AI_EMPLOYEE_EXECUTE`. Migration source-only; flags default **off**. Live model provider **BLOCKED**.
 

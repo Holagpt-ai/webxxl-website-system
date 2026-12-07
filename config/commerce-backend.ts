@@ -56,6 +56,15 @@ export function isCommerceMockProviderEnabled(): boolean {
   return process.env.NODE_ENV !== 'production' && isCommerceCheckoutEnabled() && process.env.COMMERCE_PROVIDER_MODE === 'mock'
 }
 
+/** Isolated mock managed-service provisioning references (Vitest / non-production only). */
+export function isCommerceMockProvisioningEnabled(): boolean {
+  return (
+    process.env.NODE_ENV !== 'production' &&
+    isCommerceProvisioningEnabled() &&
+    process.env.COMMERCE_MOCK_PROVISIONING_ENABLED === 'true'
+  )
+}
+
 export type CommerceProviderKey = 'disabled' | 'mock' | 'stripe' | 'paddle' | 'lemon_squeezy'
 
 export function resolveCommerceProviderKey(requested?: string | null): CommerceProviderKey {

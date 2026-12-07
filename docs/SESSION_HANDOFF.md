@@ -1,19 +1,23 @@
 # WebXXL — Session Handoff
 
-**Compiled:** 2026-12-06 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `77b214facd0354a55d37be189859c55bc4264e16` · PR **#156** merged; INT-GAP-AI branch **IN PR**
+**Compiled:** 2026-12-06 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `f7e6effd89a24b31e8530a757646f03cfbe09440` · PR **#157** merged; INT-GAP-COMMERCE **IN PR**
 
 ## Canonical checkpoint (six-field)
 
 | # | Field | Value |
 |---|---|---|
-| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`77b214facd0354a55d37be189859c55bc4264e16`** (PR **#156** MERGED). Post-#156 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Execution flags default **off**. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`77b214f`**. [**PR #157**](https://github.com/Holagpt-ai/webxxl-website-system/pull/157) **`feat/int-gap-ai-workforce-2026-12-06`** @ **`048228c`** (`048228c3a9702ce356c0cf671a2151d99dc08cab`; not merged). Implementation commit **`4ff7d94`**. |
-| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; new migrations **not applied**. |
+| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`f7e6effd89a24b31e8530a757646f03cfbe09440`** (PR **#157** MERGED). Post-#157 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Commerce execution flags default **off**; no new commerce migration in INT-GAP-COMMERCE. **AUTH-STAGING-8C** pending. |
+| 2 | GitHub SHA, branch, active PR | `main` **`f7e6eff`**. [**PR #158**](https://github.com/Holagpt-ai/webxxl-website-system/pull/158) **`feat/int-gap-commerce-2026-12-06`** @ **`a9df70d`** (`a9df70dbfe89647d336abaaa9a221581b6f5d33b`; not merged). |
+| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#157 SHA deploy **UNVERIFIED**. |
 | 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | Owner: merge INT-GAP-AI PR; authorize migrations; **AUTH-STAGING-8C**. |
-| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**. INT-GAP-AI **IN PR**. No live inference/worker cron without authorization. |
+| 5 | Next task / responsible platform | Owner: review/merge INT-GAP-COMMERCE PR; authorize migrations; payment processor selection; **AUTH-STAGING-8C**. |
+| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; live hosting/domain/mailbox provisioning **BLOCKED**. |
 
-## 2026-12-06 — INT-GAP-AI final corrections (IN PR #157)
+## 2026-12-06 — INT-GAP-COMMERCE execution (IN PR)
+
+Managed provisioning execution (`managed-provisioning-execution.ts`), checkout expiry (`payment-execution.ts`), SERVICE fulfillment no longer marks `COMPLETED` without provider evidence; AUTO-10 `AWAITING_RECONCILIATION` for prepared service jobs. Tests: `int-gap-commerce-execution.test.ts` plus existing commerce11/batch5/batch32 suites. **No** production migration; **no** live charges/provisioning.
+
+## 2026-12-06 — INT-GAP-AI workforce (MERGED #157 @ `f7e6eff`)
 
 Durable IDs and Prisma transaction ops (budget fingerprint binding, atomic approval+preparation bind). Customer AI execution: canonical fingerprint, lease predicates, mock provider-neutral inference (`CUSTOMER_AI_PILOT_TEST_SYNTHETIC` only), per-account/employee budget commit, healthcare rejection, AUTO-10 handler `CUSTOMER_AI_EMPLOYEE_EXECUTE` + optional `WORKFLOW_ENQUEUE_ENABLED` path. Behavioral tests: `int-gap-ai-workforce-prisma-ops`, `int-gap-ai-workforce-execution-corrections`. Migration `20261206200000_int_gap_ai_workforce_durable` **source-only**. **BLOCKED:** live paid model provider authorization, production migration apply, worker cron.
 

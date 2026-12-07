@@ -7,7 +7,7 @@ function isStaff(actor: CommerceActor): boolean {
   return actor.platformRole === 'ADMIN' || actor.platformRole === 'STAFF'
 }
 
-async function authorizeCancel(
+export async function authorizeCancel(
   store: CommerceStore,
   actor: CommerceActor,
   order: OrderRecord,

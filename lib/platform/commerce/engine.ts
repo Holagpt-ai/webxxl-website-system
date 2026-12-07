@@ -2,7 +2,6 @@ import { createHash, randomUUID } from 'crypto'
 import { isEffectiveFundingMembership, type FundingMembership } from '@/lib/platform/billing-authz'
 import {
   isCommerceFulfillmentEnabled,
-  isCommerceProvisioningEnabled,
   isCommerceWebhookProcessingEnabled,
 } from '@/config/commerce-backend'
 import { COMMERCE_CATALOG_SKELETON } from '@/lib/platform/commerce/catalog'
@@ -23,6 +22,7 @@ import type {
   ProductRecord,
   WebhookRecord,
 } from '@/lib/platform/commerce/types'
+import { executeManagedServiceProvisioning } from '@/lib/platform/commerce/managed-provisioning-execution'
 import { mintCreditsFromFundingEvidence } from '@/lib/platform/wallet/top-up-quote'
 
 export type CreditMintPort = (externalPaymentRef: string) => Promise<{
@@ -707,9 +707,10 @@ export async function executeFulfillment(
   }
 
   if (kind === 'SERVICE') {
-    if (!isCommerceProvisioningEnabled()) {
+    const provisioning = await executeManagedServiceProvisioning(store, { order, product })
+    if (provisioning.kind === 'DISABLED') {
       fulfillment.status = 'BLOCKED'
-      fulfillment.lastError = 'PROVISIONING_DISABLED'
+      fulfillment.lastError = provisioning.reason
       fulfillment.updatedAt = now
       await store.saveFulfillment(fulfillment)
       if (canTransitionOrder(order.status, 'FULFILLMENT_BLOCKED')) {
@@ -720,22 +721,35 @@ export async function executeFulfillment(
       }
       return { ok: false, error: 'PROVISIONING_DISABLED' }
     }
-    const services = await store.listProjectServicesByOrder(order.id)
-    for (const service of services) {
-      service.status = 'COMPLETED'
-      service.updatedAt = now
-      await store.saveProjectService(service)
+    if (provisioning.kind === 'RECONCILIATION_REQUIRED') {
+      fulfillment.status = 'PREPARED'
+      fulfillment.lastError = 'RECONCILIATION_REQUIRED'
+      fulfillment.updatedAt = now
+      await store.saveFulfillment(fulfillment)
+      await audit(store, {
+        billingGroupId: order.billingGroupId,
+        action: 'PROVISIONING_RECONCILIATION_REQUIRED',
+        entityType: 'CommerceFulfillment',
+        entityId: fulfillment.id,
+        metadata: { reason: provisioning.reason, productKey: product.productKey },
+      })
+      return { ok: false, error: 'NOT_CONFIGURED', message: provisioning.reason }
     }
-    fulfillment.status = 'COMPLETED'
-    fulfillment.completedAt = now
+    fulfillment.status = 'PREPARED'
+    fulfillment.lastError = null
     fulfillment.updatedAt = now
     await store.saveFulfillment(fulfillment)
-    if (canTransitionOrder(order.status, 'FULFILLED')) {
-      order.status = 'FULFILLED'
-      order.failureCode = null
-      order.updatedAt = now
-      await store.saveOrder(order)
-    }
+    await audit(store, {
+      billingGroupId: order.billingGroupId,
+      action: 'MANAGED_PROVISIONING_PREPARED',
+      entityType: 'CommerceFulfillment',
+      entityId: fulfillment.id,
+      metadata: {
+        externalResourceRef: provisioning.externalResourceRef,
+        providerActive: false,
+        productKey: product.productKey,
+      },
+    })
     return { ok: true, value: fulfillment }
   }
 
@@ -1217,3 +1231,5 @@ export async function requestSubscriptionCancellation(
   })
   return { ok: true as const, value: { status: subscription.status, providerCancelled: false as const } }
 }
+
+export { expireStaleCheckoutForOrder } from '@/lib/platform/commerce-execution/payment-execution'
