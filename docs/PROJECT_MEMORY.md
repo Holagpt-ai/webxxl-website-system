@@ -36,15 +36,19 @@ Merged code is not an activated service. A production deployment of a SHA is not
 | # | Field | Value |
 |---|---|---|
 | 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`246c4d9914916b5856294ef8e38ce90a613be2d6`** (PR **#158** MERGED). Post-#158 production deploy **UNVERIFIED**. Pending migrations **not applied**: `20261123120000_batch10a_crm_company_suppression_lift`, `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. All provider execution flags default **off**. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`246c4d9`**. [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) **`feat/consolidated-provider-integration-2026-12-06`** @ **`757cde6`** (`757cde662fe2def310c6291926859c2cac1d8b70`; not merged). |
+| 2 | GitHub SHA, branch, active PR | `main` **`246c4d9`**. [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) **`feat/consolidated-provider-integration-2026-12-06`** @ **`57713ec`** (`57713ec9a395860a2f77e722fdf4a7704e919343`; not merged). |
 | 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#158 SHA deploy **UNVERIFIED**. |
-| 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | Owner: review provider integration PR; activate flags per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md); authorize migrations; **AUTH-STAGING-8C**. |
-| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; licensed rank provider **BLOCKED**; live model vendor **BLOCKED**; live Google/comms/social egress **BLOCKED** until owner authorization. |
+| 4 | Last updated | 2026-12-07 |
+| 5 | Next task / responsible platform | Owner: review provider integration PR; activate flags per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md) **launch scope only**; authorize migrations; **AUTH-STAGING-8C**. |
+| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; live model vendor **BLOCKED**; live Google/comms/social egress **BLOCKED** until owner authorization. Licensed paid keyword rank **DEFERRED post-launch** (not a launch blocker). |
+
+## FUTURE INCLUSION (post-launch owner decision 2026-12-07)
+
+Defer all paid keyword-ranking provider integrations (DataForSEO, Semrush, Ahrefs, Moz) until **after launch**. Preserve provider-neutral architecture and native SEO capabilities (GSC, crawl/opportunity, first-party analytics). Do not purchase, configure, develop, or activate paid rank APIs pre-launch. Neutral contract stub only: `lib/platform/seo/licensed-rank-provider-contract.ts`. Record: `FUTURE_INCLUSION_ACTIVATION_MANIFEST` in `activation-manifest.ts`.
 
 ## 2026-12-06 — Consolidated provider integration (IN PR)
 
-GA4/GBP flag-gated ingest wiring, licensed-rank contract, infrastructure neutral adapters, model provider registry seam, comms delivery reconcile, Postiz channel discovery helper, activation manifest. See `docs/INTEGRATION-ACTIVATION-MANIFEST.md`. No live activation.
+GA4/GBP flag-gated ingest wiring, Google ingest authorization safeguards, infrastructure neutral adapters, model provider registry seam, comms delivery reconcile, Postiz channel discovery helper, activation manifest. See `docs/INTEGRATION-ACTIVATION-MANIFEST.md`. No live activation.
 
 ## 2026-12-06 — INT-GAP-COMMERCE execution (MERGED #158 @ `246c4d9`)
 

@@ -16,7 +16,11 @@ import { resolveModelProviderConfig } from '@/lib/platform/customer-ai-workforce
 import { runProviderNeutralModelInference } from '@/lib/platform/customer-ai-workforce/model-inference'
 import { getHostingProvider } from '@/lib/infrastructure/providers/stubs'
 import { discoverPostizChannelsForAccount } from '@/lib/platform/social/postiz-tenant-channel-sync'
-import { INTEGRATION_ACTIVATION_MANIFEST, PENDING_MIGRATIONS_INVENTORY } from '@/lib/platform/integration-execution/activation-manifest'
+import {
+  FUTURE_INCLUSION_ACTIVATION_MANIFEST,
+  INTEGRATION_ACTIVATION_MANIFEST,
+  PENDING_MIGRATIONS_INVENTORY,
+} from '@/lib/platform/integration-execution/activation-manifest'
 
 describe('Provider integration completion', () => {
   afterEach(() => {
@@ -93,6 +97,8 @@ describe('Provider integration completion', () => {
 
   it('ships activation manifest and migration inventory', () => {
     expect(INTEGRATION_ACTIVATION_MANIFEST.length).toBeGreaterThan(8)
+    expect(FUTURE_INCLUSION_ACTIVATION_MANIFEST.some((row) => row.integration.includes('keyword rank'))).toBe(true)
+    expect(INTEGRATION_ACTIVATION_MANIFEST.some((row) => row.integration.includes('keyword rank'))).toBe(false)
     expect(PENDING_MIGRATIONS_INVENTORY).toHaveLength(3)
     expect(PENDING_MIGRATIONS_INVENTORY).toContain('20261206200000_int_gap_ai_workforce_durable')
   })

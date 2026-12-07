@@ -6,7 +6,7 @@
 export type IntegrationActivationRow = {
   integration: string
   provider: string
-  sourceStatus: 'IMPLEMENTED' | 'PARTIAL' | 'BLOCKED'
+  sourceStatus: 'IMPLEMENTED' | 'PARTIAL' | 'BLOCKED' | 'DEFERRED'
   envVars: string[]
   externalPermissions: string[]
   oauthApprovals: string[]
@@ -186,17 +186,25 @@ export const INTEGRATION_ACTIVATION_MANIFEST: IntegrationActivationRow[] = [
     activationProcedure: 'Commerce PREPARED/reconciliation → connect neutral infra adapter → verified ACTIVE evidence.',
     rollbackProcedure: 'Disable COMMERCE_PROVISIONING_ENABLED.',
   },
+]
+
+/** Post-launch only (owner decision 2026-12-07). Not a launch activation requirement. */
+export const FUTURE_INCLUSION_ACTIVATION_MANIFEST: IntegrationActivationRow[] = [
   {
     integration: 'Licensed keyword rank data',
-    provider: 'Unselected (Semrush/Ahrefs/Moz/DataForSEO)',
-    sourceStatus: 'BLOCKED',
+    provider: 'Deferred — DataForSEO, Semrush, Ahrefs, Moz (no vendor selected)',
+    sourceStatus: 'DEFERRED',
     envVars: ['SEO_RANK_PROVIDER_ENABLED', 'SEO_RANK_PROVIDER_KEY'],
-    externalPermissions: ['Paid rank API subscription'],
+    externalPermissions: ['Paid rank API subscription (not authorized pre-launch)'],
     oauthApprovals: [],
     migrationDependencies: [],
-    featureFlags: ['SEO_RANK_PROVIDER_ENABLED default off'],
-    ownerDecisions: ['Licensed provider selection and subscription'],
-    activationProcedure: 'Set SEO_RANK_PROVIDER_KEY → configure credentials → enable ingest.',
-    rollbackProcedure: 'Disable SEO_RANK_PROVIDER_ENABLED.',
+    featureFlags: ['SEO_RANK_PROVIDER_ENABLED default off; remain off until post-launch owner gate'],
+    ownerDecisions: [
+      'Defer all paid keyword-ranking integrations until after launch',
+      'Preserve provider-neutral contract stub only; no purchase or activation pre-launch',
+    ],
+    activationProcedure:
+      'Post-launch only: owner selects vendor → subscribe → configure neutral adapter → enable SEO_RANK_PROVIDER_* flags in non-production first.',
+    rollbackProcedure: 'Disable SEO_RANK_PROVIDER_ENABLED; revoke API credentials.',
   },
 ]
