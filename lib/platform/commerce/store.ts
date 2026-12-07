@@ -1,5 +1,5 @@
 import type { FundingMembership } from '@/lib/platform/billing-authz'
-import type { AtomicCancelUnpaidOutcome } from '@/lib/platform/commerce/atomic-cancel'
+import type { AtomicCancelUnpaidOutcome, AtomicExpireStaleCheckoutsOutcome } from '@/lib/platform/commerce/atomic-cancel'
 import type {
   AuditRecord,
   CheckoutRecord,
@@ -133,6 +133,12 @@ export interface CommerceStore {
     reason: string | null
     now: Date
   }): Promise<AtomicCancelUnpaidOutcome>
+
+  atomicExpireStaleCheckoutsForOrder(input: {
+    orderId: string
+    now: Date
+    cancelReason: string | null
+  }): Promise<AtomicExpireStaleCheckoutsOutcome>
 
   listReconciliationOrderContexts(
     billingGroupId: string,

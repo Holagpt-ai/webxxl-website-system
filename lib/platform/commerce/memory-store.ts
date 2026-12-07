@@ -1,5 +1,12 @@
 import type { FundingMembership } from '@/lib/platform/billing-authz'
-import { hasUnconfirmedProviderCheckout, UNPAID_CANCELLABLE_ORDER_STATUSES } from '@/lib/platform/commerce/atomic-cancel'
+import {
+  findStaleReadyCheckouts,
+  hasUnconfirmedProviderCheckout,
+  isCheckoutReadyAndValid,
+  isMockCheckoutLocallyExpirable,
+  requiresVerifiedProviderCheckoutExpiry,
+  UNPAID_CANCELLABLE_ORDER_STATUSES,
+} from '@/lib/platform/commerce/atomic-cancel'
 import type { CommerceStore } from '@/lib/platform/commerce/store'
 import type {
   AuditRecord,
@@ -359,6 +366,84 @@ export function createMemoryCommerceStore(seed: CommerceMemorySeed): CommerceSto
           kind: 'cancelled' as const,
           order: { ...orders[orderIndex] },
           priorStatus,
+        }
+      })
+    },
+    async atomicExpireStaleCheckoutsForOrder(input) {
+      return withOrderMutationLock(input.orderId, async () => {
+        const order = orders.find((row) => row.id === input.orderId)
+        if (!order) return { kind: 'not_found' as const }
+        const payment = payments.find((row) => row.orderId === order.id) ?? null
+        if (payment?.status === 'CAPTURED') {
+          return { kind: 'payment_captured' as const, order: { ...order } }
+        }
+        const orderCheckouts = checkouts.filter((row) => row.orderId === order.id)
+        const stale = findStaleReadyCheckouts(orderCheckouts, input.now)
+        if (stale.length === 0) {
+          return { kind: 'no_stale_checkouts' as const, order: { ...order } }
+        }
+        if (stale.some((checkout) => requiresVerifiedProviderCheckoutExpiry(checkout))) {
+          return { kind: 'provider_settlement_uncertain' as const, order: { ...order } }
+        }
+        const expirable = stale.filter(
+          (checkout) => !checkout.externalCheckoutRef || isMockCheckoutLocallyExpirable(checkout),
+        )
+        if (expirable.length === 0) {
+          return { kind: 'provider_settlement_uncertain' as const, order: { ...order } }
+        }
+        const expiredCheckoutIds: string[] = []
+        for (const checkout of expirable) {
+          const index = checkouts.findIndex((row) => row.id === checkout.id && row.status === 'READY')
+          if (index < 0) continue
+          checkouts[index] = {
+            ...checkouts[index],
+            status: 'EXPIRED',
+            updatedAt: input.now,
+          }
+          expiredCheckoutIds.push(checkout.id)
+        }
+        if (expiredCheckoutIds.length === 0) {
+          const fresh = orders.find((row) => row.id === input.orderId)
+          if (!fresh) return { kind: 'not_found' as const }
+          return { kind: 'concurrent_conflict' as const, order: fresh }
+        }
+        const remaining = checkouts.filter((row) => row.orderId === order.id)
+        const hasValidCheckout = remaining.some((checkout) => isCheckoutReadyAndValid(checkout, input.now))
+        let orderCancelled = false
+        let currentOrder = orders.find((row) => row.id === order.id)
+        if (!currentOrder) return { kind: 'not_found' as const }
+        if (
+          !hasValidCheckout &&
+          UNPAID_CANCELLABLE_ORDER_STATUSES.includes(currentOrder.status) &&
+          !hasUnconfirmedProviderCheckout(remaining)
+        ) {
+          const orderIndex = orders.findIndex(
+            (row) => row.id === input.orderId && UNPAID_CANCELLABLE_ORDER_STATUSES.includes(row.status),
+          )
+          if (orderIndex >= 0) {
+            orders[orderIndex] = {
+              ...orders[orderIndex],
+              status: 'CANCELLED',
+              failureCode: input.cancelReason ?? 'CHECKOUT_EXPIRED',
+              updatedAt: input.now,
+            }
+            const payIndex = payments.findIndex((row) => row.orderId === input.orderId && row.status !== 'CAPTURED')
+            if (payIndex >= 0) {
+              payments[payIndex] = {
+                ...payments[payIndex],
+                status: 'CANCELLED',
+                updatedAt: input.now,
+              }
+            }
+            orderCancelled = true
+            currentOrder = orders[orderIndex]
+          }
+        }
+        return {
+          kind: 'expired' as const,
+          order: { ...currentOrder },
+          expiredCheckoutIds,
+          orderCancelled,
         }
       })
     },

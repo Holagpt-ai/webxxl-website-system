@@ -264,6 +264,193 @@ describe('INT-GAP-COMMERCE execution gaps', () => {
     expect(sub?.currentPeriodStart?.toISOString()).toBe(capturedAt.toISOString())
   })
 
+  it('blocks local expiry when an external provider checkout remains unconfirmed', async () => {
+    enableMockCommerce()
+    const db = store()
+    await ensureCatalogSkeleton(db)
+    const priced = await configureProductPrice(db, {
+      actor: admin,
+      productKey: 'messaging.credits',
+      currency: 'USD',
+      amountMinor: 1000,
+      billingInterval: 'NONE',
+      priceVersion: 'int-gap-ext-exp-v1',
+      creditAmount: 200,
+      effectiveFrom: from,
+      providerKey: 'mock',
+      externalPriceRef: null,
+    })
+    if (!priced.ok) throw new Error(priced.error)
+    const created = await createPurchaseOrder(db, {
+      actor: payer,
+      billingGroupId: ABMED_GROUP_ID,
+      customerAccountId: ABMED_AESTHETICS_ACCOUNT_ID,
+      projectId: 'project_aesthetics',
+      productPriceId: priced.value.id,
+      quantity: 1,
+      expectedTotalMinor: 1000,
+      currency: 'USD',
+      idempotencyKey: 'ext-expiry-order',
+    })
+    if (!created.ok) throw new Error(created.error)
+    const past = new Date('2019-01-01T00:00:00.000Z')
+    const now = new Date('2020-06-01T00:00:00.000Z')
+    await db.saveCheckout({
+      id: 'chk_ext_stripe',
+      publicId: 'pub_ext_stripe',
+      orderId: created.value.order.id,
+      providerKey: 'stripe',
+      status: 'READY',
+      externalCheckoutRef: 'cs_live_unverified',
+      expiresAt: past,
+      idempotencyKey: 'ext-chk',
+      failureCode: null,
+      createdAt: past,
+      updatedAt: past,
+    })
+
+    const result = await expireStaleCheckoutForOrder(db, {
+      orderId: created.value.order.id,
+      now,
+    })
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.error).toBe('NOT_CONFIGURED')
+      expect(result.message).toMatch(/provider/i)
+    }
+    const checkout = (await db.listCheckouts(created.value.order.id)).find((c) => c.id === 'chk_ext_stripe')
+    expect(checkout?.status).toBe('READY')
+    const order = await db.findOrder(created.value.order.id)
+    expect(order?.status).not.toBe('CANCELLED')
+  })
+
+  it('does not cancel orders when payment is already captured', async () => {
+    enableMockCommerce()
+    const db = store()
+    await ensureCatalogSkeleton(db)
+    const priced = await configureProductPrice(db, {
+      actor: admin,
+      productKey: 'messaging.credits',
+      currency: 'USD',
+      amountMinor: 1000,
+      billingInterval: 'NONE',
+      priceVersion: 'int-gap-cap-exp-v1',
+      creditAmount: 200,
+      effectiveFrom: from,
+      providerKey: 'mock',
+      externalPriceRef: null,
+    })
+    if (!priced.ok) throw new Error(priced.error)
+    const created = await createPurchaseOrder(db, {
+      actor: payer,
+      billingGroupId: ABMED_GROUP_ID,
+      customerAccountId: ABMED_AESTHETICS_ACCOUNT_ID,
+      projectId: 'project_aesthetics',
+      productPriceId: priced.value.id,
+      quantity: 1,
+      expectedTotalMinor: 1000,
+      currency: 'USD',
+      idempotencyKey: 'cap-expiry-order',
+    })
+    if (!created.ok) throw new Error(created.error)
+    await createCheckout(db, {
+      actor: payer,
+      orderId: created.value.order.id,
+      idempotencyKey: 'cap-exp-chk',
+      providerKey: 'mock',
+    })
+    const checkouts = await db.listCheckouts(created.value.order.id)
+    const ready = checkouts.find((c) => c.status === 'READY')
+    if (!ready) throw new Error('no checkout')
+    ready.expiresAt = new Date('2019-01-01T00:00:00.000Z')
+    await db.saveCheckout(ready)
+    const payment = await db.findPaymentByOrder(created.value.order.id)
+    if (!payment) throw new Error('no payment')
+    payment.status = 'CAPTURED'
+    payment.capturedAt = new Date('2020-01-01T00:00:00.000Z')
+    await db.savePayment(payment)
+
+    const result = await expireStaleCheckoutForOrder(db, {
+      orderId: created.value.order.id,
+      now: new Date('2020-06-01T00:00:00.000Z'),
+    })
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.error).toBe('PAYMENT_NOT_CONFIRMED')
+    const order = await db.findOrder(created.value.order.id)
+    expect(order?.status).not.toBe('CANCELLED')
+  })
+
+  it('expires only stale mock checkouts when another valid checkout remains', async () => {
+    enableMockCommerce()
+    const db = store()
+    await ensureCatalogSkeleton(db)
+    const priced = await configureProductPrice(db, {
+      actor: admin,
+      productKey: 'messaging.credits',
+      currency: 'USD',
+      amountMinor: 1000,
+      billingInterval: 'NONE',
+      priceVersion: 'int-gap-dual-chk-v1',
+      creditAmount: 200,
+      effectiveFrom: from,
+      providerKey: 'mock',
+      externalPriceRef: null,
+    })
+    if (!priced.ok) throw new Error(priced.error)
+    const created = await createPurchaseOrder(db, {
+      actor: payer,
+      billingGroupId: ABMED_GROUP_ID,
+      customerAccountId: ABMED_AESTHETICS_ACCOUNT_ID,
+      projectId: 'project_aesthetics',
+      productPriceId: priced.value.id,
+      quantity: 1,
+      expectedTotalMinor: 1000,
+      currency: 'USD',
+      idempotencyKey: 'dual-chk-order',
+    })
+    if (!created.ok) throw new Error(created.error)
+    const now = new Date('2020-06-01T00:00:00.000Z')
+    await db.saveCheckout({
+      id: 'chk_stale_mock',
+      publicId: 'pub_stale',
+      orderId: created.value.order.id,
+      providerKey: 'mock',
+      status: 'READY',
+      externalCheckoutRef: 'mock_cs_stale',
+      expiresAt: new Date('2019-01-01T00:00:00.000Z'),
+      idempotencyKey: 'stale-chk',
+      failureCode: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    await db.saveCheckout({
+      id: 'chk_valid_mock',
+      publicId: 'pub_valid',
+      orderId: created.value.order.id,
+      providerKey: 'mock',
+      status: 'READY',
+      externalCheckoutRef: 'mock_cs_valid',
+      expiresAt: new Date('2030-01-01T00:00:00.000Z'),
+      idempotencyKey: 'valid-chk',
+      failureCode: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+
+    const result = await expireStaleCheckoutForOrder(db, { orderId: created.value.order.id, now })
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.value.checkoutExpired).toBe(true)
+      expect(result.value.orderCancelled).toBe(false)
+    }
+    const stale = (await db.listCheckouts(created.value.order.id)).find((c) => c.id === 'chk_stale_mock')
+    const valid = (await db.listCheckouts(created.value.order.id)).find((c) => c.id === 'chk_valid_mock')
+    expect(stale?.status).toBe('EXPIRED')
+    expect(valid?.status).toBe('READY')
+    const order = await db.findOrder(created.value.order.id)
+    expect(order?.status).not.toBe('CANCELLED')
+  })
+
   it('rejects invalid webhook signatures before mutating payment state', async () => {
     enableMockCommerce()
     const db = store()
