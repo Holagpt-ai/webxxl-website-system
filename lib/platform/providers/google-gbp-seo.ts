@@ -45,7 +45,7 @@ export function createGoogleGbpSeoProvider(deps?: Partial<GoogleGbpSeoProviderDe
       return {
         ok: true,
         value: {
-          status: 'NOT_SUPPORTED',
+          status: 'PARTIAL',
           provider: 'GBP',
           propertyRef: connection.propertyRef,
         },

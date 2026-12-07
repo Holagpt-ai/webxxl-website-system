@@ -45,6 +45,61 @@ export function createResendEmailProvider(options?: {
       return { ok: true, value: { status: 'NOT_CONFIGURED' } }
     },
 
+    async fetchMessageDeliveryStatus(context, input) {
+      if (!context.customerAccountId) {
+        return { ok: false, code: 'UNAUTHORIZED', message: 'Customer account required' }
+      }
+      if (!isResendTransportEnabled()) {
+        return { ok: false, code: 'NOT_CONFIGURED', message: 'Resend transport flag is off' }
+      }
+      if (!input.providerMessageRef.trim()) {
+        return { ok: false, code: 'NOT_CONFIGURED', message: 'providerMessageRef required' }
+      }
+
+      const apiKey = resolveResendApiKey(input.apiKeyRef ?? options?.apiKeyRef)
+      if (transport && isWalletProviderMockTransportAllowed()) {
+        const url = `https://api.resend.com/emails/${encodeURIComponent(input.providerMessageRef)}`
+        if (!transport.getJson) {
+          return { ok: false, code: 'NOT_CONFIGURED', message: 'Resend status transport does not support GET' }
+        }
+        const response = await transport.getJson(url, { Authorization: 'Bearer mock' })
+        if (response.status === 404) {
+          return { ok: false, code: 'DENIED', message: 'Resend email not found' }
+        }
+        if (response.status >= 400) {
+          return { ok: false, code: 'UNAVAILABLE', message: `Resend status HTTP ${response.status}` }
+        }
+        const rawStatus =
+          typeof response.json === 'object' && response.json && 'last_event' in response.json
+            ? String((response.json as { last_event: string }).last_event)
+            : typeof response.json === 'object' && response.json && 'status' in response.json
+              ? String((response.json as { status: string }).status)
+              : 'unknown'
+        return { ok: true, value: { rawStatus, mappedStatus: this.mapProviderStatus(rawStatus) } }
+      }
+
+      if (options?.allowLiveTransport && apiKey) {
+        const url = `https://api.resend.com/emails/${encodeURIComponent(input.providerMessageRef)}`
+        let res: Response
+        try {
+          res = await fetch(url, { headers: { Authorization: `Bearer ${apiKey}` } })
+        } catch {
+          return { ok: false, code: 'UNKNOWN', message: 'Resend status request failed' }
+        }
+        const json = (await res.json()) as { last_event?: string; status?: string }
+        if (res.status === 404) {
+          return { ok: false, code: 'DENIED', message: 'Resend email not found' }
+        }
+        if (res.status >= 400) {
+          return { ok: false, code: 'UNAVAILABLE', message: `Resend status HTTP ${res.status}` }
+        }
+        const rawStatus = json.last_event ?? json.status ?? 'unknown'
+        return { ok: true, value: { rawStatus, mappedStatus: this.mapProviderStatus(rawStatus) } }
+      }
+
+      return { ok: false, code: 'NOT_CONFIGURED', message: 'Resend live message status transport is not activated' }
+    },
+
     async prepareSend(context, input) {
       if (!context.customerAccountId) {
         return { ok: false, code: 'UNAUTHORIZED', message: 'Customer account required' }

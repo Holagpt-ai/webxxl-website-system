@@ -1,20 +1,49 @@
-import { isSeoGoogleOauthEnabled } from '@/config/seo-backend'
+import { isSeoGa4ApiEnabled, isSeoGbpApiEnabled, isSeoGoogleOauthEnabled, isSeoGscApiEnabled } from '@/config/seo-backend'
 import { prisma } from '@/lib/db'
 import { validateGoogleOAuthSecretRef } from '@/lib/platform/google/credential-ref'
+import {
+  propertyKindForGoogleProvider,
+  verifyGoogleOAuthPropertyDiscovery,
+  type GoogleOAuthDiscoveryTransport,
+} from '@/lib/platform/google/oauth-property-discovery'
+import { createGoogleOAuthTokenBroker } from '@/lib/platform/google/oauth-token-vault'
 import { validateGooglePropertyRef } from '@/lib/platform/google/property-ref'
+import type { GoogleAnalyticsProviderKey } from '@/lib/platform/google/types'
+import { resolveGoogleOAuthDiscoveryTransport } from '@/lib/platform/google/oauth-discovery-transport'
+import { resolveGoogleAccessTokenFromBoundBundleRef } from '@/lib/platform/google/token-resolver'
+import { assessGoogleSitePropertyMapping } from '@/lib/platform/google/site-property-mapping'
 import { verifyAndConsumeSignedOAuthState } from '@/lib/platform/oauth/oauth-state-store'
 import { createSignedOAuthState } from '@/lib/platform/oauth/signed-state'
-import { createGoogleOAuthTokenBroker } from '@/lib/platform/google/oauth-token-vault'
 import { matchGscPropertyToSite, parseGscPropertyRef } from '@/lib/platform/seo/property-match'
 import { requireManagedSiteInAccount } from '@/lib/platform/seo/site-scope'
 import type { SeoResult } from '@/lib/platform/seo/types'
 
 export const GOOGLE_SEO_OAUTH_PURPOSE = 'google_seo_connect'
-export const GOOGLE_SEO_OAUTH_SOURCES = ['gsc'] as const
+export const GOOGLE_SEO_OAUTH_SOURCES = ['gsc', 'ga4', 'gbp'] as const
 export type GoogleSeoOAuthSource = (typeof GOOGLE_SEO_OAUTH_SOURCES)[number]
 
-const GSC_READONLY_SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly'
 const GOOGLE_AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
+
+const GOOGLE_OAUTH_SCOPES_BY_SOURCE: Record<GoogleSeoOAuthSource, string> = {
+  gsc: 'https://www.googleapis.com/auth/webmasters.readonly',
+  ga4: 'https://www.googleapis.com/auth/analytics.readonly',
+  gbp: 'https://www.googleapis.com/auth/business.manage',
+}
+
+function googleOAuthScopeForSource(source: GoogleSeoOAuthSource): string {
+  return GOOGLE_OAUTH_SCOPES_BY_SOURCE[source]
+}
+
+function googleAnalyticsProviderForOAuthSource(source: GoogleSeoOAuthSource): GoogleAnalyticsProviderKey {
+  switch (source) {
+    case 'gsc':
+      return 'GSC'
+    case 'ga4':
+      return 'GA4'
+    case 'gbp':
+      return 'GBP'
+  }
+}
 
 /**
  * Exchanges the authorization code and persists the resulting credentials in an external secret store.
@@ -48,6 +77,17 @@ export function isGoogleSeoOAuthSource(value: string): value is GoogleSeoOAuthSo
   return (GOOGLE_SEO_OAUTH_SOURCES as readonly string[]).includes(value)
 }
 
+function providerApiFlagEnabled(source: GoogleSeoOAuthSource): boolean {
+  switch (source) {
+    case 'gsc':
+      return isSeoGscApiEnabled()
+    case 'ga4':
+      return isSeoGa4ApiEnabled()
+    case 'gbp':
+      return isSeoGbpApiEnabled()
+  }
+}
+
 function authBaseUrl(): string {
   return (process.env.AUTH_URL || 'http://localhost:3000').replace(/\/$/, '')
 }
@@ -60,6 +100,45 @@ export function googleSeoOAuthRedirectUri(managedSiteId: string): string {
 
 function oauthClientId(): string | null {
   return process.env.GOOGLE_OAUTH_CLIENT_ID?.trim() || null
+}
+
+async function resolveConnectPropertyRef(input: {
+  source: GoogleSeoOAuthSource
+  propertyRef?: string
+  authorizedHosts: string[]
+  siteCanonicalUrl?: string | null
+}): Promise<SeoResult<{ normalizedRef: string }>> {
+  const provider = googleAnalyticsProviderForOAuthSource(input.source)
+  if (input.source === 'gsc') {
+    const requestedRef = input.propertyRef?.trim() || `sc-domain:${input.authorizedHosts[0]}`
+    const validated = validateGooglePropertyRef('GSC', requestedRef)
+    if (!validated.ok) return validated
+    const matched = matchGscPropertyToSite({
+      propertyRef: validated.value.normalizedRef,
+      authorizedHosts: input.authorizedHosts,
+      siteCanonicalUrl: input.siteCanonicalUrl,
+    })
+    if (!matched.ok) return matched
+    return { ok: true, value: { normalizedRef: validated.value.normalizedRef } }
+  }
+
+  const requestedRef = input.propertyRef?.trim()
+  if (!requestedRef) {
+    return { ok: false, code: 'VALIDATION', message: `propertyRef is required for ${provider} connect` }
+  }
+  const validated = validateGooglePropertyRef(provider, requestedRef)
+  if (!validated.ok) return validated
+  const mapping = assessGoogleSitePropertyMapping({
+    provider,
+    propertyRef: validated.value.normalizedRef,
+    authorizedHosts: input.authorizedHosts,
+    siteCanonicalUrl: input.siteCanonicalUrl,
+  })
+  if (!mapping.ok) return mapping
+  if (!mapping.value.siteMappingOk) {
+    return { ok: false, code: 'VALIDATION', message: mapping.value.limitations[0] ?? 'Site property mapping failed' }
+  }
+  return { ok: true, value: { normalizedRef: validated.value.normalizedRef } }
 }
 
 export async function startGoogleSeoOAuthConnect(input: {
@@ -75,6 +154,9 @@ export async function startGoogleSeoOAuthConnect(input: {
   if (!isGoogleSeoOAuthSource(input.source)) {
     return { ok: false, code: 'VALIDATION', message: 'Unsupported Google connect source' }
   }
+  if (!providerApiFlagEnabled(input.source)) {
+    return { ok: false, code: 'NOT_CONFIGURED', message: `Provider API flag disabled for ${input.source}` }
+  }
 
   const site = await requireManagedSiteInAccount({
     siteId: input.managedSiteId,
@@ -82,14 +164,13 @@ export async function startGoogleSeoOAuthConnect(input: {
   })
   if (!site.ok) return site
 
-  const requestedRef = input.propertyRef?.trim() || `sc-domain:${site.value.authorizedHosts[0]}`
-  const validated = validateGooglePropertyRef('GSC', requestedRef)
-  if (!validated.ok) return validated
-  const matched = matchGscPropertyToSite({
-    propertyRef: validated.value.normalizedRef,
+  const property = await resolveConnectPropertyRef({
+    source: input.source,
+    propertyRef: input.propertyRef,
     authorizedHosts: site.value.authorizedHosts,
+    siteCanonicalUrl: site.value.domain,
   })
-  if (!matched.ok) return matched
+  if (!property.ok) return property
 
   const clientId = oauthClientId()
   if (!clientId) {
@@ -102,7 +183,7 @@ export async function startGoogleSeoOAuthConnect(input: {
     actorUserId: input.actorUserId,
     managedSiteId: input.managedSiteId,
     providerSource: input.source,
-    propertyRef: validated.value.normalizedRef,
+    propertyRef: property.value.normalizedRef,
   })
   if (!signed.ok) {
     return { ok: false, code: 'NOT_CONFIGURED', message: signed.message }
@@ -112,7 +193,7 @@ export async function startGoogleSeoOAuthConnect(input: {
   authorize.searchParams.set('client_id', clientId)
   authorize.searchParams.set('redirect_uri', googleSeoOAuthRedirectUri(input.managedSiteId))
   authorize.searchParams.set('response_type', 'code')
-  authorize.searchParams.set('scope', GSC_READONLY_SCOPE)
+  authorize.searchParams.set('scope', googleOAuthScopeForSource(input.source))
   authorize.searchParams.set('access_type', 'offline')
   authorize.searchParams.set('prompt', 'consent')
   authorize.searchParams.set('state', signed.state)
@@ -122,7 +203,7 @@ export async function startGoogleSeoOAuthConnect(input: {
     value: {
       state: signed.state,
       authorizeUrl: authorize.toString(),
-      propertyRef: validated.value.normalizedRef,
+      propertyRef: property.value.normalizedRef,
       source: input.source,
     },
   }
@@ -137,6 +218,7 @@ export async function completeGoogleSeoOAuthCallback(input: {
   sessionCustomerAccountId: string
   sessionUserId: string
   broker?: GoogleOAuthTokenBroker
+  discoveryTransport?: GoogleOAuthDiscoveryTransport
 }): Promise<SeoResult<{ connectionId: string; propertyRef: string; dataState: string }>> {
   if (!isSeoGoogleOauthEnabled()) {
     return { ok: false, code: 'NOT_CONFIGURED', message: 'SEO_GOOGLE_OAUTH_ENABLED is false' }
@@ -157,18 +239,37 @@ export async function completeGoogleSeoOAuthCallback(input: {
     actorUserId !== input.sessionUserId ||
     managedSiteId !== input.managedSiteId ||
     !propertyRef ||
-    providerSource !== 'gsc'
+    !providerSource ||
+    !isGoogleSeoOAuthSource(providerSource)
   ) {
     return { ok: false, code: 'FORBIDDEN', message: 'OAuth state does not match the current session or site' }
+  }
+
+  if (!providerApiFlagEnabled(providerSource)) {
+    return { ok: false, code: 'NOT_CONFIGURED', message: `Provider API flag disabled for ${providerSource}` }
   }
 
   const site = await requireManagedSiteInAccount({ siteId: managedSiteId, customerAccountId })
   if (!site.ok) return site
 
-  const matched = matchGscPropertyToSite({ propertyRef, authorizedHosts: site.value.authorizedHosts })
-  if (!matched.ok) return matched
-  const parsed = parseGscPropertyRef(propertyRef)
-  if (!parsed.ok) return parsed
+  const resolvedProperty = await resolveConnectPropertyRef({
+    source: providerSource,
+    propertyRef,
+    authorizedHosts: site.value.authorizedHosts,
+    siteCanonicalUrl: site.value.domain,
+  })
+  if (!resolvedProperty.ok) return resolvedProperty
+  if (resolvedProperty.value.normalizedRef !== propertyRef.trim()) {
+    return { ok: false, code: 'FORBIDDEN', message: 'OAuth property reference does not match validated site binding' }
+  }
+
+  const analyticsProvider = googleAnalyticsProviderForOAuthSource(providerSource)
+  let propertyKind = propertyKindForGoogleProvider(analyticsProvider)
+  if (providerSource === 'gsc') {
+    const parsed = parseGscPropertyRef(propertyRef)
+    if (!parsed.ok) return parsed
+    propertyKind = parsed.value.kind
+  }
 
   const broker = input.broker ?? createGoogleOAuthTokenBroker()
   const stored = await broker.exchangeAndStore({
@@ -191,33 +292,51 @@ export async function completeGoogleSeoOAuthCallback(input: {
     return { ok: false, code: 'VALIDATION', message: 'Token broker returned an empty secret reference' }
   }
 
+  const discoveryTransport = resolveGoogleOAuthDiscoveryTransport(input.discoveryTransport)
+  const accessToken = await resolveGoogleAccessTokenFromBoundBundleRef({
+    customerAccountId,
+    managedSiteId,
+    propertyRef,
+    secretRef: stored.secretRef,
+  })
+  const discovery = await verifyGoogleOAuthPropertyDiscovery({
+    provider: analyticsProvider,
+    propertyRef,
+    accessToken,
+    transport: discoveryTransport,
+  })
+  if (!discovery.ok) return discovery
+
+  const verificationState = discovery.value.ownershipVerified ? 'VERIFIED' : 'PENDING'
+  const dataState = discovery.value.ownershipVerified ? ('READY' as const) : ('PARTIAL' as const)
+
   const existing = await prisma.siteAnalyticsConnection.findFirst({
-    where: { customerAccountId, managedSiteId, provider: 'GSC', propertyRef },
+    where: { customerAccountId, managedSiteId, provider: analyticsProvider, propertyRef },
     select: { id: true },
   })
 
-  // Credentials bound, but no property ownership proof and no data fetched yet.
-  const dataState = 'PARTIAL' as const
   const connection = existing
     ? await prisma.siteAnalyticsConnection.update({
         where: { id: existing.id },
         data: {
           secretRef: stored.secretRef,
           revokedAt: null,
-          verificationState: 'PENDING',
+          verificationState,
           dataState,
+          readScopes: [googleOAuthScopeForSource(providerSource)],
         },
       })
     : await prisma.siteAnalyticsConnection.create({
         data: {
           customerAccountId,
           managedSiteId,
-          provider: 'GSC',
+          provider: analyticsProvider,
           propertyRef,
-          propertyKind: parsed.value.kind,
+          propertyKind,
           secretRef: stored.secretRef,
-          verificationState: 'PENDING',
+          verificationState,
           dataState,
+          readScopes: [googleOAuthScopeForSource(providerSource)],
         },
       })
 

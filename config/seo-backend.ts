@@ -20,6 +20,11 @@ export function isSeoGoogleOauthEnabled(): boolean {
   return envFlag('SEO_GOOGLE_OAUTH_ENABLED', false)
 }
 
+/** Live Google Admin / Business Information API calls for OAuth property discovery. Default off. */
+export function isSeoGoogleOauthPropertyDiscoveryLiveTransportEnabled(): boolean {
+  return envFlag('SEO_GOOGLE_OAUTH_PROPERTY_DISCOVERY_LIVE_TRANSPORT_ENABLED', false)
+}
+
 export function isSeoGa4ApiEnabled(): boolean {
   return envFlag('SEO_GA4_API_ENABLED', false)
 }

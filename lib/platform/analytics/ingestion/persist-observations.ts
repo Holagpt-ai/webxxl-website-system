@@ -135,6 +135,50 @@ export async function persistGscDailyMetrics(input: {
   return { metrics, keywords }
 }
 
+export async function persistGbpDailyMetric(input: {
+  customerAccountId: string
+  managedSiteId: string
+  dateIso: string
+  value: number | null
+  dataState: SeoDataState
+  propertyRef: string
+  dailyMetric: string
+  observedAt: Date
+}): Promise<void> {
+  const day = new Date(`${input.dateIso}T00:00:00.000Z`)
+  const metricDefinition = `gbp.${input.dailyMetric}`
+  const idempotencyKey = buildSeoMetricIdempotencyKey({
+    managedSiteId: input.managedSiteId,
+    provider: 'GBP',
+    metricDefinition,
+    date: input.dateIso,
+  })
+  const locationResource =
+    input.propertyRef.startsWith('locations/') || input.propertyRef.includes('/locations/')
+      ? input.propertyRef
+      : `locations/${input.propertyRef}`
+  await prisma.seoMetricObservation.upsert({
+    where: { idempotencyKey },
+    create: {
+      customerAccountId: input.customerAccountId,
+      managedSiteId: input.managedSiteId,
+      provider: 'GBP',
+      metricDefinition,
+      value: input.value,
+      dataState: input.dataState,
+      date: day,
+      observedAt: input.observedAt,
+      sourceRef: `${locationResource}#${input.dailyMetric}`,
+      idempotencyKey,
+    },
+    update: {
+      value: input.value,
+      dataState: input.dataState,
+      observedAt: input.observedAt,
+    },
+  })
+}
+
 export async function persistGa4SessionMetric(input: {
   customerAccountId: string
   managedSiteId: string
@@ -144,7 +188,10 @@ export async function persistGa4SessionMetric(input: {
   propertyRef: string
   observedAt: Date
 }): Promise<void> {
+  if (input.sessions == null || input.sessions < 0) return
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.dateIso)) return
   const day = new Date(`${input.dateIso}T00:00:00.000Z`)
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== input.dateIso) return
   const idempotencyKey = buildSeoMetricIdempotencyKey({
     managedSiteId: input.managedSiteId,
     provider: 'GA4',
