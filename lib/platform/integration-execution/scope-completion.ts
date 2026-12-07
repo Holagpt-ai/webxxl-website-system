@@ -4,10 +4,17 @@
  */
 
 export const INTEGRATION_SCOPE = {
+  batch1OperationalProviders: {
+    summaryHttp: 'IMPLEMENTED_SOURCE',
+    postizChannelDiscoverHttp: 'IMPLEMENTED_SOURCE',
+    commsDeliveryReconcileHttp: 'IMPLEMENTED_SOURCE',
+    futureInclusionManifest: 'IMPLEMENTED_SOURCE',
+  },
   social: {
     postizSchedule: 'IMPLEMENTED_SOURCE',
     postizReconcile: 'IMPLEMENTED_SOURCE',
     postizOAuth: 'IMPLEMENTED_SOURCE',
+    postizChannelDiscover: 'IMPLEMENTED_SOURCE',
   },
   seo: {
     googleOAuthVault: 'IMPLEMENTED_SOURCE',
@@ -23,6 +30,8 @@ export const INTEGRATION_SCOPE = {
     dispatchIntegrity: 'IMPLEMENTED_SOURCE',
     twilioLiveTransport: 'IMPLEMENTED_FLAG_GATED',
     resendLiveTransport: 'IMPLEMENTED_FLAG_GATED',
+    deliveryStatusReconcileHttp: 'IMPLEMENTED_SOURCE',
+    chatwootSyncHttp: 'MERGED_PRIOR_BATCHES',
   },
   analytics: {
     gscProviderIngest: 'IMPLEMENTED_FLAG_GATED',

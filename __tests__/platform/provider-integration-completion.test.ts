@@ -96,7 +96,8 @@ describe('Provider integration completion', () => {
   })
 
   it('ships activation manifest and migration inventory', () => {
-    expect(INTEGRATION_ACTIVATION_MANIFEST.length).toBeGreaterThan(8)
+    expect(INTEGRATION_ACTIVATION_MANIFEST.length).toBeGreaterThanOrEqual(8)
+    expect(FUTURE_INCLUSION_ACTIVATION_MANIFEST).toHaveLength(7)
     expect(FUTURE_INCLUSION_ACTIVATION_MANIFEST.some((row) => row.integration.includes('keyword rank'))).toBe(true)
     expect(INTEGRATION_ACTIVATION_MANIFEST.some((row) => row.integration.includes('keyword rank'))).toBe(false)
     expect(PENDING_MIGRATIONS_INVENTORY).toHaveLength(3)

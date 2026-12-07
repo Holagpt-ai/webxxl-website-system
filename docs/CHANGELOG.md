@@ -4,7 +4,9 @@ Merged and approved source events only. Plans stay in [`PROJECT_MEMORY.md`](PROJ
 
 | Date (UTC) | Event | Evidence | Release claim |
 |---|---|---|---|
-| 2026-12-07 | Owner decision: defer licensed paid keyword rank post-launch | [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) continuity + manifest | DataForSEO/Semrush/Ahrefs/Moz not launch scope; FUTURE INCLUSION recorded |
+| 2026-12-07 | Batch 1 existing providers operational backend | PR `feat/batch1-operational-providers-2026-12-07` (open at publish) | Postiz discover, operational summary, Twilio/Resend delivery reconcile HTTP; FUTURE INCLUSION manifest; flags off |
+| 2026-12-07 | Consolidated provider integration merged | [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) MERGED @ `f5001e2` | GA4/GBP ingest + Google safeguards; flags off |
+| 2026-12-07 | Owner decision: defer licensed paid keyword rank post-launch | Batch 1 PR + manifest | DataForSEO/Semrush/Ahrefs/Moz not launch scope; FUTURE INCLUSION recorded |
 | 2026-12-06 | Consolidated provider integration completion | [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) `feat/consolidated-provider-integration-2026-12-06` | GA4/GBP ingest wiring, activation manifest, provider seams; flags off; no live egress |
 | 2026-12-06 | INT-GAP-COMMERCE execution completion | [**PR #158**](https://github.com/Holagpt-ai/webxxl-website-system/pull/158) MERGED @ `246c4d9` | Managed provisioning PREPARED/reconciliation path, checkout expiry recovery, behavioral tests; no live processor/provisioning; flags off |
 | 2026-12-06 | INT-GAP-AI durable workforce & execution | [**PR #157**](https://github.com/Holagpt-ai/webxxl-website-system/pull/157) MERGED @ `f7e6eff` | Prisma orchestration, collision-safe IDs, atomic approval+budget txs, AUTO-10 `CUSTOMER_AI_EMPLOYEE_EXECUTE`, mock inference seam; migration source-only; flags off |
