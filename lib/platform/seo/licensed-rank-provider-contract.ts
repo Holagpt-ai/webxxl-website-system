@@ -15,7 +15,8 @@ export type LicensedRankIngestOutcome =
   | { status: 'SKIPPED'; reason: string }
 
 /**
- * Provider-neutral rank-data contract. No vendor is selected or subscribed in source.
+ * Provider-neutral rank-data contract (post-launch only per owner decision 2026-12-07).
+ * No paid vendor (DataForSEO, Semrush, Ahrefs, Moz) is selected, subscribed, or activated pre-launch.
  */
 export function prepareLicensedRankIngest(_input: LicensedRankIngestRequest): LicensedRankIngestOutcome {
   if (!isSeoRankProviderEnabled()) {

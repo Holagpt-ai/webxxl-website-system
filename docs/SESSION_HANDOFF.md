@@ -7,15 +7,19 @@
 | # | Field | Value |
 |---|---|---|
 | 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`246c4d9914916b5856294ef8e38ce90a613be2d6`** (PR **#158** MERGED). Post-#158 production deploy **UNVERIFIED**. Pending migrations **not applied**: `20261123120000_batch10a_crm_company_suppression_lift`, `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. All provider execution flags default **off**. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`246c4d9`**. [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) **`feat/consolidated-provider-integration-2026-12-06`** @ **`757cde6`** (`757cde662fe2def310c6291926859c2cac1d8b70`; not merged). |
+| 2 | GitHub SHA, branch, active PR | `main` **`246c4d9`**. [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) **`feat/consolidated-provider-integration-2026-12-06`** @ **`57713ec`** (`57713ec9a395860a2f77e722fdf4a7704e919343`; not merged). |
 | 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#158 SHA deploy **UNVERIFIED**. |
-| 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | Owner: review provider integration PR; activate flags per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md); authorize migrations; **AUTH-STAGING-8C**. |
-| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; licensed rank provider **BLOCKED**; live model vendor **BLOCKED**; live Google/comms/social egress **BLOCKED** until owner authorization. |
+| 4 | Last updated | 2026-12-07 |
+| 5 | Next task / responsible platform | Owner: review provider integration PR; launch-scope activation per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md); authorize migrations; **AUTH-STAGING-8C**. Batch 1 continues without licensed rank gate. |
+| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; live model vendor **BLOCKED**; live Google/comms/social egress **BLOCKED** until owner authorization. Licensed paid keyword rank **DEFERRED post-launch**. |
+
+## FUTURE INCLUSION (post-launch — 2026-12-07)
+
+Paid keyword-ranking vendors (DataForSEO, Semrush, Ahrefs, Moz) deferred until after launch. Not a launch requirement. Native SEO + neutral stub preserved. See `FUTURE_INCLUSION_ACTIVATION_MANIFEST`.
 
 ## 2026-12-06 — Consolidated provider integration (IN PR)
 
-GA4/GBP ingest adapters, activation manifest, model provider registry, infra neutral contracts, licensed rank contract, comms delivery reconcile, Postiz discovery. Tests: `provider-integration-completion.test.ts`. **No** live activation.
+GA4/GBP ingest adapters, Google authorization safeguards, activation manifest, model provider registry, infra neutral contracts, comms delivery reconcile, Postiz discovery. **No** live activation; **no** paid rank vendor work pre-launch.
 
 ## 2026-12-06 — INT-GAP-COMMERCE execution (MERGED #158 @ `246c4d9`)
 

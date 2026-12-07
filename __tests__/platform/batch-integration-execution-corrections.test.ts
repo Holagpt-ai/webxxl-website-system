@@ -153,7 +153,7 @@ describe('integration execution corrections', () => {
   })
 
   it('documents provider-blocked rank and GA4 ingest honestly', () => {
-    expect(INTEGRATION_SCOPE.seo.rankVendorIngest).toBe('BLOCKED_LICENSED_PROVIDER')
+    expect(INTEGRATION_SCOPE.seo.rankVendorIngest).toBe('DEFERRED_POST_LAUNCH')
     expect(INTEGRATION_SCOPE.analytics.ga4ProviderIngest).toBe('BLOCKED_NOT_WIRED')
   })
 

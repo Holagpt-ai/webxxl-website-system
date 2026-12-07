@@ -25,6 +25,15 @@ No additional migrations are required for GA4/GBP ingest wiring in this batch (u
 | AI inference | Owner-selected LLM | Partial (mock + config seam) | `CUSTOMER_AI_LIVE_INFERENCE_AUTHORIZED` |
 | Payments | Unselected processor | Implemented (neutral) | `COMMERCE_LIVE_PROVIDER_ENABLED` |
 | Infra services | Unselected vendors | Partial (neutral contracts) | `COMMERCE_PROVISIONING_ENABLED` |
-| Keyword rank | Licensed vendor | **BLOCKED** | `SEO_RANK_PROVIDER_KEY` + subscription |
 
-See the TypeScript manifest for env var lists, OAuth approvals, activation steps, and rollback steps per integration.
+Licensed paid keyword-ranking (DataForSEO, Semrush, Ahrefs, Moz) is **not** a launch activation requirement. See **FUTURE INCLUSION** below and `FUTURE_INCLUSION_ACTIVATION_MANIFEST` in TypeScript.
+
+## FUTURE INCLUSION (post-launch — owner decision 2026-12-07)
+
+| Integration | Provider | Source | Gate |
+|---|---|---|---|
+| Licensed keyword rank | Deferred paid vendors | Neutral contract stub only (`DEFERRED`) | Post-launch owner gate; no purchase, configuration, or activation pre-launch |
+
+Native SEO capabilities (GSC stored reads, crawl/opportunity paths, first-party analytics) remain in launch scope. Provider-neutral architecture is preserved.
+
+See `INTEGRATION_ACTIVATION_MANIFEST` and `FUTURE_INCLUSION_ACTIVATION_MANIFEST` for env var lists, OAuth approvals, activation steps, and rollback steps.
