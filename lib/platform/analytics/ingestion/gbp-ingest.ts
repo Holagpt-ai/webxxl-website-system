@@ -1,9 +1,12 @@
 import { ANALYTICS_INGESTION_MAX_BACKFILL_DAYS } from '@/config/analytics-backend'
+import { getManagedSiteForAccount } from '@/lib/managed-sites/queries'
 import { prisma } from '@/lib/db'
+import { assertVerifiedGa4GbpIngestAuthorization } from '@/lib/platform/google/ingest-authorization'
 import { persistGbpDailyMetric } from '@/lib/platform/analytics/ingestion/persist-observations'
 import type { ProviderIngestOutcome, ProviderIngestScope } from '@/lib/platform/analytics/ingestion/provider-ingest'
 import { upsertAnalyticsSyncRun } from '@/lib/platform/analytics/ingestion/sync-run-persist'
 import { GBP_PERFORMANCE_DAILY_METRIC, queryGbpDailyMetrics, type GbpHttpTransport } from '@/lib/platform/seo/gbp-http'
+import { resolveAuthorizedCrawlHosts } from '@/lib/platform/seo/site-scope'
 
 function backfillDays(requested?: number): number {
   const raw = requested ?? 1
@@ -15,6 +18,8 @@ export type GbpIngestDeps = {
   resolveAccessTokenRef: (input: {
     customerAccountId: string
     managedSiteId: string
+    provider: 'GBP'
+    propertyRef: string
     secretRef: string | null
   }) => Promise<string | null>
 }
@@ -31,7 +36,7 @@ export async function runGbpProviderIngest(
       revokedAt: null,
     },
   })
-  if (!connection || (connection.dataState !== 'READY' && connection.dataState !== 'PARTIAL')) {
+  if (!connection) {
     await upsertAnalyticsSyncRun({
       customerAccountId: scope.customerAccountId,
       managedSiteId: scope.managedSiteId,
@@ -51,9 +56,51 @@ export async function runGbpProviderIngest(
     }
   }
 
+  const managedSite = await getManagedSiteForAccount(scope.managedSiteId, scope.customerAccountId)
+  const authorizedHosts = managedSite
+    ? resolveAuthorizedCrawlHosts({ domain: managedSite.domain })
+    : []
+  const authz = assertVerifiedGa4GbpIngestAuthorization(
+    {
+      customerAccountId: connection.customerAccountId,
+      managedSiteId: connection.managedSiteId,
+      provider: 'GBP',
+      propertyRef: connection.propertyRef,
+      verificationState: connection.verificationState,
+      dataState: connection.dataState,
+    },
+    {
+      customerAccountId: scope.customerAccountId,
+      managedSiteId: scope.managedSiteId,
+      authorizedHosts,
+      siteCanonicalUrl: managedSite?.domain,
+    },
+  )
+  if (!authz.ok) {
+    await upsertAnalyticsSyncRun({
+      customerAccountId: scope.customerAccountId,
+      managedSiteId: scope.managedSiteId,
+      provider: 'GBP',
+      idempotencyKey: scope.idempotencyKey,
+      status: 'BLOCKED',
+      dataState: connection.dataState,
+      errorClass: authz.denial.errorClass,
+      processedAt: new Date(),
+    })
+    return {
+      provider: 'GBP',
+      status: 'BLOCKED',
+      dataState: connection.dataState,
+      reason: authz.denial.reason,
+      externalFetchAttempted: false,
+    }
+  }
+
   const tokenRef = await deps.resolveAccessTokenRef({
     customerAccountId: scope.customerAccountId,
     managedSiteId: scope.managedSiteId,
+    provider: 'GBP',
+    propertyRef: connection.propertyRef,
     secretRef: connection.secretRef,
   })
   if (!tokenRef) {

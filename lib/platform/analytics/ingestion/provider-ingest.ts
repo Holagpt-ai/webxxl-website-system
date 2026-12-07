@@ -20,7 +20,7 @@ import { runGbpProviderIngest, type GbpIngestDeps } from '@/lib/platform/analyti
 import { runGscProviderIngest, noopGscTransport, type GscIngestDeps } from '@/lib/platform/analytics/ingestion/gsc-ingest'
 import { createGatedGa4Transport } from '@/lib/platform/seo/ga4-fetch-transport'
 import { createGatedGbpTransport } from '@/lib/platform/seo/gbp-fetch-transport'
-import { resolveGoogleAccessTokenFromSecretRef } from '@/lib/platform/google/token-resolver'
+import { resolveGoogleAccessTokenForIngest, resolveGoogleAccessTokenFromSecretRef } from '@/lib/platform/google/token-resolver'
 import { createGatedGscTransport } from '@/lib/platform/seo/gsc-fetch-transport'
 import type { SeoAnalyticsProvider } from '@prisma/client'
 
@@ -227,7 +227,14 @@ export async function runAnalyticsProviderIngest(
       transport: deps.ga4?.transport ?? createGatedGa4Transport(),
       resolveAccessTokenRef:
         deps.ga4?.resolveAccessTokenRef ??
-        (async ({ secretRef }) => resolveGoogleAccessTokenFromSecretRef(secretRef)),
+        (async (input) =>
+          resolveGoogleAccessTokenForIngest({
+            customerAccountId: input.customerAccountId,
+            managedSiteId: input.managedSiteId,
+            provider: 'GA4',
+            propertyRef: input.propertyRef,
+            secretRef: input.secretRef,
+          })),
     }
     return runGa4ProviderIngest(scope, ga4Deps)
   }
@@ -245,7 +252,14 @@ export async function runAnalyticsProviderIngest(
       transport: deps.gbp?.transport ?? createGatedGbpTransport(),
       resolveAccessTokenRef:
         deps.gbp?.resolveAccessTokenRef ??
-        (async ({ secretRef }) => resolveGoogleAccessTokenFromSecretRef(secretRef)),
+        (async (input) =>
+          resolveGoogleAccessTokenForIngest({
+            customerAccountId: input.customerAccountId,
+            managedSiteId: input.managedSiteId,
+            provider: 'GBP',
+            propertyRef: input.propertyRef,
+            secretRef: input.secretRef,
+          })),
     }
     return runGbpProviderIngest(scope, gbpDeps)
   }

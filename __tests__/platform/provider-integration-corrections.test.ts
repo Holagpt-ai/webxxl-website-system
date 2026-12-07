@@ -11,6 +11,10 @@ const prismaMock = vi.hoisted(() => ({
   siteAnalyticsConnectionUpdate: vi.fn(),
 }))
 
+vi.mock('@/lib/managed-sites/queries', () => ({
+  getManagedSiteForAccount: vi.fn().mockResolvedValue({ domain: 'example.test' }),
+}))
+
 vi.mock('@/lib/db', () => ({
   prisma: {
     seoMetricObservation: { upsert: prismaMock.seoMetricObservation.upsert },
@@ -119,9 +123,12 @@ describe('PR #159 provider connectivity corrections', () => {
     )
 
     prismaMock.siteAnalyticsConnection.findFirst.mockResolvedValue({
+      customerAccountId: 'acct',
+      managedSiteId: 'site',
       propertyRef: 'properties/999',
       secretRef: 'test:token',
       dataState: 'READY',
+      verificationState: 'VERIFIED',
     })
 
     const outcome = await runGa4ProviderIngest(
@@ -158,9 +165,12 @@ describe('PR #159 provider connectivity corrections', () => {
   it('persists GBP desktop search impressions with provider metric identity and normalized location', async () => {
     expect(toGbpLocationResource('accounts/1/locations/77')).toBe('locations/77')
     prismaMock.siteAnalyticsConnection.findFirst.mockResolvedValue({
+      customerAccountId: 'acct',
+      managedSiteId: 'site',
       propertyRef: 'accounts/12/locations/34',
       secretRef: 'test:token',
       dataState: 'READY',
+      verificationState: 'VERIFIED',
     })
 
     const outcome = await runGbpProviderIngest(

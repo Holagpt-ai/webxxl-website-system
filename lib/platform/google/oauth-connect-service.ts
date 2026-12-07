@@ -9,7 +9,8 @@ import {
 import { createGoogleOAuthTokenBroker } from '@/lib/platform/google/oauth-token-vault'
 import { validateGooglePropertyRef } from '@/lib/platform/google/property-ref'
 import type { GoogleAnalyticsProviderKey } from '@/lib/platform/google/types'
-import { resolveGoogleAccessTokenFromSecretRef } from '@/lib/platform/google/token-resolver'
+import { resolveGoogleOAuthDiscoveryTransport } from '@/lib/platform/google/oauth-discovery-transport'
+import { resolveGoogleAccessTokenFromBoundBundleRef } from '@/lib/platform/google/token-resolver'
 import { assessGoogleSitePropertyMapping } from '@/lib/platform/google/site-property-mapping'
 import { verifyAndConsumeSignedOAuthState } from '@/lib/platform/oauth/oauth-state-store'
 import { createSignedOAuthState } from '@/lib/platform/oauth/signed-state'
@@ -291,12 +292,18 @@ export async function completeGoogleSeoOAuthCallback(input: {
     return { ok: false, code: 'VALIDATION', message: 'Token broker returned an empty secret reference' }
   }
 
-  const accessToken = await resolveGoogleAccessTokenFromSecretRef(stored.secretRef)
+  const discoveryTransport = resolveGoogleOAuthDiscoveryTransport(input.discoveryTransport)
+  const accessToken = await resolveGoogleAccessTokenFromBoundBundleRef({
+    customerAccountId,
+    managedSiteId,
+    propertyRef,
+    secretRef: stored.secretRef,
+  })
   const discovery = await verifyGoogleOAuthPropertyDiscovery({
     provider: analyticsProvider,
     propertyRef,
     accessToken,
-    transport: input.discoveryTransport,
+    transport: discoveryTransport,
   })
   if (!discovery.ok) return discovery
 
