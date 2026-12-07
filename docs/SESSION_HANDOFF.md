@@ -7,7 +7,7 @@
 | # | Field | Value |
 |---|---|---|
 | 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`f7e6effd89a24b31e8530a757646f03cfbe09440`** (PR **#157** MERGED). Post-#157 production deploy **UNVERIFIED**. Migrations in Git **not applied**: `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. Commerce execution flags default **off**; no new commerce migration in INT-GAP-COMMERCE. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`f7e6eff`**. [**PR #158**](https://github.com/Holagpt-ai/webxxl-website-system/pull/158) **`feat/int-gap-commerce-2026-12-06`** @ **`3b6ed4e`** (pending next push; not merged). |
+| 2 | GitHub SHA, branch, active PR | `main` **`f7e6eff`**. [**PR #158**](https://github.com/Holagpt-ai/webxxl-website-system/pull/158) **`feat/int-gap-commerce-2026-12-06`** @ **`a9df70d`** (`a9df70dbfe89647d336abaaa9a221581b6f5d33b`; not merged). |
 | 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#157 SHA deploy **UNVERIFIED**. |
 | 4 | Last updated | 2026-12-06 |
 | 5 | Next task / responsible platform | Owner: review/merge INT-GAP-COMMERCE PR; authorize migrations; payment processor selection; **AUTH-STAGING-8C**. |
