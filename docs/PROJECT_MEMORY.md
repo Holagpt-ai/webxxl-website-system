@@ -1,6 +1,6 @@
 # WebXXL Project Memory
 
-**Evidence review:** 2026-12-06 · **Repo:** `Holagpt-ai/webxxl-website-system` · **`main`:** `246c4d9914916b5856294ef8e38ce90a613be2d6` · PRs **#155–#158 MERGED**; consolidated provider integration **IN PR**
+**Evidence review:** 2026-12-07 · **Repo:** `Holagpt-ai/webxxl-website-system` · **`main`:** `f5001e2fdbd61ff5fe15608a31fd35ee4be89d4c` · PR **#159** MERGED; Batch 1 operational providers **PR #160 IN PR**
 
 This file is the operating index. The approved product contract remains [`docs/platform/docs/01-MASTER-TAD.md`](platform/docs/01-MASTER-TAD.md) and ADR-001 through ADR-017 in [`docs/platform/docs/15-DECISIONS-CHANGELOG.md`](platform/docs/15-DECISIONS-CHANGELOG.md).
 
@@ -35,16 +35,24 @@ Merged code is not an activated service. A production deployment of a SHA is not
 
 | # | Field | Value |
 |---|---|---|
-| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`246c4d9914916b5856294ef8e38ce90a613be2d6`** (PR **#158** MERGED). Post-#158 production deploy **UNVERIFIED**. Pending migrations **not applied**: `20261123120000_batch10a_crm_company_suppression_lift`, `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. All provider execution flags default **off**. **AUTH-STAGING-8C** pending. |
-| 2 | GitHub SHA, branch, active PR | `main` **`246c4d9`**. [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) **`feat/consolidated-provider-integration-2026-12-06`** @ **`757cde6`** (`757cde662fe2def310c6291926859c2cac1d8b70`; not merged). |
-| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#158 SHA deploy **UNVERIFIED**. |
-| 4 | Last updated | 2026-12-06 |
-| 5 | Next task / responsible platform | Owner: review provider integration PR; activate flags per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md); authorize migrations; **AUTH-STAGING-8C**. |
-| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; licensed rank provider **BLOCKED**; live model vendor **BLOCKED**; live Google/comms/social egress **BLOCKED** until owner authorization. |
+| 1 | Last verified checkpoint | **RELEASE-001 Step 6A PASS** 2026-11-21. GitHub `main` **`f5001e2fdbd61ff5fe15608a31fd35ee4be89d4c`** (PR **#159** MERGED). Post-#159 production deploy **UNVERIFIED**. Pending migrations **not applied**: `20261123120000_batch10a_crm_company_suppression_lift`, `20261206180000_integration_execution_campaigns`, `20261206200000_int_gap_ai_workforce_durable`. All provider execution flags default **off**. **AUTH-STAGING-8C** pending. |
+| 2 | GitHub SHA, branch, active PR | `main` **`f5001e2`**. [**PR #160**](https://github.com/Holagpt-ai/webxxl-website-system/pull/160) **`feat/batch1-operational-providers-2026-12-07`** @ **`442d503`** (`442d503379ea962ac9a03fb38a3b5dc29accb50d`; not merged). |
+| 3 | Production deployment | Prior **`8264939222`** @ `5c5a2e0` 2026-12-03. Ledger **40/40**; post-#159 SHA deploy **UNVERIFIED**. |
+| 4 | Last updated | 2026-12-07 |
+| 5 | Next task / responsible platform | Owner: review Batch 1 PR (Postiz/Chatwoot/Twilio/Resend operational HTTP); launch-scope activation per [`docs/INTEGRATION-ACTIVATION-MANIFEST.md`](INTEGRATION-ACTIVATION-MANIFEST.md); authorize migrations; **AUTH-STAGING-8C**. |
+| 6 | Open blocker / gate IDs | **AUTH-STAGING-8C**; **POLICY-SUB-001**; live payment processor **BLOCKED**; live model vendor **BLOCKED**; live Google/comms/social egress **BLOCKED** until owner authorization. FUTURE INCLUSION items (domain/hosting/email automation, Google live egress activation, paid rank) **DEFERRED post-launch**. |
 
-## 2026-12-06 — Consolidated provider integration (IN PR)
+## FUTURE INCLUSION (post-launch owner decisions 2026-12-07)
 
-GA4/GBP flag-gated ingest wiring, licensed-rank contract, infrastructure neutral adapters, model provider registry seam, comms delivery reconcile, Postiz channel discovery helper, activation manifest. See `docs/INTEGRATION-ACTIVATION-MANIFEST.md`. No live activation.
+Owner-approved post-launch scope only (see `FUTURE_INCLUSION_ACTIVATION_MANIFEST`): domain registration/transfers; customer website hosting automation; business email hosting and mailbox provisioning; Google Analytics 4 live production activation; Google Search Console live production activation; Google Business Profile live production activation; paid keyword-ranking providers (DataForSEO, Semrush, Ahrefs, Moz). Flag-gated Google ingest **source** remains on `main` from PR #159; neutral rank stub only pre-launch. No purchase, live provisioning, or unauthorized activation pre-launch.
+
+## 2026-12-07 — Batch 1 existing providers operational (IN PR)
+
+Postiz channel discover HTTP, cross-provider operational summary, Twilio/Resend delivery reconcile HTTP with policy persist, deferral manifest consolidation. Contract: [`platform/docs/BATCH1-EXISTING-PROVIDERS-OPERATIONAL.md`](platform/docs/BATCH1-EXISTING-PROVIDERS-OPERATIONAL.md). No live activation.
+
+## 2026-12-07 — Consolidated provider integration (MERGED #159 @ `f5001e2`)
+
+GA4/GBP flag-gated ingest wiring, Google ingest authorization safeguards, infrastructure neutral adapters, model provider registry seam, comms delivery reconcile, Postiz channel discovery helper, activation manifest. See `docs/INTEGRATION-ACTIVATION-MANIFEST.md`. No live activation.
 
 ## 2026-12-06 — INT-GAP-COMMERCE execution (MERGED #158 @ `246c4d9`)
 

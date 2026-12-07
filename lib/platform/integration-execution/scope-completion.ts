@@ -4,10 +4,17 @@
  */
 
 export const INTEGRATION_SCOPE = {
+  batch1OperationalProviders: {
+    summaryHttp: 'IMPLEMENTED_SOURCE',
+    postizChannelDiscoverHttp: 'IMPLEMENTED_SOURCE',
+    commsDeliveryReconcileHttp: 'IMPLEMENTED_SOURCE',
+    futureInclusionManifest: 'IMPLEMENTED_SOURCE',
+  },
   social: {
     postizSchedule: 'IMPLEMENTED_SOURCE',
     postizReconcile: 'IMPLEMENTED_SOURCE',
     postizOAuth: 'IMPLEMENTED_SOURCE',
+    postizChannelDiscover: 'IMPLEMENTED_SOURCE',
   },
   seo: {
     googleOAuthVault: 'IMPLEMENTED_SOURCE',
@@ -15,7 +22,7 @@ export const INTEGRATION_SCOPE = {
     gscIngestTransport: 'IMPLEMENTED_SOURCE',
     opportunityLifecycle: 'IMPLEMENTED_SOURCE',
     googlePlacesDiscovery: 'IMPLEMENTED_ADAPTER',
-    rankVendorIngest: 'BLOCKED_LICENSED_PROVIDER',
+    rankVendorIngest: 'DEFERRED_POST_LAUNCH',
     ga4LiveIngest: 'IMPLEMENTED_FLAG_GATED',
     gbpLiveIngest: 'IMPLEMENTED_FLAG_GATED',
   },
@@ -23,12 +30,14 @@ export const INTEGRATION_SCOPE = {
     dispatchIntegrity: 'IMPLEMENTED_SOURCE',
     twilioLiveTransport: 'IMPLEMENTED_FLAG_GATED',
     resendLiveTransport: 'IMPLEMENTED_FLAG_GATED',
+    deliveryStatusReconcileHttp: 'IMPLEMENTED_SOURCE',
+    chatwootSyncHttp: 'MERGED_PRIOR_BATCHES',
   },
   analytics: {
     gscProviderIngest: 'IMPLEMENTED_FLAG_GATED',
     ga4ProviderIngest: 'IMPLEMENTED_FLAG_GATED',
     gbpProviderIngest: 'IMPLEMENTED_FLAG_GATED',
-    rankVendorIngest: 'BLOCKED_LICENSED_PROVIDER',
+    rankVendorIngest: 'DEFERRED_POST_LAUNCH',
     firstPartyCapture: 'MERGED_PRIOR_BATCHES',
   },
 } as const
