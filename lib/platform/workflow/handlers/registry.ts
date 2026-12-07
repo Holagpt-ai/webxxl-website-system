@@ -7,6 +7,7 @@ import { executeAnalyticsProviderSyncWorkflow } from '@/lib/platform/workflow/ha
 import { executeAnalyticsConversionAggregateWorkflow } from '@/lib/platform/workflow/handlers/analytics-conversion-aggregate'
 import { executeCommerceWorkflow } from '@/lib/platform/workflow/handlers/commerce-fulfillment'
 import { executeWorkforceTaskPrepareWorkflow } from '@/lib/platform/workflow/handlers/workforce-task-prepare'
+import { runCustomerAiEmployeeExecutionWorkflow } from '@/lib/platform/customer-ai-workforce/employee-execution-service'
 
 export type WorkflowHandler = (ctx: HandlerExecutionContext, payload: Record<string, unknown>) => Promise<HandlerExecutionResult>
 
@@ -24,6 +25,7 @@ const REGISTRY: Record<WorkflowJobKind, WorkflowHandler> = {
   MARKETING_DRAFT_PREPARE: DISABLED_HANDLER,
   SOCIAL_STATUS_RECONCILE: DISABLED_HANDLER,
   WORKFORCE_TASK_PREPARE: executeWorkforceTaskPrepareWorkflow,
+  CUSTOMER_AI_EMPLOYEE_EXECUTE: runCustomerAiEmployeeExecutionWorkflow,
   WALLET_RECONCILIATION_REVIEW: DISABLED_HANDLER,
   NOTIFICATION_DELIVERY: DISABLED_HANDLER,
   COMMERCE_PAYMENT_FULFILL: executeCommerceWorkflow,

@@ -45,7 +45,7 @@ function periodUsage(store: AiWorkforceOrchestrationStore, customerAccountId: st
   return total
 }
 
-function requestFingerprint(input: PrepareAccountWorkforceActionInput, locale: AiWorkforceLocale): string {
+export function workforceRequestFingerprint(input: PrepareAccountWorkforceActionInput, locale: AiWorkforceLocale): string {
   return createHash('sha256')
     .update(
       JSON.stringify({
@@ -60,7 +60,7 @@ function requestFingerprint(input: PrepareAccountWorkforceActionInput, locale: A
     .digest('hex')
 }
 
-function actionHash(preparation: {
+export function workforceActionHash(preparation: {
   customerAccountId: string
   managedSiteId: string | null
   toolKey: string
@@ -180,7 +180,7 @@ export function prepareAccountWorkforceAction(
     return fail('POLICY_BLOCKED', 'Knowledge retrieval is limited to approved business classifications')
   }
 
-  const fingerprint = requestFingerprint(input, locale.value)
+  const fingerprint = workforceRequestFingerprint(input, locale.value)
   const scope = idempotencyScope(input.customerAccountId, input.idempotencyKey)
   const existingId = store.byIdempotency.get(scope)
   if (existingId) {
@@ -231,7 +231,7 @@ export function prepareAccountWorkforceAction(
   if (used + amount > softCeiling) coverageState = 'SOFT_CEILING'
 
   const draft = composed.draft
-  const hash = actionHash({
+  const hash = workforceActionHash({
     customerAccountId: input.customerAccountId,
     managedSiteId: input.managedSiteId ?? null,
     toolKey: input.toolKey,
@@ -273,6 +273,7 @@ export function prepareAccountWorkforceAction(
     customerAccountId: input.customerAccountId,
     amountSubunits: amount,
     periodKey,
+    requestFingerprint: fingerprint,
   })
   return { ok: true, value: preparation }
 }

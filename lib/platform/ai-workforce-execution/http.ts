@@ -9,12 +9,13 @@ import {
   aiWorkforceHttpMutationDisabledResponse,
 } from '@/lib/platform/ai-workforce-execution/http-guards'
 import {
-  bindHumanApprovedAction,
-  issueAccountWorkforcePreparationApproval,
-  pauseAccountWorkforce,
-  prepareAccountWorkforceAction,
-  resumeAccountWorkforce,
-} from '@/lib/platform/ai-workforce-execution/orchestration'
+  bindHumanApprovedActionAsync,
+  issueAccountWorkforcePreparationApprovalAsync,
+  pauseAccountWorkforceAsync,
+  prepareAccountWorkforceActionAsync,
+  resumeAccountWorkforceAsync,
+} from '@/lib/platform/ai-workforce-execution/orchestration-async'
+import { resolveWorkforceOrchestrationPort } from '@/lib/platform/ai-workforce-execution/orchestration-backend'
 import {
   assertTrustedAiWorkforceStaffOperator,
   requireAiWorkforceSubscriberPortal,
@@ -65,10 +66,13 @@ export async function GET(request: Request) {
     const managedSiteId = url.searchParams.get('managedSiteId')
     const site = await assertAccountSite(portal.customerAccount.id, managedSiteId)
     if (!site.ok) return NextResponse.json({ code: 'NOT_FOUND', message: site.message }, { status: 404 })
+    const port = resolveWorkforceOrchestrationPort()
+    const accountPaused = await port.isAccountPaused(portal.customerAccount.id)
     const summary = getAiWorkforceExecutionSummary({
       customerAccountId: portal.customerAccount.id,
       managedSiteId,
-      store: getAiWorkforceOrchestrationStore(),
+      store: port.kind === 'memory' ? getAiWorkforceOrchestrationStore() : undefined,
+      accountPaused,
     })
     return NextResponse.json({ summary })
   } catch (error) {
@@ -105,7 +109,7 @@ export async function prepareFromRequest(request: Request) {
     const sourceRecordIds = Array.isArray(body.sourceRecordIds)
       ? body.sourceRecordIds.filter((item): item is string => typeof item === 'string')
       : []
-    const result = prepareAccountWorkforceAction(getAiWorkforceOrchestrationStore(), {
+    const result = await prepareAccountWorkforceActionAsync(resolveWorkforceOrchestrationPort(), {
       customerAccountId: portal.customerAccount.id,
       actorUserId: portal.id,
       toolKey: typeof body.toolKey === 'string' ? body.toolKey : '',
@@ -145,7 +149,7 @@ export async function issueApprovalFromRequest(request: Request, preparationId: 
     }
     const allowedDecision = body.allowedDecision === 'REJECTED' ? 'REJECTED' : 'APPROVED'
     const ttlSeconds = typeof body.ttlSeconds === 'number' ? body.ttlSeconds : undefined
-    const result = issueAccountWorkforcePreparationApproval(getAiWorkforceOrchestrationStore(), {
+    const result = await issueAccountWorkforcePreparationApprovalAsync(resolveWorkforceOrchestrationPort(), {
       customerAccountId: portal.customerAccount.id,
       preparationId,
       issuerUserId: portal.id,
@@ -183,7 +187,7 @@ export async function bindFromRequest(request: Request, preparationId: string) {
     if (!decision) {
       return NextResponse.json({ code: 'VALIDATION', message: 'Decision must be APPROVED or REJECTED' }, { status: 400 })
     }
-    const result = bindHumanApprovedAction(getAiWorkforceOrchestrationStore(), {
+    const result = await bindHumanApprovedActionAsync(resolveWorkforceOrchestrationPort(), {
       customerAccountId: portal.customerAccount.id,
       preparationId,
       approverUserId: portal.id,
@@ -223,16 +227,16 @@ export async function pauseFromRequest(request: Request) {
         { status: 400 },
       )
     }
-    const store = getAiWorkforceOrchestrationStore()
+    const port = resolveWorkforceOrchestrationPort()
     const operatorIsStaff = isStaffRole(portal.role)
     const result =
       body.active === false
-        ? resumeAccountWorkforce(store, {
+        ? await resumeAccountWorkforceAsync(port, {
             customerAccountId: portal.customerAccount.id,
             operatorUserId: portal.id,
             operatorIsStaff,
           })
-        : pauseAccountWorkforce(store, {
+        : await pauseAccountWorkforceAsync(port, {
             customerAccountId: portal.customerAccount.id,
             operatorUserId: portal.id,
             operatorIsStaff,

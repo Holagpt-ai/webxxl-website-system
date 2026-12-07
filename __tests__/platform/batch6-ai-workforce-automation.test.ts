@@ -418,15 +418,23 @@ describe('Batch 6 AI workforce orchestration', () => {
     expect(rejectClientAuthority({ toolKey: 'seo.readSnapshot' })).toBeNull()
   })
 
-  it('blocks HTTP mutations in production even when pilot and HTTP flags are on', () => {
+  it('blocks HTTP mutations in production until durable persistence is enabled', () => {
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('CUSTOMER_AI_WORKFORCE_ENABLED', 'true')
     vi.stubEnv('AI_WORKFORCE_EXECUTION_HTTP_ENABLED', 'true')
     vi.stubEnv('CUSTOMER_AI_PILOT_DURABLE_ENABLED', 'true')
-    vi.stubEnv('AI_WORKFORCE_EXECUTION_DURABLE_ENABLED', 'true')
     expect(isAiWorkforceExecutionHttpMutationEnabled()).toBe(false)
     const response = aiWorkforceHttpMutationDisabledResponse()
     expect(response?.status).toBe(503)
+    vi.unstubAllEnvs()
+  })
+
+  it('enables gated production HTTP mutations when Batch 6 durable persistence is connected', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('CUSTOMER_AI_WORKFORCE_ENABLED', 'true')
+    vi.stubEnv('AI_WORKFORCE_EXECUTION_HTTP_ENABLED', 'true')
+    vi.stubEnv('AI_WORKFORCE_EXECUTION_DURABLE_ENABLED', 'true')
+    expect(isAiWorkforceExecutionHttpMutationEnabled()).toBe(true)
     vi.unstubAllEnvs()
   })
 
