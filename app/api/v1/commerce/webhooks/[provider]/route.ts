@@ -10,7 +10,10 @@ export async function POST(request: Request, { params }: Params) {
     if (disabled) return disabled
     const { provider } = await params
     const rawBody = await request.text()
-    const signature = request.headers.get('x-webxxl-signature')
+    const signature =
+      provider === 'stripe'
+        ? request.headers.get('stripe-signature') ?? request.headers.get('x-webxxl-signature')
+        : request.headers.get('x-webxxl-signature')
     const result = await ingestPaymentWebhook(prismaCommerceStore, { providerKey: provider, rawBody, signature })
     return commerceResultResponse(result)
   } catch (error) {

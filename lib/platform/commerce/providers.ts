@@ -6,6 +6,8 @@ import {
   resolveCommerceProviderKey,
   type CommerceProviderKey,
 } from '@/config/commerce-backend'
+import { isStripeHttpTransportMockEnabled, resolveStripeSecretKey } from '@/config/stripe-backend'
+import { createStripeBillingProvider } from '@/lib/platform/commerce/providers/stripe-billing-provider'
 
 export type CheckoutCreateInput = {
   orderId: string
@@ -171,7 +173,14 @@ const mockProvider: BillingProvider = {
 export function getBillingProvider(requested?: string | null): BillingProvider {
   const key = resolveCommerceProviderKey(requested)
   if (key === 'mock') return mockProvider
-  if (key === 'stripe' || key === 'paddle' || key === 'lemon_squeezy') {
+  if (key === 'stripe') {
+    if (!isCommerceLiveProviderEnabled()) return disabled
+    if (resolveStripeSecretKey() || isStripeHttpTransportMockEnabled()) {
+      return createStripeBillingProvider()
+    }
+    return unconfiguredLive('stripe')
+  }
+  if (key === 'paddle' || key === 'lemon_squeezy') {
     if (!isCommerceLiveProviderEnabled()) return disabled
     return unconfiguredLive(key)
   }

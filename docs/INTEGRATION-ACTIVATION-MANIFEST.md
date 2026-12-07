@@ -22,8 +22,8 @@ No additional migrations are required for GA4/GBP ingest wiring in this batch (u
 | Postiz channels | Postiz API | Implemented | `POSTIZ_API_ENABLED` |
 | Chatwoot | Chatwoot API | Implemented | `CHATWOOT_API_ENABLED` |
 | SMS / email | Twilio / Resend | Implemented (flag-gated) | `SMS_SEND_ENABLED` / `EMAIL_SEND_ENABLED` |
-| AI inference | Owner-selected LLM | Partial (mock + config seam) | `CUSTOMER_AI_LIVE_INFERENCE_AUTHORIZED` |
-| Payments | Unselected processor | Implemented (neutral) | `COMMERCE_LIVE_PROVIDER_ENABLED` |
+| AI inference (Groq) | Groq API | Implemented (flag-gated) | `CUSTOMER_AI_LIVE_INFERENCE_AUTHORIZED` + `GROQ_API_KEY` |
+| Payments (Stripe) | Stripe Checkout + webhooks | Implemented (flag-gated) | `COMMERCE_LIVE_PROVIDER_ENABLED` + `STRIPE_*` |
 
 Domain/hosting/business-email automation, Google live production activation for GA4/GSC/GBP, and paid keyword rank are **not** launch activation requirements. See **FUTURE INCLUSION** and `FUTURE_INCLUSION_ACTIVATION_MANIFEST` in TypeScript.
 

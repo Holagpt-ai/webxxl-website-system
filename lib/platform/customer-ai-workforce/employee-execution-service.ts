@@ -8,7 +8,7 @@ import { denyBillingGroupSiblingCustomerAiAccess } from '@/lib/platform/customer
 import { commitCustomerAiModelUsageBudget } from '@/lib/platform/customer-ai-workforce/execution-budget'
 import { buildCustomerAiExecutionRequestFingerprint } from '@/lib/platform/customer-ai-workforce/execution-fingerprint'
 import { authorizeCustomerAiToolCall } from '@/lib/platform/customer-ai-workforce/execution-gateway'
-import { runProviderNeutralModelInference } from '@/lib/platform/customer-ai-workforce/model-inference'
+import { runProviderNeutralModelInferenceAsync } from '@/lib/platform/customer-ai-workforce/model-inference'
 import { isPilotReceptionistAllowedKnowledgeClassification } from '@/lib/platform/customer-ai-workforce/pilot-knowledge-scope'
 import { detectCustomerAiPromptInjection } from '@/lib/platform/customer-ai-workforce/pilot-prep-gates'
 import { buildRetrievalResult } from '@/lib/platform/customer-ai-workforce/retrieval-contract'
@@ -48,9 +48,10 @@ export type CustomerAiExecutionOutcome = {
     | 'SERVER_QUERY'
     | 'SYNTHETIC_TEST'
     | 'MOCK_INFERENCE'
+    | 'LIVE_INFERENCE'
     | 'PROVIDER_BLOCKED'
   output: Record<string, unknown>
-  liveInference: false
+  liveInference: boolean
   externalEffects: false
   replayed?: boolean
 }
@@ -653,18 +654,24 @@ export async function executeClaimedCustomerAiEmployeeTask(
   }
 
   if (input.taskKind === 'MODEL_INFERENCE' || input.taskKind === 'STRUCTURED_PREP') {
-    const inference = runProviderNeutralModelInference({
+    const inference = await runProviderNeutralModelInferenceAsync({
+      customerAccountId: input.customerAccountId,
+      idempotencyKey: input.idempotencyKey,
       taskKind: input.taskKind,
       locale: input.locale ?? 'en',
       promptExcerpt: input.untrustedPrompt?.slice(0, 200),
+      untrustedPrompt: input.untrustedPrompt,
     })
     if (!inference.ok) {
-      const provenanceKind = inference.kind === 'BLOCKED' ? 'PROVIDER_BLOCKED' : 'EXECUTION_DISABLED'
+      const provenanceKind =
+        inference.kind === 'BLOCKED' || inference.kind === 'PROVIDER_ERROR' || inference.kind === 'INVALID_OUTPUT'
+          ? 'PROVIDER_BLOCKED'
+          : 'EXECUTION_DISABLED'
       await completeExecution(recordId, leaseToken, {
-        status: inference.kind === 'BLOCKED' ? 'FAILED' : 'SUCCEEDED',
+        status: provenanceKind === 'PROVIDER_BLOCKED' ? 'FAILED' : 'SUCCEEDED',
         provenanceKind,
         outputJson: { message: inference.message, synthesis: provenanceKind },
-        failureClass: inference.kind === 'BLOCKED' ? inference.code : undefined,
+        failureClass: 'code' in inference ? inference.code : undefined,
       })
       if (inference.kind === 'BLOCKED') {
         return { ok: false, error: 'EXECUTION_DISABLED', message: inference.message }
@@ -697,9 +704,10 @@ export async function executeClaimedCustomerAiEmployeeTask(
       await failExecution(recordId, leaseToken, budget.code)
       return { ok: false, error: 'POLICY_BLOCKED', message: budget.message }
     }
+    const provenanceKind = inference.kind === 'LIVE' ? 'LIVE_INFERENCE' : 'MOCK_INFERENCE'
     await completeExecution(recordId, leaseToken, {
       status: 'SUCCEEDED',
-      provenanceKind: 'MOCK_INFERENCE',
+      provenanceKind,
       outputJson: inference.structuredOutput as Prisma.InputJsonValue,
     })
     return {
@@ -708,9 +716,9 @@ export async function executeClaimedCustomerAiEmployeeTask(
         executionId: recordId,
         publicId,
         status: 'SUCCEEDED',
-        provenanceKind: 'MOCK_INFERENCE',
+        provenanceKind,
         output: inference.structuredOutput,
-        liveInference: false,
+        liveInference: inference.liveProvider,
         externalEffects: false,
       },
     }
