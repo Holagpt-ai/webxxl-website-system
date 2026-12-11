@@ -4,6 +4,8 @@ Merged and approved source events only. Plans stay in [`PROJECT_MEMORY.md`](PROJ
 
 | Date (UTC) | Event | Evidence | Release claim |
 |---|---|---|---|
+| 2026-12-07 | Batch 2 Groq + Stripe completion (PR #161) | `feat/batch2-groq-stripe-2026-12-07` | Groq budget safeguards + Stripe SDK; hosted checkout URL; flags off |
+| 2026-12-07 | Batch 1 operational providers (MERGED #160) | `247fab3` | Postiz/Chatwoot/Twilio/Resend operational HTTP; FUTURE INCLUSION |
 | 2026-12-07 | Batch 1 existing providers operational backend | PR `feat/batch1-operational-providers-2026-12-07` (open at publish) | Postiz discover, operational summary, Twilio/Resend delivery reconcile HTTP; FUTURE INCLUSION manifest; flags off |
 | 2026-12-07 | Consolidated provider integration merged | [**PR #159**](https://github.com/Holagpt-ai/webxxl-website-system/pull/159) MERGED @ `f5001e2` | GA4/GBP ingest + Google safeguards; flags off |
 | 2026-12-07 | Owner decision: defer licensed paid keyword rank post-launch | Batch 1 PR + manifest | DataForSEO/Semrush/Ahrefs/Moz not launch scope; FUTURE INCLUSION recorded |

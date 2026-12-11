@@ -6,6 +6,8 @@ import {
   resolveCommerceProviderKey,
   type CommerceProviderKey,
 } from '@/config/commerce-backend'
+import { isStripeHttpTransportMockEnabled, resolveStripeSecretKey } from '@/config/stripe-backend'
+import { createStripeBillingProvider } from '@/lib/platform/commerce/providers/stripe-billing-provider'
 
 export type CheckoutCreateInput = {
   orderId: string
@@ -13,6 +15,9 @@ export type CheckoutCreateInput = {
   amountMinor: number
   currency: string
   idempotencyKey: string
+  billingInterval?: string
+  externalPriceRef?: string | null
+  checkoutMode?: 'payment' | 'subscription'
 }
 
 export type ProviderCallResult<T> = { ok: true; value: T } | { ok: false; error: 'NOT_CONFIGURED' | 'PROVIDER_DISABLED' | 'SIGNATURE_INVALID' }
@@ -34,11 +39,29 @@ export type VerifiedWebhook = {
 
 export interface BillingProvider {
   key: CommerceProviderKey
-  createCheckout(input: CheckoutCreateInput): Promise<ProviderCallResult<{ externalCheckoutRef: string; expiresAt: Date }>>
+  createCheckout(
+    input: CheckoutCreateInput,
+  ): Promise<ProviderCallResult<{ externalCheckoutRef: string; expiresAt: Date; hostedCheckoutUrl: string | null }>>
+  retrieveCheckout?(
+    externalCheckoutRef: string,
+  ): Promise<
+    ProviderCallResult<{
+      hostedCheckoutUrl: string | null
+      status: string
+      paymentStatus: string | null
+      expired?: boolean
+    }>
+  >
   getPaymentStatus(externalPaymentRef: string): Promise<ProviderCallResult<{ status: 'PENDING' | 'CAPTURED' | 'FAILED' | 'UNKNOWN' }>>
   refund(input: { externalPaymentRef: string; amountMinor: number }): Promise<ProviderCallResult<{ externalRefundRef: string }>>
   createSubscription(input: { orderId: string; billingInterval: string }): Promise<ProviderCallResult<{ externalSubscriptionRef: string }>>
-  cancelSubscription(input: { externalSubscriptionRef: string }): Promise<ProviderCallResult<{ cancelled: true }>>
+  cancelSubscription(input: {
+    externalSubscriptionRef: string
+    cancelAtPeriodEnd?: boolean
+  }): Promise<ProviderCallResult<{ cancelled: true }>>
+  createBillingPortalSession?(
+    input: { externalCustomerId: string; returnUrl?: string | null },
+  ): Promise<ProviderCallResult<{ url: string }>>
   verifyWebhook(rawBody: string, signature: string | null): Promise<ProviderCallResult<VerifiedWebhook>>
 }
 
@@ -117,6 +140,7 @@ const mockProvider: BillingProvider = {
       value: {
         externalCheckoutRef: `mock_cs_${input.orderPublicId}`,
         expiresAt: new Date(Date.now() + 30 * 60_000),
+        hostedCheckoutUrl: `https://mock.checkout.local/${input.orderPublicId}`,
       },
     }
   },
@@ -171,7 +195,14 @@ const mockProvider: BillingProvider = {
 export function getBillingProvider(requested?: string | null): BillingProvider {
   const key = resolveCommerceProviderKey(requested)
   if (key === 'mock') return mockProvider
-  if (key === 'stripe' || key === 'paddle' || key === 'lemon_squeezy') {
+  if (key === 'stripe') {
+    if (!isCommerceLiveProviderEnabled()) return disabled
+    if (resolveStripeSecretKey() || isStripeHttpTransportMockEnabled()) {
+      return createStripeBillingProvider()
+    }
+    return unconfiguredLive('stripe')
+  }
+  if (key === 'paddle' || key === 'lemon_squeezy') {
     if (!isCommerceLiveProviderEnabled()) return disabled
     return unconfiguredLive(key)
   }

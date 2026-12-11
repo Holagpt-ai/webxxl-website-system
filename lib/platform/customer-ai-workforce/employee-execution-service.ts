@@ -1,14 +1,23 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import { isCustomerAiExecutionEnabled } from '@/config/customer-ai-workforce'
+import { isCustomerAiExecutionEnabled, isCustomerAiPilotTestSyntheticEnabled } from '@/config/customer-ai-workforce'
 import { prisma } from '@/lib/db'
 import { invokeRegisteredToolRead } from '@/lib/platform/ai-tools/tool-runtime'
 import { createPrismaOrchestrationPort } from '@/lib/platform/ai-workforce-execution/prisma-orchestration-port'
 import { denyBillingGroupSiblingCustomerAiAccess } from '@/lib/platform/customer-ai-workforce/account-isolation'
-import { commitCustomerAiModelUsageBudget } from '@/lib/platform/customer-ai-workforce/execution-budget'
+import {
+  releaseCustomerAiModelUsageBudget,
+  reserveCustomerAiModelUsageBudget,
+  settleCustomerAiModelUsageBudget,
+} from '@/lib/platform/customer-ai-workforce/execution-budget'
 import { buildCustomerAiExecutionRequestFingerprint } from '@/lib/platform/customer-ai-workforce/execution-fingerprint'
 import { authorizeCustomerAiToolCall } from '@/lib/platform/customer-ai-workforce/execution-gateway'
-import { runProviderNeutralModelInference } from '@/lib/platform/customer-ai-workforce/model-inference'
+import {
+  estimateInferenceReservationSubunits,
+  runProviderNeutralModelInferenceAsync,
+  verifiedInferenceSettlementSubunits,
+} from '@/lib/platform/customer-ai-workforce/model-inference'
+import { resolveModelProviderConfig } from '@/lib/platform/customer-ai-workforce/model-provider-registry'
 import { isPilotReceptionistAllowedKnowledgeClassification } from '@/lib/platform/customer-ai-workforce/pilot-knowledge-scope'
 import { detectCustomerAiPromptInjection } from '@/lib/platform/customer-ai-workforce/pilot-prep-gates'
 import { buildRetrievalResult } from '@/lib/platform/customer-ai-workforce/retrieval-contract'
@@ -48,9 +57,10 @@ export type CustomerAiExecutionOutcome = {
     | 'SERVER_QUERY'
     | 'SYNTHETIC_TEST'
     | 'MOCK_INFERENCE'
+    | 'LIVE_INFERENCE'
     | 'PROVIDER_BLOCKED'
   output: Record<string, unknown>
-  liveInference: false
+  liveInference: boolean
   externalEffects: false
   replayed?: boolean
 }
@@ -653,18 +663,62 @@ export async function executeClaimedCustomerAiEmployeeTask(
   }
 
   if (input.taskKind === 'MODEL_INFERENCE' || input.taskKind === 'STRUCTURED_PREP') {
-    const inference = runProviderNeutralModelInference({
+    const providerCfg = resolveModelProviderConfig()
+    const reservationSubunits =
+      providerCfg.ok && providerCfg.liveAuthorized && !isCustomerAiPilotTestSyntheticEnabled()
+        ? estimateInferenceReservationSubunits({
+            promptExcerpt: input.untrustedPrompt?.slice(0, 200),
+            untrustedPrompt: input.untrustedPrompt,
+            maxOutputTokens: providerCfg.config.maxOutputTokens,
+          })
+        : 0
+
+  if (reservationSubunits > 0) {
+      const reserved = await prisma.$transaction((tx) =>
+        reserveCustomerAiModelUsageBudget(tx, {
+          customerAccountId: input.customerAccountId,
+          employeeId: input.employeeId,
+          idempotencyKey: input.idempotencyKey,
+          requestFingerprint,
+          tokenSubunits: reservationSubunits,
+          accountHardCeilingSubunits: DEFAULT_ACCOUNT_HARD_CEILING_SUBUNITS,
+          employeeHardCeilingSubunits: DEFAULT_EMPLOYEE_TOKEN_CEILING,
+        }),
+      )
+      if (!reserved.ok) {
+        await failExecution(recordId, leaseToken, reserved.code)
+        return { ok: false, error: 'POLICY_BLOCKED', message: reserved.message }
+      }
+    }
+
+    const inference = await runProviderNeutralModelInferenceAsync({
+      customerAccountId: input.customerAccountId,
+      idempotencyKey: input.idempotencyKey,
       taskKind: input.taskKind,
       locale: input.locale ?? 'en',
       promptExcerpt: input.untrustedPrompt?.slice(0, 200),
+      untrustedPrompt: input.untrustedPrompt,
     })
     if (!inference.ok) {
-      const provenanceKind = inference.kind === 'BLOCKED' ? 'PROVIDER_BLOCKED' : 'EXECUTION_DISABLED'
+      if (reservationSubunits > 0) {
+        await prisma.$transaction((tx) =>
+          releaseCustomerAiModelUsageBudget(tx, {
+            customerAccountId: input.customerAccountId,
+            employeeId: input.employeeId,
+            idempotencyKey: input.idempotencyKey,
+            requestFingerprint,
+          }),
+        )
+      }
+      const provenanceKind =
+        inference.kind === 'BLOCKED' || inference.kind === 'PROVIDER_ERROR' || inference.kind === 'INVALID_OUTPUT'
+          ? 'PROVIDER_BLOCKED'
+          : 'EXECUTION_DISABLED'
       await completeExecution(recordId, leaseToken, {
-        status: inference.kind === 'BLOCKED' ? 'FAILED' : 'SUCCEEDED',
+        status: provenanceKind === 'PROVIDER_BLOCKED' ? 'FAILED' : 'SUCCEEDED',
         provenanceKind,
         outputJson: { message: inference.message, synthesis: provenanceKind },
-        failureClass: inference.kind === 'BLOCKED' ? inference.code : undefined,
+        failureClass: 'code' in inference ? inference.code : undefined,
       })
       if (inference.kind === 'BLOCKED') {
         return { ok: false, error: 'EXECUTION_DISABLED', message: inference.message }
@@ -682,24 +736,52 @@ export async function executeClaimedCustomerAiEmployeeTask(
         },
       }
     }
-    const budget = await prisma.$transaction((tx) =>
-      commitCustomerAiModelUsageBudget(tx, {
-        customerAccountId: input.customerAccountId,
-        employeeId: input.employeeId,
-        idempotencyKey: input.idempotencyKey,
-        requestFingerprint,
-        tokenSubunits: inference.tokensAttributed,
-        accountHardCeilingSubunits: DEFAULT_ACCOUNT_HARD_CEILING_SUBUNITS,
-        employeeHardCeilingSubunits: DEFAULT_EMPLOYEE_TOKEN_CEILING,
-      }),
-    )
+    const settlementSubunits =
+      inference.kind === 'LIVE'
+        ? verifiedInferenceSettlementSubunits({
+            totalTokens: inference.tokensAttributed,
+            inputTokens: inference.inputTokens ?? inference.tokensAttributed,
+            outputTokens: inference.outputTokens ?? 1,
+          })
+        : inference.tokensAttributed
+
+    const budget =
+      reservationSubunits > 0
+        ? await prisma.$transaction((tx) =>
+            settleCustomerAiModelUsageBudget(tx, {
+              customerAccountId: input.customerAccountId,
+              employeeId: input.employeeId,
+              idempotencyKey: input.idempotencyKey,
+              requestFingerprint,
+              verifiedTokenSubunits: settlementSubunits,
+              accountHardCeilingSubunits: DEFAULT_ACCOUNT_HARD_CEILING_SUBUNITS,
+              employeeHardCeilingSubunits: DEFAULT_EMPLOYEE_TOKEN_CEILING,
+            }),
+          )
+        : await prisma.$transaction((tx) =>
+            (async () => {
+              const { commitCustomerAiModelUsageBudget } = await import(
+                '@/lib/platform/customer-ai-workforce/execution-budget'
+              )
+              return commitCustomerAiModelUsageBudget(tx, {
+                customerAccountId: input.customerAccountId,
+                employeeId: input.employeeId,
+                idempotencyKey: input.idempotencyKey,
+                requestFingerprint,
+                tokenSubunits: settlementSubunits,
+                accountHardCeilingSubunits: DEFAULT_ACCOUNT_HARD_CEILING_SUBUNITS,
+                employeeHardCeilingSubunits: DEFAULT_EMPLOYEE_TOKEN_CEILING,
+              })
+            })(),
+          )
     if (!budget.ok) {
       await failExecution(recordId, leaseToken, budget.code)
       return { ok: false, error: 'POLICY_BLOCKED', message: budget.message }
     }
+    const provenanceKind = inference.kind === 'LIVE' ? 'LIVE_INFERENCE' : 'MOCK_INFERENCE'
     await completeExecution(recordId, leaseToken, {
       status: 'SUCCEEDED',
-      provenanceKind: 'MOCK_INFERENCE',
+      provenanceKind,
       outputJson: inference.structuredOutput as Prisma.InputJsonValue,
     })
     return {
@@ -708,9 +790,9 @@ export async function executeClaimedCustomerAiEmployeeTask(
         executionId: recordId,
         publicId,
         status: 'SUCCEEDED',
-        provenanceKind: 'MOCK_INFERENCE',
+        provenanceKind,
         output: inference.structuredOutput,
-        liveInference: false,
+        liveInference: inference.liveProvider,
         externalEffects: false,
       },
     }
