@@ -4,7 +4,7 @@ import { l } from '@/content/types'
 export const PHONE_DISPLAY = '(239) 205-0449'
 export const PHONE_HREF = 'tel:+12392050449'
 
-export type NavLink = { label: Localized; href: string; note?: Localized }
+export type NavLink = { label: Localized; href: string; note?: Localized; filter?: string }
 
 export const navServices: NavLink[] = [
   { label: l('Done-for-you websites', 'Sitios web hechos por nosotros'), note: l('Live in 5 days', 'En línea en 5 días'), href: '/solutions/website-design' },
@@ -14,12 +14,33 @@ export const navServices: NavLink[] = [
   { label: l('Sell and take bookings', 'Vende y recibe reservas'), note: l('Online store and appointments', 'Tienda en línea y citas'), href: '/solutions/ecommerce' },
 ]
 
+const biz = (en: string, es: string, filter: string): NavLink => ({ label: l(en, es), href: '/#examples', filter })
+
+/** Every item scrolls to the examples and preselects the closest design filter. */
 export const navByBusiness: NavLink[] = [
-  { label: l('Restaurants', 'Restaurantes'), href: '/industries/restaurants' },
-  { label: l('Home Services', 'Servicios del hogar'), href: '/industries/hvac' },
-  { label: l('Health & Beauty', 'Salud y belleza'), href: '/industries/med-spas' },
-  { label: l('Professional Services', 'Servicios profesionales'), href: '/industries/legal' },
-  { label: l('Retail', 'Comercio'), href: '/industries' },
+  biz('Restaurants & Food', 'Restaurantes y comida', 'food'),
+  biz('Trades & Home Services', 'Oficios y servicios del hogar', 'home'),
+  biz('Cleaning & Domestic', 'Limpieza y servicio doméstico', 'home'),
+  biz('Landscaping & Gardens', 'Jardinería y paisajismo', 'home'),
+  biz('Health & Medical', 'Salud y medicina', 'health'),
+  biz('Wellness & Therapy', 'Bienestar y terapia', 'health'),
+  biz('Salons & Beauty', 'Salones y belleza', 'health'),
+  biz('Home Care & Human Services', 'Cuidado en casa y servicios humanos', 'community'),
+  biz('Shops & Retail', 'Tiendas y comercio', 'retail'),
+  biz('Clothing & Boutiques', 'Ropa y boutiques', 'retail'),
+  biz('Coaches & Consultants', 'Coaches y consultores', 'professional'),
+  biz('Legal Services', 'Servicios legales', 'professional'),
+  biz('Accountants & Financial', 'Contadores y finanzas', 'media'),
+  biz('Nonprofits & Churches', 'Organizaciones sin fines de lucro e iglesias', 'community'),
+  biz('Faith-Based', 'Organizaciones de fe', 'community'),
+  biz('Gyms & Fitness', 'Gimnasios y fitness', 'health'),
+  biz('Tutors & Training', 'Tutores y capacitación', 'community'),
+  biz('Auto & Transport', 'Autos y transporte', 'home'),
+  biz('Events & Catering', 'Eventos y catering', 'events'),
+  biz('Creative & Design', 'Creativos y diseño', 'professional'),
+  biz('Pet Care', 'Cuidado de mascotas', 'health'),
+  biz('Travel & Leisure', 'Viajes y ocio', 'events'),
+  biz('Service Companies', 'Empresas de servicios', 'home'),
 ]
 
 export const navByGoal: NavLink[] = [
@@ -101,7 +122,7 @@ export const examples = {
 
 export const builtSites: {
   name: string
-  filter: 'health' | 'media'
+  filter: 'health' | 'media' | 'home'
   category: Localized
   url: string
   image: string
@@ -113,6 +134,8 @@ export const builtSites: {
   { name: 'ABMED Physicians Group', filter: 'health', category: l('Healthcare', 'Salud'), url: 'https://abmedphysiciansgroup.com/', image: '/images/built/abmed-physicians.jpg', alt: l('Screenshot of the ABMED Physicians Group website', 'Captura del sitio web de ABMED Physicians Group') },
   { name: 'ABMED Clinical Research', filter: 'health', category: l('Healthcare', 'Salud'), url: 'https://abmedclinicalresearch.com', image: '/images/built/abmed.jpg', alt: l('Screenshot of the ABMED Clinical Research website', 'Captura del sitio web de ABMED Clinical Research') },
   { name: 'DramaKing', filter: 'media', category: l('Streaming', 'Streaming'), url: 'https://dramaking.video', image: '/images/built/dramaking.jpg', alt: l('Screenshot of the DramaKing website', 'Captura del sitio web de DramaKing') },
+  { name: 'CleanMyMess', filter: 'home', category: l('Cleaning Service, Miami-Dade', 'Servicio de limpieza, Miami-Dade'), url: 'https://cleanmess-fl.vercel.app/', image: '/images/built/cleanmymess.jpg', alt: l('Screenshot of the CleanMyMess website', 'Captura del sitio web de CleanMyMess') },
+  { name: 'BadCreditFirst', filter: 'media', category: l('Finance / Credit Education', 'Finanzas / Educación crediticia'), url: 'https://badcreditfirst-v3.vercel.app/', image: '/images/built/badcreditfirst.jpg', alt: l('Screenshot of the BadCreditFirst website', 'Captura del sitio web de BadCreditFirst') },
 ]
 
 export const steps = {

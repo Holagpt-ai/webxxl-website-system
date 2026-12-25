@@ -1,8 +1,9 @@
 import type { Localized } from '@/lib/i18n/localize'
 import { l } from '@/content/types'
 import { moreDemos } from '@/content/home/demos-more'
+import { newDemos } from '@/content/home/demos-new'
 
-export type DemoCategory = 'food' | 'home' | 'health' | 'professional' | 'retail' | 'community' | 'media'
+export type DemoCategory = 'food' | 'home' | 'health' | 'professional' | 'retail' | 'community' | 'media' | 'events'
 export type DemoFont = 'serif' | 'sans' | 'display'
 export type DemoLayout = 'split' | 'overlay' | 'stacked'
 
@@ -57,6 +58,7 @@ export const demoCategories: { id: 'all' | DemoCategory; label: Localized }[] = 
   { id: 'retail', label: l('Retail', 'Comercio') },
   { id: 'community', label: l('Community & Care', 'Comunidad y cuidado') },
   { id: 'media', label: l('Media & Finance', 'Medios y finanzas') },
+  { id: 'events', label: l('Events & Travel', 'Eventos y viajes') },
 ]
 
 export const demoCategoryLabel: Record<DemoCategory, Localized> = {
@@ -67,6 +69,7 @@ export const demoCategoryLabel: Record<DemoCategory, Localized> = {
   retail: l('Retail', 'Comercio'),
   community: l('Community & Care', 'Comunidad y cuidado'),
   media: l('Media & Finance', 'Medios y finanzas'),
+  events: l('Events & Travel', 'Eventos y viajes'),
 }
 
 export const demos: Demo[] = [
@@ -359,6 +362,7 @@ export const demos: Demo[] = [
     imageBase: 'boutique',
   },
   ...moreDemos,
+  ...newDemos,
 ]
 
 export function getDemo(slug: string): Demo | undefined {

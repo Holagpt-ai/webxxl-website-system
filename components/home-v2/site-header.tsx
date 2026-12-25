@@ -19,7 +19,13 @@ import { DesktopMenus, MobileMenu, type NavItem } from './header-menus'
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const lp = (p: string) => localizePath(locale, p)
-  const map = (links: NavLink[]) => links.map((x) => ({ label: t(x.label, locale), note: x.note ? t(x.note, locale) : undefined, href: lp(x.href) }))
+  const map = (links: NavLink[]) =>
+    links.map((x) => ({
+      label: t(x.label, locale),
+      note: x.note ? t(x.note, locale) : undefined,
+      href: x.filter ? `${lp('/')}?cat=${x.filter}#examples` : lp(x.href),
+      filter: x.filter,
+    }))
 
   const items: NavItem[] = [
     { id: 'services', type: 'menu', label: t(ui.menuServices, locale), columns: [{ links: map(navServices) }] },
@@ -29,7 +35,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       wide: true,
       label: t(ui.menuCustomers, locale),
       columns: [
-        { heading: t(ui.byBusiness, locale), links: map(navByBusiness) },
+        { heading: t(ui.byBusiness, locale), links: map(navByBusiness), cols: 3 },
         { heading: t(ui.byGoal, locale), links: [...map(navByGoal), { label: t(ui.seeExamples, locale), href: lp('/#examples') }] },
       ],
     },

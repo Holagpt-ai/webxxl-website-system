@@ -7,8 +7,14 @@ import { ChevronDown, Menu, Phone } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 
-export type MenuLink = { label: string; note?: string; href: string }
-export type MenuColumn = { heading?: string; links: MenuLink[] }
+export type MenuLink = { label: string; note?: string; href: string; filter?: string }
+export type MenuColumn = { heading?: string; links: MenuLink[]; cols?: number }
+
+export const FILTER_EVENT = 'webxxl:example-filter'
+
+function announceFilter(link: MenuLink) {
+  if (link.filter) window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: link.filter }))
+}
 export type NavItem =
   | { id: string; type: 'link'; label: string; href: string }
   | { id: string; type: 'menu'; label: string; columns: MenuColumn[]; wide?: boolean }
@@ -75,16 +81,20 @@ export function DesktopMenus({ items, label }: { items: NavItem[]; label: string
                 <div
                   className={cn(
                     'flex gap-6 rounded-2xl border bg-popover p-3 text-popover-foreground shadow-elevated',
-                    item.wide ? 'w-[34rem]' : 'w-72',
+                    item.wide ? 'w-[min(60rem,calc(100vw-2rem))] gap-4 p-4' : 'w-72',
                   )}
                 >
                   {item.columns.map((col, i) => (
-                    <div key={i} className="min-w-0 flex-1">
-                      {col.heading && <p className="px-3 pb-1 pt-2 text-xs font-semibold text-muted-foreground">{col.heading}</p>}
-                      <ul>
+                    <div key={i} className={cn('min-w-0', col.cols ? 'flex-[3]' : 'flex-1 border-l pl-4')}>
+                      {col.heading && <p className="px-3 pb-2 pt-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{col.heading}</p>}
+                      <ul className={cn(col.cols === 3 && 'grid grid-cols-3 gap-x-2 gap-y-0')}>
                         {col.links.map((link) => (
                           <li key={link.href + link.label}>
-                            <Link href={link.href} className="flex flex-col rounded-lg px-3 py-2 hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none">
+                            <Link
+                              href={link.href}
+                              onClick={() => announceFilter(link)}
+                              className="flex flex-col rounded-lg px-3 py-2 hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
+                            >
                               <span className="text-[15px] font-semibold">{link.label}</span>
                               {link.note && <span className="text-sm text-muted-foreground">{link.note}</span>}
                             </Link>
@@ -124,6 +134,7 @@ export function MobileMenu({
 }) {
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(null)
+  const [subExpanded, setSubExpanded] = useState<string | null>(null)
   const pathname = usePathname()
 
   useEffect(() => setOpen(false), [pathname])
@@ -161,21 +172,47 @@ export function MobileMenu({
                   </button>
                   {expanded === item.id && (
                     <div id={`m-${item.id}`} className="mb-2 ml-3 border-l pl-2">
-                      {item.columns.map((col, i) => (
-                        <div key={i}>
-                          {col.heading && <p className="px-3 pb-1 pt-3 text-xs font-semibold text-muted-foreground">{col.heading}</p>}
-                          <ul>
-                            {col.links.map((link) => (
-                              <li key={link.href + link.label}>
-                                <Link href={link.href} onClick={() => setOpen(false)} className="flex min-h-11 flex-col justify-center rounded-md px-3 py-1.5 hover:bg-secondary">
-                                  <span className="text-[15px] font-medium">{link.label}</span>
-                                  {link.note && <span className="text-sm text-muted-foreground">{link.note}</span>}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
+                      {item.columns.map((col, i) => {
+                        const subId = `${item.id}-${i}`
+                        const collapsible = Boolean(col.heading) && col.links.length > 6
+                        const showLinks = !collapsible || subExpanded === subId
+                        return (
+                          <div key={i}>
+                            {col.heading && !collapsible && <p className="px-3 pb-1 pt-3 text-xs font-semibold text-muted-foreground">{col.heading}</p>}
+                            {collapsible && (
+                              <button
+                                type="button"
+                                aria-expanded={showLinks}
+                                aria-controls={`m-${subId}`}
+                                onClick={() => setSubExpanded(showLinks ? null : subId)}
+                                className="flex min-h-11 w-full items-center justify-between rounded-md px-3 text-left text-[15px] font-semibold hover:bg-secondary"
+                              >
+                                {col.heading}
+                                <ChevronDown className={cn('size-4 transition-transform', showLinks && 'rotate-180')} aria-hidden="true" />
+                              </button>
+                            )}
+                            {showLinks && (
+                              <ul id={`m-${subId}`}>
+                                {col.links.map((link) => (
+                                  <li key={link.href + link.label}>
+                                    <Link
+                                      href={link.href}
+                                      onClick={() => {
+                                        announceFilter(link)
+                                        setOpen(false)
+                                      }}
+                                      className="flex min-h-11 flex-col justify-center rounded-md px-3 py-1.5 hover:bg-secondary"
+                                    >
+                                      <span className="text-[15px] font-medium">{link.label}</span>
+                                      {link.note && <span className="text-sm text-muted-foreground">{link.note}</span>}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
                   )}
                 </li>

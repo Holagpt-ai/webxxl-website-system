@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { builtSites, examples as copy } from '@/content/home/copy'
 import { demoCategories, demoCategoryLabel, demos, type DemoCategory } from '@/content/home/demos'
@@ -12,12 +12,27 @@ import { cn } from '@/lib/utils'
 import { eyebrows, exampleList, noteExamples } from '@/content/home/upgrade'
 import { Eyebrow, sectionTitle } from './eyebrow'
 import { HandNote } from './hand-note'
+import { FILTER_EVENT } from './header-menus'
 
 const INITIAL_COUNT = 8
 
 export function Examples({ locale }: { locale: Locale }) {
   const [filter, setFilter] = useState<'all' | DemoCategory>('all')
   const [expanded, setExpanded] = useState(false)
+
+  useEffect(() => {
+    const apply = (id: string | null) => {
+      if (id && demoCategories.some((c) => c.id === id)) {
+        setFilter(id as DemoCategory)
+        setExpanded(false)
+      }
+    }
+    apply(new URLSearchParams(window.location.search).get('cat'))
+    const onFilter = (e: Event) => apply((e as CustomEvent<string>).detail)
+    window.addEventListener(FILTER_EVENT, onFilter)
+    return () => window.removeEventListener(FILTER_EVENT, onFilter)
+  }, [])
+
   const matching = demos.filter((d) => filter === 'all' || d.category === filter)
   const visible = expanded ? matching : matching.slice(0, INITIAL_COUNT)
 
