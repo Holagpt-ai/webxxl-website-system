@@ -95,14 +95,24 @@ export const examples = {
   filters: l('Filter examples', 'Filtrar ejemplos'),
   preview: l('Preview', 'Ver'),
   exampleBadge: l('Example design', 'Diseño de ejemplo'),
+  emptyBuilt: l('No live sites in this group yet.', 'Aún no hay sitios publicados en este grupo.'),
   emptyFilter: l('No examples in this group yet.', 'Aún no hay ejemplos en este grupo.'),
 }
 
-export const builtSites = [
-  { name: 'GoldieXO', category: l('Music & Entertainment', 'Música y entretenimiento'), url: 'https://goldiexo.com', image: '/images/built/goldiexo.jpg', alt: l('Screenshot of the GoldieXO website', 'Captura del sitio web de GoldieXO') },
-  { name: 'Stocksist', category: l('Finance', 'Finanzas'), url: 'https://stocksist.com', image: '/images/built/stocksist.jpg', alt: l('Screenshot of the Stocksist website', 'Captura del sitio web de Stocksist') },
-  { name: 'ABMED', category: l('Healthcare', 'Salud'), url: 'https://abmedclinicalresearch.com', image: '/images/built/abmed.jpg', alt: l('Screenshot of the ABMED Clinical Research website', 'Captura del sitio web de ABMED Clinical Research') },
-  { name: 'DramaKing', category: l('Streaming', 'Streaming'), url: 'https://dramaking.video', image: '/images/built/dramaking.jpg', alt: l('Screenshot of the DramaKing website', 'Captura del sitio web de DramaKing') },
+export const builtSites: {
+  name: string
+  filter: 'health' | 'media'
+  category: Localized
+  url: string
+  image: string
+  alt: Localized
+}[] = [
+  { name: 'GoldieXO', filter: 'media', category: l('Music & Entertainment', 'Música y entretenimiento'), url: 'https://goldiexo.com', image: '/images/built/goldiexo.jpg', alt: l('Screenshot of the GoldieXO website', 'Captura del sitio web de GoldieXO') },
+  { name: 'Stocksist', filter: 'media', category: l('Finance', 'Finanzas'), url: 'https://stocksist.com', image: '/images/built/stocksist.jpg', alt: l('Screenshot of the Stocksist website', 'Captura del sitio web de Stocksist') },
+  { name: 'ABMED Aesthetics', filter: 'health', category: l('Health & Beauty', 'Salud y belleza'), url: 'https://abmedaesthetics.com/', image: '/images/built/abmed-aesthetics.jpg', alt: l('Screenshot of the ABMED Aesthetics website', 'Captura del sitio web de ABMED Aesthetics') },
+  { name: 'ABMED Physicians Group', filter: 'health', category: l('Healthcare', 'Salud'), url: 'https://abmedphysiciansgroup.com/', image: '/images/built/abmed-physicians.jpg', alt: l('Screenshot of the ABMED Physicians Group website', 'Captura del sitio web de ABMED Physicians Group') },
+  { name: 'ABMED Clinical Research', filter: 'health', category: l('Healthcare', 'Salud'), url: 'https://abmedclinicalresearch.com', image: '/images/built/abmed.jpg', alt: l('Screenshot of the ABMED Clinical Research website', 'Captura del sitio web de ABMED Clinical Research') },
+  { name: 'DramaKing', filter: 'media', category: l('Streaming', 'Streaming'), url: 'https://dramaking.video', image: '/images/built/dramaking.jpg', alt: l('Screenshot of the DramaKing website', 'Captura del sitio web de DramaKing') },
 ]
 
 export const steps = {

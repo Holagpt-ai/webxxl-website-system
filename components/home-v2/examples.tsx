@@ -13,17 +13,37 @@ import { cn } from '@/lib/utils'
 export function Examples({ locale }: { locale: Locale }) {
   const [filter, setFilter] = useState<'all' | DemoCategory>('all')
   const visible = demos.filter((d) => filter === 'all' || d.category === filter)
+  const visibleBuilt = builtSites.filter((s) => filter === 'all' || s.filter === filter)
 
   return (
     <section id="examples" className="scroll-mt-20 py-16 md:py-24" aria-labelledby="examples-title">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 id="examples-title" className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{t(copy.title, locale)}</h2>
 
+        <div role="group" aria-label={t(copy.filters, locale)} className="mt-6 flex flex-wrap gap-2">
+          {demoCategories.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={filter === c.id}
+              onClick={() => setFilter(c.id)}
+              className={cn(
+                'h-11 rounded-full border px-5 text-base font-semibold transition-colors',
+                filter === c.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-foreground hover:bg-secondary',
+              )}
+            >
+              {t(c.label, locale)}
+            </button>
+          ))}
+        </div>
+        <p className="sr-only" aria-live="polite">{visibleBuilt.length + visible.length} / {builtSites.length + demos.length}</p>
+
         <div className="mt-10">
           <h3 className="text-2xl font-bold">{t(copy.built, locale)}</h3>
           <p className="mt-1 text-lg text-muted-foreground">{t(copy.builtSub, locale)}</p>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {builtSites.map((site) => (
+          {visibleBuilt.length === 0 && <p className="mt-6 text-lg text-muted-foreground">{t(copy.emptyBuilt, locale)}</p>}
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleBuilt.map((site) => (
               <li key={site.name} className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-card">
                 <div className="relative aspect-[16/10] bg-muted">
                   <Image src={site.image} alt={t(site.alt, locale)} fill sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw" className="object-cover object-top" />
@@ -53,24 +73,6 @@ export function Examples({ locale }: { locale: Locale }) {
           <h3 className="max-w-3xl text-balance text-2xl font-bold">{t(copy.designs, locale)}</h3>
           <p className="mt-1 max-w-3xl text-lg text-muted-foreground">{t(copy.designsSub, locale)}</p>
 
-          <div role="group" aria-label={t(copy.filters, locale)} className="mt-6 flex flex-wrap gap-2">
-            {demoCategories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={filter === c.id}
-                onClick={() => setFilter(c.id)}
-                className={cn(
-                  'h-11 rounded-full border px-5 text-base font-semibold transition-colors',
-                  filter === c.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-foreground hover:bg-secondary',
-                )}
-              >
-                {t(c.label, locale)}
-              </button>
-            ))}
-          </div>
-
-          <p className="sr-only" aria-live="polite">{visible.length} / {demos.length}</p>
           {visible.length === 0 ? (
             <p className="mt-8 text-lg text-muted-foreground">{t(copy.emptyFilter, locale)}</p>
           ) : (
