@@ -1,0 +1,73 @@
+'use server'
+
+import { siteConfig } from '@/config/site'
+
+/**
+ * Homepage lead form. Sends the request by email through Resend.
+ * Required env: RESEND_API_KEY. Optional: LEADS_FROM_EMAIL (default onboarding@resend.dev).
+ * Fails honestly with { ok: false } so the UI never shows a fake confirmation.
+ */
+
+export type HomeLeadPayload = {
+  name: string
+  business: string
+  phone: string
+  email: string
+  businessType: string
+  plan: string
+  message?: string
+  locale: string
+  /** Honeypot: must stay empty. */
+  website_url?: string
+}
+
+export type HomeLeadResult = { ok: true } | { ok: false; error: 'invalid' | 'server' }
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const MAX = 2000
+
+const cap = (value: string | undefined, max = 200) => (value ?? '').trim().slice(0, max)
+
+export async function submitHomeLead(payload: HomeLeadPayload): Promise<HomeLeadResult> {
+  if (payload.website_url) return { ok: true }
+
+  const name = cap(payload.name, 120)
+  const business = cap(payload.business, 160)
+  const phone = cap(payload.phone, 40)
+  const email = cap(payload.email, 200)
+  if (!name || !business || phone.replace(/\D/g, '').length < 7 || !EMAIL.test(email)) {
+    return { ok: false, error: 'invalid' }
+  }
+
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) return { ok: false, error: 'server' }
+
+  const lines = [
+    `Name: ${name}`,
+    `Business: ${business}`,
+    `Phone: ${phone}`,
+    `Email: ${email}`,
+    `Business type: ${cap(payload.businessType, 60) || '—'}`,
+    `Plan: ${cap(payload.plan, 60) || '—'}`,
+    `Language: ${cap(payload.locale, 5)}`,
+    '',
+    `Message: ${cap(payload.message, MAX) || '—'}`,
+  ]
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: `WebXXL <${process.env.LEADS_FROM_EMAIL ?? 'onboarding@resend.dev'}>`,
+        to: [siteConfig.email],
+        reply_to: email,
+        subject: `[WebXXL] New website request — ${business}`,
+        text: `New website request from the WebXXL homepage:\n\n${lines.join('\n')}`,
+      }),
+    })
+    return res.ok ? { ok: true } : { ok: false, error: 'server' }
+  } catch {
+    return { ok: false, error: 'server' }
+  }
+}
