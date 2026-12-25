@@ -11,6 +11,7 @@ import { Comparison } from '@/components/home-v2/comparison'
 import { Examples } from '@/components/home-v2/examples'
 import { Steps, Benefits } from '@/components/home-v2/steps-benefits'
 import { Pricing } from '@/components/home-v2/pricing'
+import { WithWithout } from '@/components/home-v2/with-without'
 import { FaqAndForm } from '@/components/home-v2/faq-and-form'
 import { LeadProvider } from '@/components/home-v2/lead-form'
 
@@ -42,6 +43,7 @@ export default async function HomePage({ params, searchParams }: Props) {
       <Examples locale={locale} />
       <Steps locale={locale} />
       <Benefits locale={locale} />
+      <WithWithout locale={locale} />
       <Pricing locale={locale} />
       <FaqAndForm locale={locale} initialType={initialType} />
       <JsonLd

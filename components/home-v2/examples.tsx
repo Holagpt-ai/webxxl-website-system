@@ -9,15 +9,26 @@ import { demoCategories, demoCategoryLabel, demos, type DemoCategory } from '@/c
 import type { Locale } from '@/lib/i18n/config'
 import { localizePath, t } from '@/lib/i18n/localize'
 import { cn } from '@/lib/utils'
+import { eyebrows, exampleList, noteExamples } from '@/content/home/upgrade'
+import { Eyebrow, sectionTitle } from './eyebrow'
+import { HandNote } from './hand-note'
+
+const INITIAL_COUNT = 8
 
 export function Examples({ locale }: { locale: Locale }) {
   const [filter, setFilter] = useState<'all' | DemoCategory>('all')
-  const visible = demos.filter((d) => filter === 'all' || d.category === filter)
+  const [expanded, setExpanded] = useState(false)
+  const matching = demos.filter((d) => filter === 'all' || d.category === filter)
+  const visible = expanded ? matching : matching.slice(0, INITIAL_COUNT)
 
   return (
     <section id="examples" className="scroll-mt-20 py-16 md:py-24" aria-labelledby="examples-title">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="examples-title" className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{t(copy.title, locale)}</h2>
+        <Eyebrow>{t(eyebrows.examples, locale)}</Eyebrow>
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+          <h2 id="examples-title" className={sectionTitle}>{t(copy.title, locale)}</h2>
+          <HandNote arrow="left" arrowFirst className="text-2xl sm:text-3xl">{t(noteExamples, locale)}</HandNote>
+        </div>
 
         <div className="mt-10">
           <h3 className="text-2xl font-bold">{t(copy.built, locale)}</h3>
@@ -68,7 +79,7 @@ export function Examples({ locale }: { locale: Locale }) {
               </button>
             ))}
           </div>
-          <p className="sr-only" aria-live="polite">{visible.length} / {demos.length}</p>
+          <p className="sr-only" aria-live="polite">{visible.length} / {matching.length}</p>
           <p className="mt-4 max-w-3xl text-lg text-muted-foreground">{t(copy.designsSub, locale)}</p>
 
           {visible.length === 0 ? (
@@ -100,6 +111,18 @@ export function Examples({ locale }: { locale: Locale }) {
                 </li>
               ))}
             </ul>
+          )}
+          {matching.length > INITIAL_COUNT && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((v) => !v)}
+                className="inline-flex h-14 w-full items-center justify-center rounded-lg border-2 border-primary px-8 text-lg font-semibold text-primary hover:bg-secondary sm:w-auto"
+              >
+                {expanded ? t(exampleList.showLess, locale) : t(exampleList.showAll(matching.length), locale)}
+              </button>
+            </div>
           )}
         </div>
       </div>

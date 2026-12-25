@@ -54,6 +54,7 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-hand), 'Caveat', cursive;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-serif: var(--font-demo-serif), Georgia, serif;
   --font-display: var(--font-demo-display), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;

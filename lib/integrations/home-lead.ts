@@ -28,6 +28,55 @@ const MAX = 2000
 
 const cap = (value: string | undefined, max = 200) => (value ?? '').trim().slice(0, max)
 
+export type ChatLeadPayload = {
+  name: string
+  /** Phone number or email address. */
+  contact: string
+  message: string
+  locale: string
+  /** Honeypot: must stay empty. */
+  website_url?: string
+}
+
+async function sendLeadEmail(subject: string, text: string, replyTo?: string): Promise<HomeLeadResult> {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) return { ok: false, error: 'server' }
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: `WebXXL <${process.env.LEADS_FROM_EMAIL ?? 'onboarding@resend.dev'}>`,
+        to: [siteConfig.email],
+        ...(replyTo ? { reply_to: replyTo } : {}),
+        subject,
+        text,
+      }),
+    })
+    return res.ok ? { ok: true } : { ok: false, error: 'server' }
+  } catch {
+    return { ok: false, error: 'server' }
+  }
+}
+
+/** Website chat widget "Talk to a person" form. Same Resend route and recipient as the main form. */
+export async function submitChatLead(payload: ChatLeadPayload): Promise<HomeLeadResult> {
+  if (payload.website_url) return { ok: true }
+
+  const name = cap(payload.name, 120)
+  const contact = cap(payload.contact, 200)
+  const message = cap(payload.message, MAX)
+  const isEmail = EMAIL.test(contact)
+  const isPhone = !isEmail && contact.replace(/\D/g, '').length >= 7
+  if (!name || !message || (!isEmail && !isPhone)) return { ok: false, error: 'invalid' }
+
+  return sendLeadEmail(
+    `[WebXXL] Website chat message — ${name}`,
+    `New message from the WebXXL website chat:\n\nName: ${name}\n${isEmail ? 'Email' : 'Phone'}: ${contact}\nLanguage: ${cap(payload.locale, 5)}\n\nMessage: ${message}`,
+    isEmail ? contact : undefined,
+  )
+}
+
 export async function submitHomeLead(payload: HomeLeadPayload): Promise<HomeLeadResult> {
   if (payload.website_url) return { ok: true }
 

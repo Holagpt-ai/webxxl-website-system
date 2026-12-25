@@ -7,6 +7,9 @@ import { pricingCopy as copy } from '@/content/home/copy'
 import type { Locale } from '@/lib/i18n/config'
 import { t } from '@/lib/i18n/localize'
 import { cn } from '@/lib/utils'
+import { eyebrows, notePricing } from '@/content/home/upgrade'
+import { Eyebrow, sectionTitle } from './eyebrow'
+import { HandNote } from './hand-note'
 import { usePlanSelection } from './lead-form'
 
 const usd = (n: number) => `$${n.toFixed(2)}`
@@ -40,7 +43,8 @@ export function Pricing({ locale }: { locale: Locale }) {
     <section id="pricing" className="scroll-mt-20 py-16 md:py-24" aria-labelledby="pricing-title">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 id="pricing-title" className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{t(copy.title, locale)}</h2>
+          <Eyebrow>{t(eyebrows.pricing, locale)}</Eyebrow>
+          <h2 id="pricing-title" className={`${sectionTitle} mt-3`}>{t(copy.title, locale)}</h2>
           <p className="mt-3 text-lg text-muted-foreground">{t(copy.sub, locale)}</p>
           <div role="radiogroup" aria-label={t(copy.toggleLabel, locale)} className="mx-auto mt-8 inline-flex gap-1 rounded-full border bg-card p-1">
             {toggle(t(copy.monthly, locale), !yearly, () => setYearly(false))}
@@ -59,6 +63,11 @@ export function Pricing({ locale }: { locale: Locale }) {
               >
                 {plan.badge && (
                   <span className="absolute -top-3.5 left-6 rounded-full bg-primary px-4 py-1 text-sm font-semibold text-primary-foreground">{t(plan.badge, locale)}</span>
+                )}
+                {plan.highlighted && (
+                  <HandNote arrow="down-right" className="absolute -top-12 right-4 z-10 text-xl sm:text-2xl lg:-top-14">
+                    {t(notePricing, locale)}
+                  </HandNote>
                 )}
                 <div>
                   <h3 className="text-2xl font-bold">{t(plan.name, locale)}</h3>

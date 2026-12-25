@@ -368,5 +368,15 @@
   "by": "Iain Feeney",
   "id": "KP1lfW7ipOk",
   "alt": "A man in a blue uniform standing in front of a building"
+ },
+ "public/images/hero/barber-at-work.jpg": {
+  "by": "Pexels (photo 2061820)",
+  "id": "2061820",
+  "alt": "A barber giving a haircut in his shop"
+ },
+ "public/images/hero/shop-owner.jpg": {
+  "by": "Pexels (photo 7289739)",
+  "id": "7289739",
+  "alt": "A smiling shop owner leaning on a shipping box"
  }
 }

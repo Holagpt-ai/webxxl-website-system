@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Caveat, Plus_Jakarta_Sans } from 'next/font/google'
+import { ChatWidget } from '@/components/home-v2/chat-widget'
 import { Analytics } from '@vercel/analytics/next'
 import { siteConfig } from '@/config/site'
 import { getLocaleConfig } from '@/lib/i18n/config'
@@ -21,6 +22,8 @@ function isDemoPath(pathname: string): boolean {
 }
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
+
+const caveat = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap' })
 
 export const dynamicParams = false
 
@@ -64,7 +67,7 @@ export default async function LocaleLayout({
   const demo = isDemoPath(pathname)
 
   return (
-    <html lang={getLocaleConfig(locale).htmlLang} className={`${jakarta.variable} bg-background`}>
+    <html lang={getLocaleConfig(locale).htmlLang} className={`${jakarta.variable} ${caveat.variable} bg-background`}>
       <body className="min-h-dvh font-sans antialiased">
         <a
           href="#main"
@@ -76,6 +79,7 @@ export default async function LocaleLayout({
         <main id="main">{children}</main>
         {!portal && !demo && <SiteFooter locale={locale} />}
         {!portal && !demo && <MobileStickyBar locale={locale} />}
+        {!portal && !demo && <ChatWidget locale={locale} />}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
