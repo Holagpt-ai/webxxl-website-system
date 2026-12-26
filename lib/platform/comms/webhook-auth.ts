@@ -7,7 +7,7 @@ export type VerifiedRelayAuth = {
 
 /**
  * Chatwoot CE does not provide a universal signed-webhook header in all editions.
- * WebXXL private relay signs `${timestamp}.${rawBody}` — timestamp is bound to the signature.
+ * Webstar private relay signs `${timestamp}.${rawBody}` — timestamp is bound to the signature.
  */
 export function verifyChatwootRelaySignature(input: {
   rawBody: string

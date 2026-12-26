@@ -12,7 +12,7 @@ export type SiteLeadConnectorPayload = {
 }
 
 export type SiteLeadConnectorConfig = {
-  /** Absolute base URL of the WebXXL app (no trailing slash), e.g. `https://app.example.com`. */
+  /** Absolute base URL of the Webstar app (no trailing slash), e.g. `https://app.example.com`. */
   intakeBaseUrl: string
   /** `ManagedSiteLeadIntakeCredential.publicKeyId` — identifies the site credential, not the tenant. */
   publicKeyId: string

@@ -6,7 +6,7 @@ export async function registerSalesLeadBridgeCandidate(input: {
   customerAccountId: string
   salesLeadId: string
   idempotencyKey: string
-  /** Required when SalesLead.customerAccountId is null (WebXXL-owned intake). */
+  /** Required when SalesLead.customerAccountId is null (Webstar-owned intake). */
   verifiedSourceOwnership?: boolean
 }): Promise<CrmResult<{ id: string; status: string }>> {
   const lead = await prisma.salesLead.findUnique({ where: { id: input.salesLeadId } })

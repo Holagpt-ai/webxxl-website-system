@@ -11,8 +11,8 @@ if grep -ri --include='*.yml' --include='*.yaml' --include='*.ps1' --include='*.
 fi
 
 for svc in chatwoot postiz paperclip; do
-  if ! grep -R --include='*.yml' -E "name:[[:space:]]*webxxl-stg-${svc}" "$SERVICES_ROOT/$svc" >/dev/null; then
-    echo "Missing webxxl-stg-${svc} project name under $svc" >&2
+  if ! grep -R --include='*.yml' -E "name:[[:space:]]*webstar-stg-${svc}" "$SERVICES_ROOT/$svc" >/dev/null; then
+    echo "Missing webstar-stg-${svc} project name under $svc" >&2
     exit 1
   fi
 done

@@ -40,7 +40,7 @@ export const ctas = {
     href: '/pricing',
   },
   contact: {
-    label: { en: 'Contact WebXXL', es: 'Contactar a WebXXL' },
+    label: { en: 'Contact Webstar', es: 'Contactar a Webstar' },
     href: '/contact',
   },
   clientLogin: {

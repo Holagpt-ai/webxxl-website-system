@@ -2,7 +2,7 @@
 # Requires Docker Compose v2.24+ for !reset / !override list merge tags.
 #   docker compose -f docker-compose.yml -f docker-compose.staging.override.yml config
 
-name: webxxl-stg-paperclip
+name: webstar-stg-paperclip
 
 services:
   server:

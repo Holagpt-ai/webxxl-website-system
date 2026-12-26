@@ -1,3 +1,8 @@
+import {
+  readEnvFirst,
+  SITE_LEAD_INTAKE_BASE_URL_ENV_KEYS,
+  SITE_LEAD_INTAKE_PUBLIC_KEY_ENV_KEYS,
+} from '@/config/legacy-env'
 import type { SiteLeadConnectorConfig } from '@/lib/platform/site-leads/connector/types'
 
 const DEFAULT_TIMEOUT_MS = 15_000
@@ -30,8 +35,12 @@ export function resolveSiteLeadConnectorConfigFromEnv(input?: {
   secretEnvVar?: string
 }): SiteLeadConnectorConfig {
   const opts = input ?? {}
-  const intakeBaseUrl = process.env[opts.intakeBaseUrlEnv ?? 'WEBXXL_SITE_LEAD_INTAKE_BASE_URL']?.trim()
-  const publicKeyId = process.env[opts.publicKeyIdEnv ?? 'WEBXXL_SITE_LEAD_INTAKE_PUBLIC_KEY_ID']?.trim()
+  const intakeBaseUrl = opts.intakeBaseUrlEnv
+    ? process.env[opts.intakeBaseUrlEnv]?.trim()
+    : readEnvFirst(process.env, SITE_LEAD_INTAKE_BASE_URL_ENV_KEYS)
+  const publicKeyId = opts.publicKeyIdEnv
+    ? process.env[opts.publicKeyIdEnv]?.trim()
+    : readEnvFirst(process.env, SITE_LEAD_INTAKE_PUBLIC_KEY_ENV_KEYS)
   if (!intakeBaseUrl || !publicKeyId) {
     throw new Error('Managed-site lead intake connector is not configured')
   }

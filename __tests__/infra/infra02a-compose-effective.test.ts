@@ -107,7 +107,7 @@ describe('INFRA-02A effective compose isolation', () => {
       },
       repoRoot,
     )
-    expect(cfg.name).toBe('webxxl-stg-paperclip')
+    expect(cfg.name).toBe('webstar-stg-paperclip')
     expect(cfg.services?.db?.ports ?? []).toHaveLength(0)
     expect(assertLocalhostOrNoPublish(cfg, 'server')).toBeNull()
   })
@@ -130,7 +130,7 @@ describe('INFRA-02A effective compose isolation', () => {
       },
       repoRoot,
     )
-    expect(cfg.name).toBe('webxxl-stg-postiz')
+    expect(cfg.name).toBe('webstar-stg-postiz')
     expect(assertNoFixedContainerNames(cfg)).toBeNull()
     expect(assertLocalhostOrNoPublish(cfg, 'postiz')).toBeNull()
     expect(cfg.services?.temporal?.ports ?? []).toHaveLength(0)

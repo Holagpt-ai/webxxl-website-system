@@ -1,4 +1,9 @@
 import { NextResponse } from 'next/server'
+import {
+  getRequestHeader,
+  LEGACY_WEBXXL_REQUEST_HEADERS,
+  WEBSTAR_REQUEST_HEADERS,
+} from '@/lib/http/webstar-request-headers'
 import { COMMS_WEBHOOK_REPLAY_TOLERANCE_SECONDS, isChatwootWebhookIngestEnabled } from '@/config/comms-backend'
 import { ingestChatwootWebhook } from '@/lib/platform/comms/webhook-ingest-service'
 import { commsResultHttpStatus } from '@/lib/platform/comms/comms-api-map'
@@ -19,8 +24,16 @@ export async function POST(request: Request) {
   }
 
   const rawBody = await request.text()
-  const signatureHeader = request.headers.get('x-webxxl-chatwoot-signature')
-  const timestampHeader = request.headers.get('x-webxxl-chatwoot-timestamp')
+  const signatureHeader = getRequestHeader(
+    request,
+    WEBSTAR_REQUEST_HEADERS.chatwootSignature,
+    LEGACY_WEBXXL_REQUEST_HEADERS.chatwootSignature,
+  )
+  const timestampHeader = getRequestHeader(
+    request,
+    WEBSTAR_REQUEST_HEADERS.chatwootTimestamp,
+    LEGACY_WEBXXL_REQUEST_HEADERS.chatwootTimestamp,
+  )
   const clientIdempotencyKey = request.headers.get('x-idempotency-key')
   const providerInstanceId = process.env.CHATWOOT_PROVIDER_INSTANCE_ID ?? 'chatwoot_staging_infra02'
 

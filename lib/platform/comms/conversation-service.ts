@@ -240,7 +240,7 @@ export async function getAccountConversation(input: {
       providerConnected,
       transcriptAvailable: false,
       transcriptNote:
-        'Message transcript is not stored in WebXXL for customer read; use CRM timeline for linked contact history when authorized.',
+        'Message transcript is not stored in Webstar for customer read; use CRM timeline for linked contact history when authorized.',
     },
   }
 }

@@ -1,9 +1,9 @@
 /**
  * INTEGRATION BOUNDARY — Social scheduler (Postiz).
- * Scheduler runs at app.webbxxl.com; the main site links out (no iframe).
+ * Scheduler runs at app.webstar.website; the main site links out (no iframe).
  */
 
-export const schedulerUrl = process.env.NEXT_PUBLIC_SCHEDULER_URL || 'https://app.webbxxl.com'
+export const schedulerUrl = process.env.NEXT_PUBLIC_SCHEDULER_URL || 'https://app.webstar.website'
 
 export type SchedulerStatus =
   | { ok: true; latencyMs: number }

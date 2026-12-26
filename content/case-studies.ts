@@ -47,8 +47,8 @@ export const caseStudies: CaseStudy[] = [
       'Identificamos sus servicios de mayor valor —reparación urgente, reemplazo de equipos y planes de mantenimiento— y diseñamos la estructura del sitio y el embudo del CRM alrededor de cada uno.',
     ),
     solution: l(
-      'A refreshed brand, a mobile-first website with service-area pages and click-to-call, and WebXXL CRM with seasonal SMS reminders for maintenance customers.',
-      'Una marca renovada, un sitio pensado para móviles con páginas por zona y clic para llamar, y WebXXL CRM con recordatorios por SMS de temporada.',
+      'A refreshed brand, a mobile-first website with service-area pages and click-to-call, and Webstar CRM with seasonal SMS reminders for maintenance customers.',
+      'Una marca renovada, un sitio pensado para móviles con páginas por zona y clic para llamar, y Webstar CRM con recordatorios por SMS de temporada.',
     ),
     services: ['website-design', 'crm', 'campaigns', 'hosting'],
     metrics: [
@@ -76,8 +76,8 @@ export const caseStudies: CaseStudy[] = [
       'Nos enfocamos en una conversión —la inspección gratuita— y creamos páginas dedicadas a daños por tormenta y reemplazo completo.',
     ),
     solution: l(
-      'A new website with project galleries, inspection request forms routed into WebXXL CRM, and follow-up email campaigns for homeowners awaiting insurance decisions.',
-      'Un nuevo sitio con galerías, formularios de inspección conectados a WebXXL CRM y campañas de seguimiento para propietarios en espera del seguro.',
+      'A new website with project galleries, inspection request forms routed into Webstar CRM, and follow-up email campaigns for homeowners awaiting insurance decisions.',
+      'Un nuevo sitio con galerías, formularios de inspección conectados a Webstar CRM y campañas de seguimiento para propietarios en espera del seguro.',
     ),
     services: ['website-design', 'landing-pages', 'lead-capture', 'campaigns'],
     metrics: [
@@ -105,8 +105,8 @@ export const caseStudies: CaseStudy[] = [
       'Organizamos los tratamientos en menús claros y diseñamos recorridos de nueva reserva según los intervalos habituales.',
     ),
     solution: l(
-      'An elegant website with treatment pages and membership sign-ups, connected to WebXXL CRM with automated rebooking reminders by SMS and email.',
-      'Un sitio elegante con páginas de tratamientos y membresías, conectado a WebXXL CRM con recordatorios automáticos por SMS y correo.',
+      'An elegant website with treatment pages and membership sign-ups, connected to Webstar CRM with automated rebooking reminders by SMS and email.',
+      'Un sitio elegante con páginas de tratamientos y membresías, conectado a Webstar CRM con recordatorios automáticos por SMS y correo.',
     ),
     services: ['website-design', 'crm', 'campaigns', 'ecommerce'],
     metrics: [

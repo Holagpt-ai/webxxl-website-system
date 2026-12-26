@@ -37,7 +37,7 @@ export function isSocialOAuthConnectEnabled(): boolean {
 export function postizApiBaseUrl(): string {
   const explicit = process.env.POSTIZ_API_BASE_URL?.trim()
   if (explicit) return explicit.replace(/\/$/, '')
-  const scheduler = process.env.NEXT_PUBLIC_SCHEDULER_URL?.trim() || 'https://app.webbxxl.com'
+  const scheduler = process.env.NEXT_PUBLIC_SCHEDULER_URL?.trim() || 'https://app.webstar.website'
   return `${scheduler.replace(/\/$/, '')}/public/v1`
 }
 

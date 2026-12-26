@@ -1,8 +1,10 @@
-# WebXXL — Website & Business Operations Platform
+# Webstar — Website & Business Operations Platform
 
-**Repository:** [`Holagpt-ai/webxxl-website-system`](https://github.com/Holagpt-ai/webxxl-website-system) · **Primary branch:** `main` · **Product:** WebXXL · **Portal reference:** `https://www.webbxxl.com` (double `b`) · **Reconciled:** 2026-10-25.
+**Repository:** [`Holagpt-ai/webxxl-website-system`](https://github.com/Holagpt-ai/webxxl-website-system) (GitHub name unchanged) · **Primary branch:** `main` · **Product:** Webstar · **Public site:** [`https://webstar.website`](https://webstar.website) · **Reconciled:** 2026-12-25.
 
-WebXXL is a modular, multi-tenant managed-website and business-operations platform. Source on `main` is not the same thing as an enabled provider, an applied migration, or a verified customer workflow.
+Webstar is a modular, multi-tenant managed-website and business-operations platform. Source on `main` is not the same thing as an enabled provider, an applied migration, or a verified customer workflow.
+
+> Rebranded to Webstar Dec 2026. Older docs may still reference WebXXL, `webbxxl.com`, or `Holagpt-ai/webxxl-website-system` as historical facts.
 
 ## First read
 
@@ -39,14 +41,9 @@ Use `pnpm typecheck`, `pnpm test`, and `pnpm build` for the change in front of y
 Continuity checks (no install):
 
 ```bash
-node scripts/validate-continuity.mjs
-node scripts/validate-adr.mjs
-node scripts/validate-routes.mjs
-node scripts/validate-seo.mjs
-node scripts/validate-generated.mjs
-node --test __tests__/docs/*.test.mjs
+pnpm continuity:start
+pnpm continuity:checkpoint
+pnpm continuity:close
 ```
 
-## Delivery control
-
-Cursor owns backend, data, APIs, migrations, docs, CI, Git, and deployment logic. v0.app owns visual UI/UX. Do not edit the same files from both tools unless the assignment explicitly says it is an integration PR. GitHub is the source repository. Vercel hosts the WebXXL application. Every nontrivial change goes branch, focused tests, pull request, owner review. Do not merge from an agent session unless the owner asked for the merge.
+Brand constants live in [`config/brand.ts`](config/brand.ts). Staging database identity env vars use `WEBSTAR_*` names with fallback to legacy `WEBXXL_*` until Vercel env is updated.

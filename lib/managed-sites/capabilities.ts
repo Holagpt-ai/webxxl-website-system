@@ -17,7 +17,7 @@ export type CapabilityDefinition = {
 
 /**
  * What may be performed against a specific customer website.
- * This is separate from the portal module registry, which only lists WebXXL sections.
+ * This is separate from the portal module registry, which only lists Webstar sections.
  * enabledByDefault is a suggestion for new assignments. It never grants access by itself.
  */
 export const CAPABILITY_DEFINITIONS: readonly CapabilityDefinition[] = [
@@ -141,8 +141,8 @@ export const CAPABILITY_DEFINITIONS: readonly CapabilityDefinition[] = [
     key: 'site.custom_work',
     label: { en: 'Custom site work', es: 'Trabajo personalizado del sitio' },
     description: {
-      en: 'Redesigns, new features, and other work WebXXL must do.',
-      es: 'Rediseños, funciones nuevas y otro trabajo que debe hacer WebXXL.',
+      en: 'Redesigns, new features, and other work Webstar must do.',
+      es: 'Rediseños, funciones nuevas y otro trabajo que debe hacer Webstar.',
     },
     executionMode: 'HUMAN_REQUIRED',
     requiresApproval: false,

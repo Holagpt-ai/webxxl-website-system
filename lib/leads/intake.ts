@@ -67,7 +67,7 @@ export async function persistSalesLead(input: PersistSalesLeadInput) {
   await writeLeadActivity({
     leadId: lead.id,
     type: 'EMAIL_DELIVERED',
-    summary: 'Notification email delivered to WebXXL inbox',
+    summary: 'Notification email delivered to Webstar inbox',
   })
   await automationHooks.leadReceived({ leadId: lead.id, headline: lead.headline })
 

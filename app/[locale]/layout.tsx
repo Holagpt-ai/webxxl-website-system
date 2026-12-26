@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans } from 'next/font/google'
+import { Caveat, Plus_Jakarta_Sans } from 'next/font/google'
+import { ChatWidget } from '@/components/home-v2/chat-widget'
 import { Analytics } from '@vercel/analytics/next'
 import { siteConfig } from '@/config/site'
 import { getLocaleConfig } from '@/lib/i18n/config'
@@ -7,15 +8,22 @@ import { getDictionary } from '@/lib/i18n/dictionaries'
 import { localeStaticParams, resolveLocale } from '@/lib/i18n/server'
 import { buildMetadata } from '@/lib/seo'
 import { headers } from 'next/headers'
-import { SiteHeader } from '@/components/site/site-header'
-import { SiteFooter } from '@/components/site/site-footer'
+import { SiteHeader } from '@/components/home-v2/site-header'
+import { SiteFooter } from '@/components/home-v2/site-footer'
+import { MobileStickyBar } from '@/components/home-v2/mobile-sticky-bar'
 import '../globals.css'
 
 function isPortalPath(pathname: string): boolean {
   return /\/(?:dashboard|admin)(?:\/|$)/.test(pathname)
 }
 
+function isDemoPath(pathname: string): boolean {
+  return /\/demo\/[^/]+/.test(pathname)
+}
+
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
+
+const caveat = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap' })
 
 export const dynamicParams = false
 
@@ -56,9 +64,10 @@ export default async function LocaleLayout({
   const dict = getDictionary(locale)
   const pathname = (await headers()).get('x-pathname') ?? ''
   const portal = isPortalPath(pathname)
+  const demo = isDemoPath(pathname)
 
   return (
-    <html lang={getLocaleConfig(locale).htmlLang} className={`${jakarta.variable} bg-background`}>
+    <html lang={getLocaleConfig(locale).htmlLang} className={`${jakarta.variable} ${caveat.variable} bg-background`}>
       <body className="min-h-dvh font-sans antialiased">
         <a
           href="#main"
@@ -66,9 +75,11 @@ export default async function LocaleLayout({
         >
           {dict.common.skipToContent}
         </a>
-        {!portal && <SiteHeader locale={locale} />}
+        {!portal && !demo && <SiteHeader locale={locale} />}
         <main id="main">{children}</main>
-        {!portal && <SiteFooter locale={locale} />}
+        {!portal && !demo && <SiteFooter locale={locale} />}
+        {!portal && !demo && <MobileStickyBar locale={locale} />}
+        {!portal && !demo && <ChatWidget locale={locale} />}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

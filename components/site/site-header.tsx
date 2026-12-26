@@ -57,7 +57,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href={lp('/')} aria-label={`WebXXL — ${dict.common.home}`} className="shrink-0">
+        <Link href={lp('/')} aria-label={`Webstar — ${dict.common.home}`} className="shrink-0">
           <Logo />
         </Link>
         <HeaderNav items={items} label={dict.nav.mainNav} />
@@ -81,7 +81,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           <MobileNav
             items={items}
             openLabel={dict.common.openMenu}
-            title="WebXXL"
+            title="Webstar"
             primaryCta={bookCall}
             secondaryCta={login}
             languageSwitcher={<LanguageSwitcher locale={locale} label={dict.common.language} />}

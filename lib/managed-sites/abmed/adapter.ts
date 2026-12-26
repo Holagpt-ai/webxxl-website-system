@@ -88,7 +88,7 @@ export const abmedCampaignAdapter: ManagedSiteAdapter = {
     }
     return {
       state: 'connected',
-      detail: 'ABMED campaign control is configured. Changes still require WebXXL approval before ABMED review.',
+      detail: 'ABMED campaign control is configured. Changes still require Webstar approval before ABMED review.',
     }
   },
   async listCapabilities() {

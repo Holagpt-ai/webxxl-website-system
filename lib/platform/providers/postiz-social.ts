@@ -67,7 +67,7 @@ function platformSettings(platform: SocialPlatformKey): Record<string, unknown> 
   if (platform === 'instagram') return { __type: 'instagram', post_type: 'post' }
   if (platform === 'facebook') return { __type: 'facebook' }
   if (platform === 'x') return { __type: 'x', who_can_reply_post: 'everyone' }
-  if (platform === 'youtube') return { __type: 'youtube', title: 'WebXXL scheduled post', type: 'public' }
+  if (platform === 'youtube') return { __type: 'youtube', title: 'Webstar scheduled post', type: 'public' }
   return { __type: 'tiktok', privacy_level: 'PUBLIC_TO_EVERYONE', content_posting_method: 'DIRECT_POST' }
 }
 

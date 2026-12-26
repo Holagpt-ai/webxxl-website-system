@@ -25,7 +25,7 @@ export const commerceEn = {
     linkedOrder: 'Linked order',
     paymentConfirmed: 'Payment confirmed',
     paymentNotConfirmed: 'Payment not confirmed',
-    checkoutClosed: 'Online checkout is not open yet. Your WebXXL team will confirm any purchase with you directly.',
+    checkoutClosed: 'Online checkout is not open yet. Your Webstar team will confirm any purchase with you directly.',
   },
   pagination: {
     label: 'Pagination',
@@ -36,7 +36,7 @@ export const commerceEn = {
   states: {
     COMMERCE_DISABLED: {
       title: 'Commerce is not enabled yet',
-      body: 'Purchasing and billing data will appear here once WebXXL turns commerce on for your account. Nothing has been charged.',
+      body: 'Purchasing and billing data will appear here once Webstar turns commerce on for your account. Nothing has been charged.',
     },
     UNAUTHORIZED: {
       title: 'Your session has ended',
@@ -140,9 +140,9 @@ export const commerceEn = {
   } as Record<string, string>,
   marketplace: {
     title: 'Marketplace',
-    description: 'Browse WebXXL services, follow your requests and review your purchase history for this business account.',
+    description: 'Browse Webstar services, follow your requests and review your purchase history for this business account.',
     catalogTitle: 'Service catalog',
-    catalogDescription: 'Services available to your account. Prices appear only when WebXXL has configured them.',
+    catalogDescription: 'Services available to your account. Prices appear only when Webstar has configured them.',
     catalogEmpty: 'No services are listed for your account yet.',
     categoryFilter: 'Filter by category',
     priceNotConfigured: 'Price not configured',
@@ -164,7 +164,7 @@ export const commerceEn = {
     description: 'Billing group details, linked business accounts and messaging credit balances you are authorized to see.',
     groupSelect: 'Billing group',
     noGroupsTitle: 'No billing group linked',
-    noGroupsBody: 'This business account is not linked to a billing group yet. Your WebXXL team sets this up when billing begins.',
+    noGroupsBody: 'This business account is not linked to a billing group yet. Your Webstar team sets this up when billing begins.',
     groupTitle: 'Billing group',
     yourRole: 'Your role',
     groupStatus: 'Group status',

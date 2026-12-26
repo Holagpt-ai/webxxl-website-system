@@ -1,3 +1,4 @@
+import { withLegacyWebxxlHeaders } from '@/lib/http/webstar-request-headers'
 import { signSiteLeadIntakeRequest } from '@/lib/platform/site-leads/signature-auth'
 import { normalizeSiteLeadConnectorConfig } from '@/lib/platform/site-leads/connector/config'
 import {
@@ -37,7 +38,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Submit a contact-form lead to WebXXL CRM intake (server-side only).
+ * Submit a contact-form lead to Webstar CRM intake (server-side only).
  * Does not grant marketing consent and does not send outbound messages.
  */
 export async function submitManagedSiteLead(input: SubmitManagedSiteLeadInput): Promise<SiteLeadConnectorResult> {
@@ -109,14 +110,14 @@ export async function submitManagedSiteLead(input: SubmitManagedSiteLeadInput): 
     try {
       const res = await fetchFn(url, {
         method: 'POST',
-        headers: {
+        headers: withLegacyWebxxlHeaders({
           'content-type': 'application/json',
           accept: 'application/json',
-          'x-webxxl-lead-intake-key': config.publicKeyId,
+          'x-webstar-lead-intake-key': config.publicKeyId,
           'x-idempotency-key': intakeIdempotencyKey,
-          'x-webxxl-timestamp': timestampHeader,
-          'x-webxxl-signature': signatureHeader,
-        },
+          'x-webstar-timestamp': timestampHeader,
+          'x-webstar-signature': signatureHeader,
+        }),
         body: rawBody,
         signal: controller.signal,
       })

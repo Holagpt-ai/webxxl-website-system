@@ -368,7 +368,7 @@ export const marketingStudioEs: MarketingStudioCopy = {
     schedule: 'Programar campaña',
     schedulePrepTitle: 'Preparación de programación',
     schedulePrepBody:
-      'Prepara los pies de foto y las revisiones abajo. La publicación y la programación externa siguen desactivadas hasta que WebXXL las active.',
+      'Prepara los pies de foto y las revisiones abajo. La publicación y la programación externa siguen desactivadas hasta que Webstar las active.',
     activeRevision: 'Revisión activa',
     approvedRevision: 'Revisión aprobada',
     approvalsTitle: 'Historial de aprobaciones',

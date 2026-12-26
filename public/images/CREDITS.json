@@ -1,0 +1,382 @@
+{
+ "public/images/demo/restaurant-1.jpg": {
+  "by": "Mika Baumeister",
+  "id": "pXElCxjFTTo",
+  "alt": "a table topped with lots of plates of food"
+ },
+ "public/images/demo/restaurant-2.jpg": {
+  "by": "Ronan",
+  "id": "PCE0T5i4pDI",
+  "alt": "clear wine glasses on top of dining table"
+ },
+ "public/images/demo/restaurant-3.jpg": {
+  "by": "Louis Hansel",
+  "id": "rheOvfxOlOA",
+  "alt": "person eating food"
+ },
+ "public/images/demo/restaurant-4.jpg": {
+  "by": "Louis Hansel",
+  "id": "cH5IPjaAYyo",
+  "alt": "food lot near glasses in table close-up photography"
+ },
+ "public/images/demo/restaurant-5.jpg": {
+  "by": "Getty Images",
+  "id": "cQsRijeUBgU",
+  "alt": "A formal dining table set with plates, red napkins, and wine glasses"
+ },
+ "public/images/demo/pizza-1.jpg": {
+  "by": "Polina Kuzovkova",
+  "id": "cCb_tZY-TTg",
+  "alt": "a red neon sign that reads pizza on it"
+ },
+ "public/images/demo/pizza-2.jpg": {
+  "by": "Nik Owens",
+  "id": "40OJLYVWeeM",
+  "alt": "pizza on brown wooden table"
+ },
+ "public/images/demo/pizza-3.jpg": {
+  "by": "Fabrizio Pullara",
+  "id": "vHRFraV4U00",
+  "alt": "A pizza with melted cheese and tomato sauce baking in a wood-fired oven"
+ },
+ "public/images/demo/pizza-4.jpg": {
+  "by": "SHOT",
+  "id": "CzWpZKP--kw",
+  "alt": "pizza on white ceramic plate"
+ },
+ "public/images/demo/pizza-5.jpg": {
+  "by": "Getty Images",
+  "id": "DVomo_aEteU",
+  "alt": "Strong man's hands. Picture of prepared delicious pizza with sausage rings and olives"
+ },
+ "public/images/demo/handyman-1.jpg": {
+  "by": "Getty Images",
+  "id": "Mx88aNChvlE",
+  "alt": "DIY Handyman Toolkit. Carpenter Hardware And Tools"
+ },
+ "public/images/demo/handyman-2.jpg": {
+  "by": "Julie Molliver",
+  "id": "BYTMWQfQU4Y",
+  "alt": "black and yellow screw driver"
+ },
+ "public/images/demo/handyman-3.jpg": {
+  "by": "David Cruz Naira",
+  "id": "Gcy-oxihUPQ",
+  "alt": "A person in black work gloves using a screwdriver on an electrical outlet"
+ },
+ "public/images/demo/handyman-4.jpg": {
+  "by": "Barney Goodman",
+  "id": "eG-zUR9Zkv8",
+  "alt": "A hand holding a nail against a white wall with a hammer raised"
+ },
+ "public/images/demo/handyman-5.jpg": {
+  "by": "Curated Lifestyle",
+  "id": "vtjkNIq8Y1E",
+  "alt": "Flat lay of various technician tools isolated on white background"
+ },
+ "public/images/demo/plumbing-1.jpg": {
+  "by": "Getty Images",
+  "id": "e2twQyucgbI",
+  "alt": "A person using one of tools while repairing or fixing parts of pipes"
+ },
+ "public/images/demo/plumbing-2.jpg": {
+  "by": "Timur Shakerzianov",
+  "id": "c314Gh8dXAo",
+  "alt": "a man working on a pipe in a wall"
+ },
+ "public/images/demo/plumbing-3.jpg": {
+  "by": "Timur Shakerzianov",
+  "id": "kxuz4YrLxSc",
+  "alt": "a man fixing a water heater in a room"
+ },
+ "public/images/demo/plumbing-4.jpg": {
+  "by": "Compagnons",
+  "id": "4CNNH2KEjhc",
+  "alt": "black and gray metal pipe"
+ },
+ "public/images/demo/plumbing-5.jpg": {
+  "by": "Getty Images",
+  "id": "vG7-nbVmTM0",
+  "alt": "Heating Specialist with Gas Leak Detector in His Hand Performing Necessary Check"
+ },
+ "public/images/demo/salon-1.jpg": {
+  "by": "Getty Images",
+  "id": "75Jy5cXC9lw",
+  "alt": "Good looking young adult man getting a hair and beard styling and dressing treatment by professional hairstylist"
+ },
+ "public/images/demo/salon-2.jpg": {
+  "by": "Michael DeMoya",
+  "id": "J99pG-3RHwc",
+  "alt": "man in white dress shirt cutting hair of man"
+ },
+ "public/images/demo/salon-3.jpg": {
+  "by": "Michael DeMoya",
+  "id": "MUdB4YzDeKA",
+  "alt": "man in white dress shirt cutting hair of man in white dress shirt"
+ },
+ "public/images/demo/salon-4.jpg": {
+  "by": "Chris Knight",
+  "id": "vI3m5UnZ0aQ",
+  "alt": "person trimming man's hair"
+ },
+ "public/images/demo/salon-5.jpg": {
+  "by": "Getty Images",
+  "id": "KiksfXfT5k0",
+  "alt": "Young man sitting in a barbershop while barber finishing hairstyle"
+ },
+ "public/images/demo/cleaning-1.jpg": {
+  "by": "Kateryna Hliznitsova",
+  "id": "RxblbDLXTmk",
+  "alt": "a person is cleaning the floor with a mop"
+ },
+ "public/images/demo/cleaning-2.jpg": {
+  "by": "PuroClean of Fort Worth",
+  "id": "-dc38HdQR1M",
+  "alt": "A person in yellow gloves and blue gloves cleaning a floor"
+ },
+ "public/images/demo/cleaning-3.jpg": {
+  "by": "Josue Michel",
+  "id": "MwxsRSG1A2s",
+  "alt": "a woman standing in a kitchen holding a broom"
+ },
+ "public/images/demo/cleaning-4.jpg": {
+  "by": "Vitaly Gariev",
+  "id": "eP1ZaY1cWJw",
+  "alt": "Woman happily vacuuming a bright, modern living room"
+ },
+ "public/images/demo/cleaning-5.jpg": {
+  "by": "Andrej Li\u0161akov",
+  "id": "bq6scQoQNJE",
+  "alt": "a hand in purple gloves holding a sponge"
+ },
+ "public/images/demo/landscaping-1.jpg": {
+  "by": "Ahmet Kurt",
+  "id": "sHwyoOAJaZQ",
+  "alt": "Man mows the lawn in a sunny backyard"
+ },
+ "public/images/demo/landscaping-2.jpg": {
+  "by": "Petar Tonchev",
+  "id": "c-5-QE5kBYk",
+  "alt": "green grass field"
+ },
+ "public/images/demo/landscaping-3.jpg": {
+  "by": "FRAEM GmbH",
+  "id": "5xML_2EClnA",
+  "alt": "A person with soil-covered hands pressing fresh green sod into the ground"
+ },
+ "public/images/demo/landscaping-4.jpg": {
+  "by": "Daniela Paola Alchapar",
+  "id": "6327t1EHPEs",
+  "alt": "a grassy field with trees in the background"
+ },
+ "public/images/demo/landscaping-5.jpg": {
+  "by": "Getty Images",
+  "id": "HBHl-c-Fzn4",
+  "alt": "a man laying on the ground in the middle of a yard"
+ },
+ "public/images/demo/auto-1.jpg": {
+  "by": "Getty Images",
+  "id": "tfIcVAlktDw",
+  "alt": "Daylight comes from the windows. Man at the workshop in uniform fixes broken parts of the modern car"
+ },
+ "public/images/demo/auto-2.jpg": {
+  "by": "Christian Buehner",
+  "id": "Fd6osyVbtG4",
+  "alt": "Hands with grease working on a car engine with a metal wrench"
+ },
+ "public/images/demo/auto-3.jpg": {
+  "by": "todd kent",
+  "id": "onnJOfF-okU",
+  "alt": "black metal tool lot"
+ },
+ "public/images/demo/auto-4.jpg": {
+  "by": "Quilia",
+  "id": "2K_-PG95qlI",
+  "alt": "man holding open-wide car trunk"
+ },
+ "public/images/demo/auto-5.jpg": {
+  "by": "Wesley Tingey",
+  "id": "GXcSzWMags8",
+  "alt": "a man working on a car engine in a garage"
+ },
+ "public/images/demo/dentist-1.jpg": {
+  "by": "Getty Images",
+  "id": "zaTpvIpEigY",
+  "alt": "A woman has an annual dental check-up in dentist surgery"
+ },
+ "public/images/demo/dentist-2.jpg": {
+  "by": "Benyamin Bohlouli",
+  "id": "e7MJLM5VGjY",
+  "alt": "modern dental office with chair and equipment"
+ },
+ "public/images/demo/dentist-3.jpg": {
+  "by": "Atikah Akhtar",
+  "id": "XJptUS8nbhs",
+  "alt": "An orange dental chair with medical equipment in a bright clinical office"
+ },
+ "public/images/demo/dentist-4.jpg": {
+  "by": "Ozkan Guner",
+  "id": "aFqSRokmw2E",
+  "alt": "a dentist chair in a room with a painting on the wall"
+ },
+ "public/images/demo/dentist-5.jpg": {
+  "by": "Getty Images",
+  "id": "i1R3ezmPbY0",
+  "alt": "A dentist in white gloves examining a smiling woman in a dental chair"
+ },
+ "public/images/demo/accountant-1.jpg": {
+  "by": "Behnam Norouzi",
+  "id": "0HGjXoYiPkM",
+  "alt": "a person is filling in a tax form"
+ },
+ "public/images/demo/accountant-2.jpg": {
+  "by": "Jakub \u017berdzicki",
+  "id": "8wLZi9OhsWU",
+  "alt": "a calculator sitting on top of a table next to a laptop"
+ },
+ "public/images/demo/accountant-3.jpg": {
+  "by": "Kelly Sikkema",
+  "id": "M98NRBuzbpc",
+  "alt": "black Android smartphone near ballpoint pen, tax withholding certificate on top of white folder"
+ },
+ "public/images/demo/accountant-4.jpg": {
+  "by": "Kelly Sikkema",
+  "id": "xoU52jUVUXA",
+  "alt": "person holding paper near pen and calculator"
+ },
+ "public/images/demo/accountant-5.jpg": {
+  "by": "Behnam Norouzi",
+  "id": "HqyLpZyGPYc",
+  "alt": "a group of people sitting at a table working on paperwork"
+ },
+ "public/images/demo/realestate-1.jpg": {
+  "by": "Michael T",
+  "id": "bTxTmbUobKI",
+  "alt": "A large white house with a large driveway"
+ },
+ "public/images/demo/realestate-2.jpg": {
+  "by": "todd kent",
+  "id": "178j8tJrNlc",
+  "alt": "gray wooden house"
+ },
+ "public/images/demo/realestate-3.jpg": {
+  "by": "Bailey Anselme",
+  "id": "Bkp3gLygyeA",
+  "alt": "brown wooden house with green grass field"
+ },
+ "public/images/demo/realestate-4.jpg": {
+  "by": "Dillon Kydd",
+  "id": "XGvwt544g8k",
+  "alt": "brown and white concrete house under blue sky during daytime"
+ },
+ "public/images/demo/realestate-5.jpg": {
+  "by": "Ruliff Andrean",
+  "id": "Tgv5q_nwWRw",
+  "alt": "A \"for sale\" sign in front of a house"
+ },
+ "public/images/demo/boutique-1.jpg": {
+  "by": "Hans",
+  "id": "_a_FlMKo4Lk",
+  "alt": "a rack of clothes and hats in a room"
+ },
+ "public/images/demo/boutique-2.jpg": {
+  "by": "Clark Street Mercantile",
+  "id": "qnKhZJPKFD8",
+  "alt": "clothing boutique interior with hanging racks"
+ },
+ "public/images/demo/boutique-3.jpg": {
+  "by": "Korie Cull",
+  "id": "IzIME1jwjCY",
+  "alt": "woman standing inside clothing area"
+ },
+ "public/images/demo/boutique-4.jpg": {
+  "by": "Laura Peruchi",
+  "id": "2gLL2ZgBlcU",
+  "alt": "A clothing store with clothes and hats on display"
+ },
+ "public/images/demo/boutique-5.jpg": {
+  "by": "Hans",
+  "id": "28P04A4wkTI",
+  "alt": "a clothing rack with clothes hanging on it"
+ },
+ "public/images/owners/a-1.jpg": {
+  "by": "Getty Images",
+  "id": "pWVW9nHKQDM",
+  "alt": "Portrait of likable afro american woman in uniform and eyeglasses smiling and looking at camera. Modern shop with various decor on shelves"
+ },
+ "public/images/owners/a-2.jpg": {
+  "by": "Centre for Ageing Better",
+  "id": "UZCqtOcY8b4",
+  "alt": "Elderly woman smiling in a room filled with clothes"
+ },
+ "public/images/owners/a-3.jpg": {
+  "by": "Centre for Ageing Better",
+  "id": "FsQ0fGd4Xfw",
+  "alt": "Bald man with glasses in a store"
+ },
+ "public/images/owners/a-4.jpg": {
+  "by": "Vitaly Gariev",
+  "id": "QGg-vsPYbu8",
+  "alt": "A smiling woman stands in her coffee shop"
+ },
+ "public/images/owners/a-5.jpg": {
+  "by": "Getty Images",
+  "id": "p7kaLxZdnkU",
+  "alt": "Smiling merry young floral designer with a clipboard in one hand talking on her smartphone"
+ },
+ "public/images/owners/a-6.jpg": {
+  "by": "Vitaly Gariev",
+  "id": "RDyW27_lK_g",
+  "alt": "Woman looks at clothing on a rack"
+ },
+ "public/images/owners/b-1.jpg": {
+  "by": "Getty Images",
+  "id": "mTrZL47ttSs",
+  "alt": "A woman in a green apron with arms crossed in a sunlit cafe"
+ },
+ "public/images/owners/b-2.jpg": {
+  "by": "Vitaly Gariev",
+  "id": "dU3KJqyYlO0",
+  "alt": "Two cafe owners proudly stand together"
+ },
+ "public/images/owners/b-3.jpg": {
+  "by": "Vitaly Gariev",
+  "id": "QGg-vsPYbu8",
+  "alt": "A smiling woman stands in her coffee shop"
+ },
+ "public/images/owners/b-4.jpg": {
+  "by": "Vitaly Gariev",
+  "id": "MYQmic5i2oM",
+  "alt": "A woman in a purple turtleneck and plaid apron in a dimly lit restaurant"
+ },
+ "public/images/owners/c-1.jpg": {
+  "by": "Getty Images",
+  "id": "I6xwdHY1dhg",
+  "alt": "Portrait of a mature man worker in the carpentry workshop, arms crossed"
+ },
+ "public/images/owners/c-2.jpg": {
+  "by": "James Balensiefen",
+  "id": "snFilgm4_RU",
+  "alt": "man smiling while sitting"
+ },
+ "public/images/owners/c-3.jpg": {
+  "by": "Divaris Shirichena",
+  "id": "F4ox6XvbDps",
+  "alt": "A man in a blue work uniform and cap with reflective safety stripes"
+ },
+ "public/images/owners/c-4.jpg": {
+  "by": "Iain Feeney",
+  "id": "KP1lfW7ipOk",
+  "alt": "A man in a blue uniform standing in front of a building"
+ },
+ "public/images/hero/barber-at-work.jpg": {
+  "by": "Pexels (photo 2061820)",
+  "id": "2061820",
+  "alt": "A barber giving a haircut in his shop"
+ },
+ "public/images/hero/shop-owner.jpg": {
+  "by": "Pexels (photo 7289739)",
+  "id": "7289739",
+  "alt": "A smiling shop owner leaning on a shipping box"
+ }
+}

@@ -138,7 +138,7 @@ export const commsWorkspaceEn = {
   replyPrep: {
     title: 'Reply preparation',
     description:
-      'Prepare a guarded outbound intent after consent checks. Nothing is sent from this workspace; delivery stays disabled until WebXXL enables it.',
+      'Prepare a guarded outbound intent after consent checks. Nothing is sent from this workspace; delivery stays disabled until Webstar enables it.',
     sendBlocked: 'Live send',
     sendBlockedReason: 'Outbound delivery is not enabled from the customer portal.',
     channel: 'Conversation channel',
@@ -162,7 +162,7 @@ export const commsWorkspaceEn = {
   connections: {
     title: 'Connections and inboxes',
     description:
-      'Current status of the communications provider and the inboxes mapped to this account. This view is read-only; connections are managed by WebXXL.',
+      'Current status of the communications provider and the inboxes mapped to this account. This view is read-only; connections are managed by Webstar.',
     readOnlyNote: 'No credentials, installation, or provider activation happen here.',
     readiness: {
       title: 'Messaging provider readiness',
@@ -216,7 +216,7 @@ export const commsWorkspaceEn = {
     },
     outboundTitle: 'Outbound messaging',
     outboundBody: {
-      DISABLED: 'Outbound sending is off for this account. No messages can be sent through WebXXL.',
+      DISABLED: 'Outbound sending is off for this account. No messages can be sent through Webstar.',
       ENABLED:
         'Outbound sending is enabled at the platform level. This workspace is still read-only and does not send messages.',
     },

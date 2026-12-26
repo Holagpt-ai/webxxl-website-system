@@ -356,7 +356,7 @@ export const marketingStudioEn = {
     schedule: 'Schedule campaign',
     schedulePrepTitle: 'Scheduling preparation',
     schedulePrepBody:
-      'Prepare captions and revisions below. Publishing and external scheduling stay disabled until WebXXL activates them.',
+      'Prepare captions and revisions below. Publishing and external scheduling stay disabled until Webstar activates them.',
     activeRevision: 'Active revision',
     approvedRevision: 'Approved revision',
     approvalsTitle: 'Approval history',

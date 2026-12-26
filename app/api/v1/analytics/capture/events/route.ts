@@ -1,4 +1,9 @@
 import { NextResponse } from 'next/server'
+import {
+  getRequestHeader,
+  LEGACY_WEBXXL_REQUEST_HEADERS,
+  WEBSTAR_REQUEST_HEADERS,
+} from '@/lib/http/webstar-request-headers'
 import { ingestFirstPartyConversionEvent } from '@/lib/platform/analytics/capture/ingest-service'
 import { readCaptureRequestBody } from '@/lib/platform/analytics/capture/read-body'
 import type { CaptureEventBody } from '@/lib/platform/analytics/capture/validate-payload'
@@ -18,10 +23,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ code: 'INVALID_JSON', message: 'Invalid JSON body' }, { status: 400 })
   }
   const result = await ingestFirstPartyConversionEvent({
-    publicKeyId: request.headers.get('x-webxxl-capture-key'),
+    publicKeyId: getRequestHeader(
+      request,
+      WEBSTAR_REQUEST_HEADERS.captureKey,
+      LEGACY_WEBXXL_REQUEST_HEADERS.captureKey,
+    ),
     idempotencyKeyHeader: request.headers.get('x-idempotency-key'),
-    signatureHeader: request.headers.get('x-webxxl-signature'),
-    timestampHeader: request.headers.get('x-webxxl-timestamp'),
+    signatureHeader: getRequestHeader(
+      request,
+      WEBSTAR_REQUEST_HEADERS.signature,
+      LEGACY_WEBXXL_REQUEST_HEADERS.signature,
+    ),
+    timestampHeader: getRequestHeader(
+      request,
+      WEBSTAR_REQUEST_HEADERS.timestamp,
+      LEGACY_WEBXXL_REQUEST_HEADERS.timestamp,
+    ),
     rawBody,
     parsed,
   })

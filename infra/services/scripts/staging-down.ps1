@@ -20,4 +20,4 @@ switch ($service) {
   }
 }
 
-Write-Host "Stopped webxxl-stg-$service"
+Write-Host "Stopped webstar-stg-$service"

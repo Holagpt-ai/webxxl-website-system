@@ -92,7 +92,7 @@ export const analyticsEs: AnalyticsCopy = {
     GSC: 'Google Search Console',
     GBP: 'Perfil de Empresa de Google',
     RANK_VENDOR: 'Proveedor de posiciones locales',
-    WEBXXL_EVENTS: 'Eventos de conversión de WebXXL',
+    WEBXXL_EVENTS: 'Eventos de conversión de Webstar',
   },
   source: 'Fuente: {provider}',
   chart: {
@@ -131,7 +131,7 @@ export const analyticsEs: AnalyticsCopy = {
     share: 'Porcentaje de sesiones reportadas',
     disconnectedTitle: 'Google Analytics 4 no está conectado',
     disconnectedBody:
-      'El tráfico aparecerá aquí cuando tu equipo de WebXXL conecte una propiedad de Google Analytics 4 para este sitio. No se muestran datos de ejemplo.',
+      'El tráfico aparecerá aquí cuando tu equipo de Webstar conecte una propiedad de Google Analytics 4 para este sitio. No se muestran datos de ejemplo.',
     pendingTitle: 'Esperando datos de Google Analytics 4',
     pendingBody: 'La propiedad está conectada. Las primeras métricas diarias aparecerán tras la próxima sincronización exitosa.',
     previous: 'Anterior',
@@ -197,7 +197,7 @@ export const analyticsEs: AnalyticsCopy = {
   },
   connections: {
     title: 'Conexiones de propiedades',
-    description: 'Propiedades de analítica autorizadas para tus sitios. Las conexiones las gestiona tu equipo de WebXXL.',
+    description: 'Propiedades de analítica autorizadas para tus sitios. Las conexiones las gestiona tu equipo de Webstar.',
     scopeAll: 'Todos los sitios',
     scopeSite: 'Sitio seleccionado',
     scopeLabel: 'Mostrar conexiones de',
@@ -210,8 +210,8 @@ export const analyticsEs: AnalyticsCopy = {
     updated: 'Actualizado',
     never: 'Nunca',
     empty:
-      'Aún no hay propiedades de analítica conectadas. Pide a tu equipo de WebXXL que conecte Google Analytics, Search Console o el Perfil de Empresa.',
-    infoNote: 'Tu equipo de WebXXL se encarga de conectar o cambiar propiedades. Esta página solo muestra el estado.',
+      'Aún no hay propiedades de analítica conectadas. Pide a tu equipo de Webstar que conecte Google Analytics, Search Console o el Perfil de Empresa.',
+    infoNote: 'Tu equipo de Webstar se encarga de conectar o cambiar propiedades. Esta página solo muestra el estado.',
     syncTitle: 'Historial de sincronización',
     syncDescription: 'Ejecuciones recientes de sincronización del sitio seleccionado.',
     ingestionOn: 'La ingesta automática está activada',
@@ -229,7 +229,7 @@ export const analyticsEs: AnalyticsCopy = {
   states: {
     ANALYTICS_DISABLED: {
       title: 'La analítica aún no está disponible',
-      body: 'El panel de analítica no se ha habilitado para tu cuenta. Tu equipo de WebXXL te avisará cuando esté listo.',
+      body: 'El panel de analítica no se ha habilitado para tu cuenta. Tu equipo de Webstar te avisará cuando esté listo.',
     },
     UNAUTHORIZED: { title: 'Inicia sesión de nuevo', body: 'Tu sesión terminó. Inicia sesión para ver la analítica.' },
     FORBIDDEN: { title: 'Acceso restringido', body: 'Tu rol no incluye acceso a la analítica de esta cuenta.' },
@@ -240,7 +240,7 @@ export const analyticsEs: AnalyticsCopy = {
     VALIDATION: { title: 'Revisa tus filtros', body: 'El rango de fechas o los filtros seleccionados no fueron aceptados.' },
     ENTITLEMENT_UNRESOLVED: {
       title: 'La analítica no está incluida',
-      body: 'La analítica no forma parte de tu plan actual. Contacta a tu equipo de WebXXL para agregarla.',
+      body: 'La analítica no forma parte de tu plan actual. Contacta a tu equipo de Webstar para agregarla.',
     },
     NOT_FOUND: { title: 'Sitio no encontrado', body: 'No se encontró el sitio seleccionado para esta cuenta.' },
     PROVIDER_UNAVAILABLE: {

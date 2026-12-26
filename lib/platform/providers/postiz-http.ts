@@ -1,7 +1,7 @@
 /**
  * Postiz Public API HTTP transport (docs.postiz.com/public-api).
  * Reference app pin: v2.25.1 (INFRA-02). Cloud base: https://api.postiz.com/public/v1
- * Self-hosted WebXXL candidate: {scheduler}/public/v1 (UNVERIFIED live credentials).
+ * Self-hosted Webstar candidate: {scheduler}/public/v1 (UNVERIFIED live credentials).
  */
 
 export type PostizHttpRequest = {

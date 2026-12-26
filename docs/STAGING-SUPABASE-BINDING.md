@@ -22,19 +22,19 @@ When `db.vcgibefnhneaqhcguhnt.supabase.co:5432` does not resolve, use **Session 
 postgresql://postgres.vcgibefnhneaqhcguhnt:[PASSWORD]@aws-0-us-east-1.pooler.supabase.com:5432/postgres
 ```
 
-Preflight resolves the authorized target from **`postgres.{project-ref}`** in the username, not the shared pooler hostname. Production collision checks use `WEBXXL_PRODUCTION_DATABASE_IDENTITY` (`supabase:txfxeehglqfszletuumn/postgres`).
+Preflight resolves the authorized target from **`postgres.{project-ref}`** in the username, not the shared pooler hostname. Production collision checks use `WEBSTAR_PRODUCTION_DATABASE_IDENTITY` (`supabase:txfxeehglqfszletuumn/postgres`).
 
 ## Required environment variables
 
-Host-only template: [`infra/services/shared/webxxl-staging-database.env.example`](../infra/services/shared/webxxl-staging-database.env.example).
+Host-only template: [`infra/services/shared/webstar-staging-database.env.example`](../infra/services/shared/webstar-staging-database.env.example).
 
 | Variable | Purpose |
 |---|---|
-| `WEBXXL_STAGING_DATABASE_IDENTITY` | `supabase:vcgibefnhneaqhcguhnt/postgres` (or legacy direct-host fingerprint). |
-| `WEBXXL_PRODUCTION_DATABASE_IDENTITY` | Collision guard — must differ from staging. |
+| `WEBSTAR_STAGING_DATABASE_IDENTITY` | `supabase:vcgibefnhneaqhcguhnt/postgres` (or legacy direct-host fingerprint). |
+| `WEBSTAR_PRODUCTION_DATABASE_IDENTITY` | Collision guard — must differ from staging. |
 | `DATABASE_URL` | Staging Postgres URL; same **Supabase project ref** as `DIRECT_URL`. |
 | `DIRECT_URL` | Same authorized project as `DATABASE_URL`; for Prisma migrate when direct host is down, use the **same Session Pooler URI** as `DATABASE_URL`. |
-| `WEBXXL_STAGING_BOUNDARIES_CONFIRMED=1` | Operator attestation; required for `--verify-db` and migrate runbook. |
+| `WEBSTAR_STAGING_BOUNDARIES_CONFIRMED=1` | Operator attestation; required for `--verify-db` and migrate runbook. |
 
 ### Prisma note
 

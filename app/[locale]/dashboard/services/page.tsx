@@ -108,7 +108,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         <LocaleLink locale={locale} href="/contact" className="font-semibold text-primary hover:underline">
-          Contact WebXXL
+          Contact Webstar
         </LocaleLink>
       </p>
     </>

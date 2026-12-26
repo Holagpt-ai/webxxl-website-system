@@ -1,7 +1,7 @@
 /**
  * Known ABMED websites. This is profile metadata only.
  * It does not insert database rows and contains no credentials.
- * Remote reads and draft requests use the ABMED WebXXL integration API when server env is configured.
+ * Remote reads and draft requests use the ABMED Webstar integration API when server env is configured.
  */
 
 export type AbmedManagedSiteProfile = {

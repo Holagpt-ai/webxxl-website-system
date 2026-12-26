@@ -13,10 +13,10 @@ export const aiWorkforceExecutionEn = {
     title: 'How work moves',
     prepare: {
       label: 'Preparation',
-      body: 'Deterministic template drafts. Record IDs referenced in a request are not verified as source records. Not model output, and nothing leaves WebXXL.',
+      body: 'Deterministic template drafts. Record IDs referenced in a request are not verified as source records. Not model output, and nothing leaves Webstar.',
     },
-    approve: { label: 'Human approval', body: 'WebXXL staff issue and bind each approval. Prompts and agents cannot approve.' },
-    execute: { label: 'Execution', body: 'Approved work stays blocked from sending, charging, or changing anything outside WebXXL.' },
+    approve: { label: 'Human approval', body: 'Webstar staff issue and bind each approval. Prompts and agents cannot approve.' },
+    execute: { label: 'Execution', body: 'Approved work stays blocked from sending, charging, or changing anything outside Webstar.' },
     available: 'Available',
     notEnabled: 'Not enabled',
     notReported: 'Not reported',
@@ -130,7 +130,7 @@ export const aiWorkforceExecutionEn = {
   },
   reasons: {
     READ_NOT_COMPOSED: 'Employee records live in the AI Employees tabs below. This summary does not list them.',
-    CUSTOMER_AI_WORKFORCE_DISABLED: 'Customer AI workforce storage is disabled for WebXXL.',
+    CUSTOMER_AI_WORKFORCE_DISABLED: 'Customer AI workforce storage is disabled for Webstar.',
   } as Record<string, string>,
 }
 

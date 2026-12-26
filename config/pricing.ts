@@ -1,24 +1,12 @@
 import type { Localized } from '@/lib/i18n/localize'
 
 /**
- * WebXXL pricing — v3 (2026-10-05).
- * Affordable subscription ladder built to undercut UENI head-on:
- *   Launch $20/mo  (UENI Launch $24.99)
- *   Plus   $50/mo  (UENI Plus   $59)   ← most popular
- *   Business $90/mo (UENI Ecommerce $99)
- * All plans carry a $79 one-time setup (waived on annual prepay / launch promos).
- *
- * Hosting + SSL are included in every plan (near-zero marginal cost on our
- * multi-tenant VPS). Domain registration and business email are sold as
- * add-ons, not bundled.
+ * Webstar pricing — v4 (locked).
+ * $50 one-time setup on monthly billing; yearly = 2 months free and setup waived.
+ * Every plan is a complete website with no page limits. Hosting + SSL included.
+ * Domain ($20/yr) and business email ($5/mo) are add-ons.
  *
  * Change prices, plans, badges and promotions here — no component changes needed.
- *
- * priceModel:
- *  - fixed      → "$X /mo"
- *  - startingAt → "Starting at $X /mo"
- *  - contact    → "Custom pricing" (uses displayPrice if provided)
- *  - free       → "Free"
  */
 export type PriceModel = 'fixed' | 'startingAt' | 'contact' | 'free'
 
@@ -50,33 +38,31 @@ export const pricingSettings = {
 
 export const pricingPlans: PricingPlan[] = [
   {
-    id: 'plan_launch',
-    slug: 'launch',
-    name: { en: 'Launch', es: 'Lanzamiento' },
-    description: { en: 'Get your business online fast.', es: 'Tu negocio en línea, rápido.' },
+    id: 'plan_get_online',
+    slug: 'get-online',
+    name: { en: 'Get Online', es: 'Ponte en línea' },
+    description: { en: 'A complete website, built for you.', es: 'Un sitio web completo, hecho por nosotros.' },
     priceModel: 'fixed',
-    priceMonthly: 20,
-    priceAnnual: null,
-    setupFee: 79,
+    priceMonthly: 19.99,
+    priceAnnual: 199.9,
+    setupFee: 50,
     currency: 'USD',
     features: {
       en: [
-        '10-page custom website',
-        'Hosting + free SSL included',
-        'Social media scheduler included',
-        'Mobile-friendly + SEO-ready + AEO',
-        'Google Business Profile setup',
-        '30 days of done-for-you edits (1-day turnaround)',
-        'Email support',
+        'Complete website built for you',
+        'Hosting + SSL (the padlock) included',
+        'Quote form, click-to-call and booking link',
+        'Google profile setup',
+        '2 edits per month',
+        '2-business-day response',
       ],
       es: [
-        'Sitio web personalizado de 10 páginas',
-        'Hosting + SSL gratis incluidos',
-        'Programador de redes sociales incluido',
-        'Optimizado para móviles, SEO y AEO',
-        'Configuración de Google Business Profile',
-        '30 días de ediciones hechas por nosotros (entrega en 1 día)',
-        'Soporte por correo',
+        'Sitio web completo hecho por nosotros',
+        'Hosting + SSL (el candado) incluidos',
+        'Formulario de cotización, llamada con un toque y enlace de reservas',
+        'Configuración de tu perfil de Google',
+        '2 cambios al mes',
+        'Respuesta en 2 días hábiles',
       ],
     },
     enabled: true,
@@ -84,71 +70,71 @@ export const pricingPlans: PricingPlan[] = [
     ctaLabel: { en: 'Get Started', es: 'Comenzar' },
   },
   {
-    id: 'plan_plus',
-    slug: 'plus',
-    name: { en: 'Plus', es: 'Plus' },
-    description: { en: 'For businesses ready to grow.', es: 'Para negocios listos para crecer.' },
+    id: 'plan_get_customers',
+    slug: 'get-customers',
+    name: { en: 'Get Customers', es: 'Consigue clientes' },
+    description: { en: 'Everything you need to win more customers.', es: 'Todo para conseguir más clientes.' },
     priceModel: 'fixed',
-    priceMonthly: 50,
-    priceAnnual: null,
-    setupFee: 79,
+    priceMonthly: 44.99,
+    priceAnnual: 449.9,
+    setupFee: 50,
     currency: 'USD',
     features: {
       en: [
-        'Everything in Launch, plus:',
-        'Up to 20 pages',
-        'Google Business Profile managed & optimized',
-        'Advanced SEO',
-        'Unlimited done-for-you edits (1-day turnaround)',
-        'Lead capture forms + live chat',
-        'Monthly performance report',
-        'Priority support',
+        'Everything in Get Online',
+        'Google profile managed for you',
+        'Review requests sent to your customers',
+        'Social media scheduler',
+        'Lead inbox (all your requests in one place)',
+        'Full online booking',
+        'Monthly report',
+        '4 edits per month',
+        'Next-business-day response',
       ],
       es: [
-        'Todo lo de Lanzamiento, más:',
-        'Hasta 20 páginas',
-        'Google Business Profile gestionado y optimizado',
-        'SEO avanzado',
-        'Ediciones ilimitadas hechas por nosotros (entrega en 1 día)',
-        'Formularios de captación + chat en vivo',
-        'Informe mensual de rendimiento',
-        'Soporte prioritario',
+        'Todo lo de Ponte en línea',
+        'Perfil de Google administrado por nosotros',
+        'Solicitudes de reseñas a tus clientes',
+        'Programador de redes sociales',
+        'Bandeja de clientes (todas tus solicitudes en un solo lugar)',
+        'Reservas en línea completas',
+        'Informe mensual',
+        '4 cambios al mes',
+        'Respuesta al siguiente día hábil',
       ],
     },
     highlighted: true,
-    badge: { en: 'Most popular', es: 'Más popular' },
+    badge: { en: 'Most Popular', es: 'Más popular' },
     enabled: true,
     showOnHome: true,
     ctaLabel: { en: 'Get Started', es: 'Comenzar' },
   },
   {
-    id: 'plan_business',
-    slug: 'business',
-    name: { en: 'Business', es: 'Negocios' },
-    description: { en: 'The full growth engine.', es: 'El motor completo de crecimiento.' },
+    id: 'plan_grow',
+    slug: 'grow',
+    name: { en: 'Grow', es: 'Crece' },
+    description: { en: 'Sell online and bring customers back.', es: 'Vende en línea y haz que tus clientes regresen.' },
     priceModel: 'fixed',
-    priceMonthly: 90,
-    priceAnnual: null,
-    setupFee: 79,
+    priceMonthly: 89.99,
+    priceAnnual: 899.9,
+    setupFee: 50,
     currency: 'USD',
     features: {
       en: [
-        'Everything in Plus, plus:',
-        'Unlimited pages',
-        'Built-in CRM & pipelines',
-        'SMS & email campaigns (monthly credits included)',
-        'Online booking',
-        'Ecommerce',
-        'Dedicated account manager',
+        'Everything in Get Customers',
+        'Online store, up to 50 products',
+        'Automatic follow-ups with leads',
+        'Campaigns to bring customers back',
+        '8 edits per month',
+        'Same-day response',
       ],
       es: [
-        'Todo lo de Plus, más:',
-        'Páginas ilimitadas',
-        'CRM integrado y embudos',
-        'Campañas por SMS y correo (créditos mensuales incluidos)',
-        'Reservas en línea',
-        'Tienda en línea',
-        'Gerente de cuenta dedicado',
+        'Todo lo de Consigue clientes',
+        'Tienda en línea, hasta 50 productos',
+        'Seguimiento automático a tus clientes potenciales',
+        'Campañas para que tus clientes regresen',
+        '8 cambios al mes',
+        'Respuesta el mismo día',
       ],
     },
     enabled: true,
@@ -162,102 +148,22 @@ export const pricingPlans: PricingPlan[] = [
  * feature bullets. Keyed by the exact feature string per locale —
  * features without an entry simply show no info icon.
  */
-export const featureTooltips: Localized<Record<string, string>> = {
-  en: {
-    '10-page custom website':
-      'A professionally designed, done-for-you website with up to 10 pages — Home, Services, About, Contact and more. We write the words and build the pages.',
-    'Hosting + free SSL included':
-      'Fast, secure hosting on our servers plus the HTTPS padlock Google requires. Included in your plan — nothing extra to buy or configure.',
-    'Social media scheduler included':
-      'Connect your YouTube, Instagram, Facebook and TikTok. Plan a month of posts in one sitting and the scheduler publishes them automatically — autonomous social media, all done for you.',
-    'Mobile-friendly + SEO-ready + AEO':
-      'Mobile-friendly: your site looks perfect on phones, where most customers browse. SEO-ready: Google-friendly structure, fast loading and sitemaps so you show up in search. AEO: structured so AI assistants like ChatGPT and Google AI Overviews can quote your business in their answers.',
-    'Google Business Profile setup':
-      'We create and verify your Google Business listing so you appear on Google Maps and local search — with your hours, photos, services and reviews.',
-    '30 days of done-for-you edits (1-day turnaround)':
-      'Just email or text us the change — new hours, a new photo, a new service — and we update your site within one business day. No DIY, no logins to figure out.',
-    'Email support': 'Real human help by email whenever you need it.',
-    'Up to 20 pages': 'Room to grow — up to 20 pages for service areas, galleries, team bios and more.',
-    'Google Business Profile managed & optimized':
-      'We manage your Google listing month after month: fresh posts and offers, new photos, review responses and ranking optimization.',
-    'Advanced SEO':
-      'Keyword research with 15 tracked keywords, on-page optimization for up to 10 pages — titles, meta descriptions, sitemaps — Google Business Profile tuning, local citations, broken-link fixes and a plain-English monthly report.',
-    'Unlimited done-for-you edits (1-day turnaround)':
-      'Unlimited changes, done for you within one business day. Text or email us anytime — new photos, prices, pages — and we handle it.',
-    'Lead capture forms + live chat':
-      'Quote and contact forms that email you every lead instantly, plus live chat on your site so visitors turn into customers while they browse.',
-    'Monthly performance report':
-      'A plain-English email every month: visitors, calls, form fills and exactly what we improved. No confusing dashboards.',
-    'Priority support': 'Jump the queue — your requests get handled first, by the same team that built your site.',
-    'Unlimited pages': 'Add as many pages as your business needs — new services, locations, case studies. Never pay per page again.',
-    'Built-in CRM & pipelines':
-      'Every lead lands in your own CRM automatically. Track calls, follow-ups and deals in simple visual pipelines — no sticky notes, no lost leads.',
-    'SMS & email campaigns (monthly credits included)':
-      'Send promotions straight to customer phones and inboxes. Monthly sending credits are included, and we can run the campaigns for you.',
-    'Online booking':
-      'Customers book appointments online 24/7, synced to your calendar with automatic reminders. Fewer no-shows, no phone tag.',
-    'Ecommerce':
-      'Sell products online — Ecommerce Pro included (an $80/mo value): up to 500 products and 20 categories, secure checkout, payment and shipping integration, discount codes and coupons, product variations, filtered search, ratings and reviews, guest checkout and automatic order emails.',
-    'Dedicated account manager':
-      'One person who knows your business — strategy, updates and priority help whenever you need it.',
-  },
-  es: {
-    'Sitio web personalizado de 10 páginas':
-      'Un sitio web profesional hecho por nosotros con hasta 10 páginas: Inicio, Servicios, Nosotros, Contacto y más. Escribimos los textos y construimos las páginas.',
-    'Hosting + SSL gratis incluidos':
-      'Hosting rápido y seguro en nuestros servidores más el candado HTTPS que exige Google. Incluido en tu plan, sin nada extra que comprar o configurar.',
-    'Programador de redes sociales incluido':
-      'Conecta tu YouTube, Instagram, Facebook y TikTok. Planifica un mes de publicaciones de una vez y el programador las publica automáticamente: redes sociales autónomas, todo hecho por nosotros.',
-    'Optimizado para móviles, SEO y AEO':
-      'Móviles: tu sitio se ve perfecto en teléfonos, donde navega la mayoría de tus clientes. SEO: estructura optimizada para Google, carga rápida y sitemaps para aparecer en búsquedas. AEO: estructurado para que asistentes de IA como ChatGPT y Google AI Overviews citen tu negocio en sus respuestas.',
-    'Configuración de Google Business Profile':
-      'Creamos y verificamos tu ficha de Google Business para que aparezcas en Google Maps y búsquedas locales, con horario, fotos, servicios y reseñas.',
-    '30 días de ediciones hechas por nosotros (entrega en 1 día)':
-      'Solo envíanos el cambio por correo o mensaje — nuevo horario, nueva foto, nuevo servicio — y actualizamos tu sitio en un día hábil. Sin hacerlo tú mismo.',
-    'Soporte por correo': 'Ayuda humana real por correo electrónico cuando la necesites.',
-    'Hasta 20 páginas': 'Espacio para crecer: hasta 20 páginas para áreas de servicio, galerías, equipo y más.',
-    'Google Business Profile gestionado y optimizado':
-      'Gestionamos tu ficha de Google mes a mes: publicaciones y ofertas, fotos nuevas, respuestas a reseñas y optimización de posicionamiento.',
-    'SEO avanzado':
-      'Investigación de palabras clave (15 keywords), optimización on-page de hasta 10 páginas — títulos, meta descripciones, sitemaps —, ajuste de Google Business Profile, citas locales, corrección de enlaces rotos e informe mensual en lenguaje simple.',
-    'Ediciones ilimitadas hechas por nosotros (entrega en 1 día)':
-      'Cambios ilimitados, hechos por nosotros en un día hábil. Escríbenos cuando quieras — fotos, precios, páginas nuevas — y lo resolvemos.',
-    'Formularios de captación + chat en vivo':
-      'Formularios de contacto y cotización que te avisan cada lead al instante, más chat en vivo en tu sitio para convertir visitantes en clientes.',
-    'Informe mensual de rendimiento':
-      'Un correo mensual en lenguaje simple: visitas, llamadas, formularios y lo que mejoramos. Sin paneles confusos.',
-    'Soporte prioritario': 'Tus solicitudes van primero, atendidas por el mismo equipo que construyó tu sitio.',
-    'Páginas ilimitadas':
-      'Agrega todas las páginas que necesite tu negocio: servicios, ubicaciones, casos de éxito. Nunca más pagues por página.',
-    'CRM integrado y embudos':
-      'Cada lead llega automáticamente a tu CRM. Sigue llamadas y oportunidades en embudos visuales simples: sin notas adhesivas ni leads perdidos.',
-    'Campañas por SMS y correo (créditos mensuales incluidos)':
-      'Envía promociones directo al teléfono y correo de tus clientes. Incluye créditos mensuales de envío, y podemos manejar las campañas por ti.',
-    'Reservas en línea':
-      'Tus clientes reservan citas en línea 24/7, sincronizado con tu calendario y con recordatorios automáticos. Menos ausencias, sin llamadas perdidas.',
-    'Tienda en línea':
-      'Vende en línea con Ecommerce Pro incluido (valor de $80/mes): hasta 500 productos y 20 categorías, pago seguro, integración de pagos y envíos, códigos de descuento y cupones, variaciones de producto, búsqueda con filtros, calificaciones y reseñas, compra como invitado y correos automáticos de pedido.',
-    'Gerente de cuenta dedicado':
-      'Una persona que conoce tu negocio: estrategia, actualizaciones y ayuda prioritaria cuando la necesites.',
-  },
-}
+export const featureTooltips: Localized<Record<string, string>> = { en: {}, es: {} }
 
 export const includedInEveryPlan: Localized<string[]> = {
   en: [
-    'Professionally designed website',
-    'Managed hosting + free SSL',
-    'Social media scheduler included',
+    'Complete website, no page limits',
+    'Hosting + SSL (the padlock) included',
     'Real human support',
-    'No long-term contracts',
-    '30-day money-back guarantee',
+    'No long-term contract',
+    'Cancel anytime',
   ],
   es: [
-    'Sitio web de diseño profesional',
-    'Hosting gestionado + SSL gratis',
-    'Programador de redes sociales incluido',
+    'Sitio web completo, sin límite de páginas',
+    'Hosting + SSL (el candado) incluidos',
     'Soporte humano real',
-    'Sin contratos a largo plazo',
-    'Garantía de devolución de 30 días',
+    'Sin contrato a largo plazo',
+    'Cancela cuando quieras',
   ],
 }
 
@@ -286,33 +192,6 @@ export const pricingAddons: PricingAddon[] = [
     description: {
       en: 'Professional email @yourdomain, set up and managed for you.',
       es: 'Correo profesional @tudominio, configurado y gestionado por nosotros.',
-    },
-  },
-  {
-    id: 'addon_location',
-    name: { en: 'Extra location', es: 'Ubicación adicional' },
-    price: { en: '$40/mo', es: '$40/mes' },
-    description: {
-      en: 'Add another business location with its own pages and listings.',
-      es: 'Agrega otra ubicación de tu negocio con sus propias páginas y listados.',
-    },
-  },
-  {
-    id: 'addon_ecommerce_starter',
-    name: { en: 'Ecommerce Starter', es: 'Tienda Inicial' },
-    price: { en: '$40/mo', es: '$40/mes' },
-    description: {
-      en: 'Sell online: up to 50 products, secure checkout and order emails. Perfect for a first store.',
-      es: 'Vende en línea: hasta 50 productos, pago seguro y correos de pedido. Perfecta para tu primera tienda.',
-    },
-  },
-  {
-    id: 'addon_ecommerce_pro',
-    name: { en: 'Ecommerce Pro', es: 'Tienda Pro' },
-    price: { en: '$80/mo', es: '$80/mes' },
-    description: {
-      en: 'Up to 500 products and 20 categories, coupons, reviews, promo banners and filtered search. For serious sellers.',
-      es: 'Hasta 500 productos y 20 categorías, cupones, reseñas, banners promocionales y búsqueda con filtros. Para vendedores serios.',
     },
   },
 ]

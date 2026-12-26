@@ -28,11 +28,17 @@ export function parseExecutionMode(value: unknown): 'SELF_SERVICE' | 'AI_ASSISTE
     : null
 }
 
-export const ADAPTER_KEYS = ['manual', 'abmed', 'webxxl-native', 'wordpress', 'custom-api'] as const
+export const ADAPTER_KEYS = ['manual', 'abmed', 'webstar-native', 'wordpress', 'custom-api'] as const
 export type AdapterKey = (typeof ADAPTER_KEYS)[number]
 
+const LEGACY_ADAPTER_KEY_ALIASES: Record<string, AdapterKey> = {
+  'webxxl-native': 'webstar-native',
+}
+
 export function parseAdapterKey(value: unknown): AdapterKey | null {
-  return typeof value === 'string' && (ADAPTER_KEYS as readonly string[]).includes(value) ? (value as AdapterKey) : null
+  if (typeof value !== 'string') return null
+  if ((ADAPTER_KEYS as readonly string[]).includes(value)) return value as AdapterKey
+  return LEGACY_ADAPTER_KEY_ALIASES[value] ?? null
 }
 
 export const SITE_STATUSES = ['ACTIVE', 'SETUP', 'DISCONNECTED', 'PAUSED'] as const

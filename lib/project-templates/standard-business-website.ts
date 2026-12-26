@@ -1,6 +1,6 @@
 import type { ProjectTemplateDefinition } from '@/lib/project-templates/types'
 
-/** Standard WebXXL business website delivery template (tenant-neutral). */
+/** Standard Webstar business website delivery template (tenant-neutral). */
 export const STANDARD_BUSINESS_WEBSITE_TEMPLATE: ProjectTemplateDefinition = {
   id: 'standard-business-website',
   version: '1',

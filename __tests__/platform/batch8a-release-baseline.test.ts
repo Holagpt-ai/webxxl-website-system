@@ -19,7 +19,7 @@ describe('Batch 8A release baseline hooks', () => {
   })
 
   it('staging database example uses PLACEHOLDER password token', () => {
-    const example = readFileSync(resolve('infra/services/shared/webxxl-staging-database.env.example'), 'utf8')
+    const example = readFileSync(resolve('infra/services/shared/webstar-staging-database.env.example'), 'utf8')
     expect(example).toContain('PLACEHOLDER_STAGING_DB_PASSWORD')
     expect(example).not.toContain('YOUR_STAGING_DB_PASSWORD')
   })

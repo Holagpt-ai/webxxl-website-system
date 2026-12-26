@@ -5,9 +5,9 @@ $servicesRoot = Join-Path $repoRoot "infra\services"
 
 $forbidden = @("stocksist", "STOCKSIST")
 $requiredProjects = @(
-  @{ Service = "chatwoot"; Pattern = "name:\s*webxxl-stg-chatwoot" },
-  @{ Service = "postiz"; Pattern = "name:\s*webxxl-stg-postiz" },
-  @{ Service = "paperclip"; Pattern = "name:\s*webxxl-stg-paperclip" }
+  @{ Service = "chatwoot"; Pattern = "name:\s*webstar-stg-chatwoot" },
+  @{ Service = "postiz"; Pattern = "name:\s*webstar-stg-postiz" },
+  @{ Service = "paperclip"; Pattern = "name:\s*webstar-stg-paperclip" }
 )
 
 Write-Host "INFRA-02 validate-config (repo: $repoRoot)"

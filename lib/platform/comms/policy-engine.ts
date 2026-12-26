@@ -51,7 +51,7 @@ export function evaluateCommunicationPolicy(input: PolicyEvaluationInput): Comms
   return 'ALLOW_PREPARATION'
 }
 
-/** Chatwoot-native billable send paths must not bypass WebXXL gateway when outbound is disabled. */
+/** Chatwoot-native billable send paths must not bypass Webstar gateway when outbound is disabled. */
 export function evaluateChatwootDirectSendBypass(): CommsPolicyDecision {
   if (!isCommunicationsOutboundEnabled()) return 'NOT_CONFIGURED'
   return 'DENIED'

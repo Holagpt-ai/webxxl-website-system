@@ -6,7 +6,7 @@ import { classifyNonPublicDestination } from '@/lib/platform/seo/crawl-authoriza
 import type { CrawlHttpResponse, CrawlHttpTransport } from '@/lib/platform/seo/bounded-crawler'
 
 const CRAWL_REQUEST_TIMEOUT_MS = 10_000
-const CRAWL_USER_AGENT = 'WebXXL-SEO-Crawler/1.0 (+https://www.webbxxl.com)'
+const CRAWL_USER_AGENT = 'Webstar-SEO-Crawler/1.0 (+https://webstar.website)'
 
 async function resolvePublicAddress(hostname: string): Promise<string> {
   const addresses = await lookup(hostname, { all: true })

@@ -1,4 +1,6 @@
-# WebXXL Project Memory
+# Webstar Project Memory
+
+> Rebranded to Webstar Dec 2026. Historical entries below may still name WebXXL, `webbxxl.com`, or `webxxl-website-system`.
 
 **Evidence review:** 2026-12-07 · **Repo:** `Holagpt-ai/webxxl-website-system` · **`main`:** `f5001e2fdbd61ff5fe15608a31fd35ee4be89d4c` · PR **#159** MERGED; Batch 1 operational providers **PR #160 IN PR**
 

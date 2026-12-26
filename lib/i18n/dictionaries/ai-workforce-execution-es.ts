@@ -15,10 +15,10 @@ export const aiWorkforceExecutionEs: AiWorkforceExecutionCopy = {
     title: 'Cómo avanza el trabajo',
     prepare: {
       label: 'Preparación',
-      body: 'Borradores deterministas a partir de plantillas. Los ID de registros indicados en una solicitud no se verifican como registros de origen. No es resultado de un modelo y nada sale de WebXXL.',
+      body: 'Borradores deterministas a partir de plantillas. Los ID de registros indicados en una solicitud no se verifican como registros de origen. No es resultado de un modelo y nada sale de Webstar.',
     },
-    approve: { label: 'Aprobación humana', body: 'El personal de WebXXL emite y vincula cada aprobación. Las instrucciones y los agentes no pueden aprobar.' },
-    execute: { label: 'Ejecución', body: 'El trabajo aprobado sigue bloqueado para enviar, cobrar o cambiar algo fuera de WebXXL.' },
+    approve: { label: 'Aprobación humana', body: 'El personal de Webstar emite y vincula cada aprobación. Las instrucciones y los agentes no pueden aprobar.' },
+    execute: { label: 'Ejecución', body: 'El trabajo aprobado sigue bloqueado para enviar, cobrar o cambiar algo fuera de Webstar.' },
     available: 'Disponible',
     notEnabled: 'No activada',
     notReported: 'Sin datos',
@@ -132,6 +132,6 @@ export const aiWorkforceExecutionEs: AiWorkforceExecutionCopy = {
   },
   reasons: {
     READ_NOT_COMPOSED: 'Los registros de empleados están en las pestañas de Empleados de IA de abajo. Este resumen no los enumera.',
-    CUSTOMER_AI_WORKFORCE_DISABLED: 'El almacenamiento del equipo de IA del cliente está desactivado en WebXXL.',
+    CUSTOMER_AI_WORKFORCE_DISABLED: 'El almacenamiento del equipo de IA del cliente está desactivado en Webstar.',
   },
 }

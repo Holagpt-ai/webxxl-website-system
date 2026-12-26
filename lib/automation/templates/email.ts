@@ -6,8 +6,8 @@ export function buildAutomationEmail(input: {
 }) {
   const footer =
     input.locale === 'es'
-      ? 'Este es un mensaje transaccional de WebXXL. No es correo promocional.'
-      : 'This is a transactional message from WebXXL. It is not a marketing email.'
+      ? 'Este es un mensaje transaccional de Webstar. No es correo promocional.'
+      : 'This is a transactional message from Webstar. It is not a marketing email.'
   const cta = input.locale === 'es' ? 'Abrir en el portal' : 'Open in portal'
   const subject = input.title
   const actionLine = input.actionUrl ? `\n\n${cta}: ${input.actionUrl}` : ''

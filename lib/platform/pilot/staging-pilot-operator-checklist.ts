@@ -1,4 +1,4 @@
-import { WEBXXL_RECORDED_STAGING_SUPABASE_REF } from '@/lib/platform/pilot/staging-pilot-fixture-ids'
+import { WEBSTAR_RECORDED_STAGING_SUPABASE_REF } from '@/lib/platform/pilot/staging-pilot-fixture-ids'
 
 export type StagingPilotOperatorChecklist = {
   stagingDatabaseRef: string
@@ -13,11 +13,11 @@ export type StagingPilotOperatorChecklist = {
 /** Concise operator steps — no secrets. */
 export function buildStagingPilotOperatorChecklist(): StagingPilotOperatorChecklist {
   return {
-    stagingDatabaseRef: WEBXXL_RECORDED_STAGING_SUPABASE_REF,
+    stagingDatabaseRef: WEBSTAR_RECORDED_STAGING_SUPABASE_REF,
     vercelPreview: [
       'Open the Vercel Preview deployment for main and confirm DATABASE_URL + DIRECT_URL point at staging Supabase only.',
-      'Set WEBXXL_STAGING_DATABASE_IDENTITY=supabase:vcgibefnhneaqhcguhnt/postgres and WEBXXL_PRODUCTION_DATABASE_IDENTITY=supabase:txfxeehglqfszletuumn/postgres.',
-      'After verifying project refs differ, set WEBXXL_STAGING_BOUNDARIES_CONFIRMED=1 on that Preview environment.',
+      'Set WEBSTAR_STAGING_DATABASE_IDENTITY=supabase:vcgibefnhneaqhcguhnt/postgres and WEBSTAR_PRODUCTION_DATABASE_IDENTITY=supabase:txfxeehglqfszletuumn/postgres.',
+      'After verifying project refs differ, set WEBSTAR_STAGING_BOUNDARIES_CONFIRMED=1 on that Preview environment.',
       'Set AUTH_URL to the exact preview URL and AUTH_SECRET in Vercel env only (never commit).',
     ],
     authentication: [
@@ -26,7 +26,7 @@ export function buildStagingPilotOperatorChecklist(): StagingPilotOperatorCheckl
     ],
     fixtureProvisioning: [
       'Run pnpm pilot:staging-fixture-provision (dry-run) with staging DATABASE_URL set to inspect existing pilot rows.',
-      'When authorized: set WEBXXL_STAGING_PILOT_FIXTURE_APPLY_AUTHORIZED=1 and run with --apply --confirm-staging-provision (staging only).',
+      'When authorized: set WEBSTAR_STAGING_PILOT_FIXTURE_APPLY_AUTHORIZED=1 and run with --apply --confirm-staging-provision (staging only).',
       'Confirm acct_pilot_staging_a has ACTIVE website.subscription on the same account; acct_pilot_staging_b has membership only.',
     ],
     moduleFlags: [

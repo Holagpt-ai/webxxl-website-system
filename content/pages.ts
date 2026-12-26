@@ -8,8 +8,8 @@ export const homePage = {
   titleLead: l('Websites that grow your business —', 'Sitios web que hacen crecer tu negocio,'),
   titleAccent: l('with CRM built in.', 'con CRM incluido.'),
   description: l(
-    'WebXXL provides everything local businesses need to get found, capture leads, and grow — websites, CRM, campaigns, hosting, domains, analytics and ongoing support.',
-    'WebXXL ofrece todo lo que un negocio local necesita para ser encontrado, captar clientes potenciales y crecer: sitios web, CRM, campañas, hosting, dominios, analíticas y soporte continuo.',
+    'Webstar provides everything local businesses need to get found, capture leads, and grow — websites, CRM, campaigns, hosting, domains, analytics and ongoing support.',
+    'Webstar ofrece todo lo que un negocio local necesita para ser encontrado, captar clientes potenciales y crecer: sitios web, CRM, campañas, hosting, dominios, analíticas y soporte continuo.',
   ),
   trust: l(
     ['No long-term contracts', 'Built for 20+ industries', 'Real people. Real support.'],
@@ -19,11 +19,11 @@ export const homePage = {
   industriesEyebrow: l('Industries', 'Industrias'),
   industriesTitle: l('Built for the businesses that keep things moving.', 'Hecho para los negocios que mantienen todo en marcha.'),
   industriesCount: l('20+ Industries', 'Más de 20 industrias'),
-  crmEyebrow: l('WebXXL CRM', 'CRM de WebXXL'),
+  crmEyebrow: l('Webstar CRM', 'CRM de Webstar'),
   crmTitle: l('A CRM platform built for local business growth.', 'Una plataforma CRM creada para el crecimiento de negocios locales.'),
   crmDescription: l(
-    'Manage your leads, customers, campaigns and communications in one easy-to-use platform — built right into every WebXXL website.',
-    'Gestiona tus clientes potenciales, clientes, campañas y comunicaciones en una plataforma fácil de usar, integrada en cada sitio web de WebXXL.',
+    'Manage your leads, customers, campaigns and communications in one easy-to-use platform — built right into every Webstar website.',
+    'Gestiona tus clientes potenciales, clientes, campañas y comunicaciones en una plataforma fácil de usar, integrada en cada sitio web de Webstar.',
   ),
   crmBullets: l(
     ['Track leads and customers', 'Manage pipelines and follow-ups', 'Send SMS & email campaigns', 'View customer activity and history', 'Built with provider abstraction for future expansion'],
@@ -32,8 +32,8 @@ export const homePage = {
   hostingEyebrow: l('Hosting & Domains', 'Hosting y dominios'),
   hostingTitle: l('Reliable, secure, and fully managed.', 'Confiable, seguro y totalmente gestionado.'),
   hostingDescription: l(
-    'WebXXL takes care of the technical stuff so you can focus on your business. Hosting, security and ongoing maintenance — all included. Domains and business email available as affordable add-ons.',
-    'WebXXL se encarga de la parte técnica para que tú te enfoques en tu negocio. Hosting, seguridad y mantenimiento continuo, todo incluido. Dominios y correo empresarial disponibles como complementos accesibles.',
+    'Webstar takes care of the technical stuff so you can focus on your business. Hosting, security and ongoing maintenance — all included. Domains and business email available as affordable add-ons.',
+    'Webstar se encarga de la parte técnica para que tú te enfoques en tu negocio. Hosting, seguridad y mantenimiento continuo, todo incluido. Dominios y correo empresarial disponibles como complementos accesibles.',
   ),
   hostingItems: [
     { icon: 'server', title: l('Fast & Secure Hosting', 'Hosting rápido y seguro'), description: l('Managed hosting with SSL and a global CDN', 'Hosting gestionado con SSL y CDN global') },
@@ -43,8 +43,8 @@ export const homePage = {
     { icon: 'headphones', title: l('Expert Support', 'Soporte experto'), description: l('Real people, here to help', 'Personas reales, listas para ayudar') },
   ] satisfies FeatureItem[],
   caseStudiesDescription: l(
-    'See how WebXXL helps local businesses grow with better websites, built-in CRM, and ongoing support.',
-    'Descubre cómo WebXXL ayuda a negocios locales a crecer con mejores sitios web, CRM integrado y soporte continuo.',
+    'See how Webstar helps local businesses grow with better websites, built-in CRM, and ongoing support.',
+    'Descubre cómo Webstar ayuda a negocios locales a crecer con mejores sitios web, CRM integrado y soporte continuo.',
   ),
   caseStudiesTitle: l('Real businesses. Real results.', 'Negocios reales. Resultados reales.'),
   pricingEyebrow: l('Pricing', 'Precios'),
@@ -61,8 +61,8 @@ export const solutionsPage = {
   eyebrow: l('Solutions', 'Soluciones'),
   title: l('One partner for your website, CRM and growth.', 'Un solo aliado para tu sitio web, CRM y crecimiento.'),
   description: l(
-    'Every WebXXL solution works together. Start with what you need today and add more as your business grows — no rebuilds, no juggling vendors.',
-    'Todas las soluciones de WebXXL funcionan juntas. Empieza con lo que necesitas hoy y agrega más a medida que creces, sin rehacer nada ni coordinar proveedores.',
+    'Every Webstar solution works together. Start with what you need today and add more as your business grows — no rebuilds, no juggling vendors.',
+    'Todas las soluciones de Webstar funcionan juntas. Empieza con lo que necesitas hoy y agrega más a medida que creces, sin rehacer nada ni coordinar proveedores.',
   ),
 }
 
@@ -135,7 +135,7 @@ export const pricingPage = {
     { icon: 'cart', title: l('Shopify store build & migration', 'Tienda Shopify y migración'), description: l('Custom quote — Custom theme, app integrations, full migration handled.', 'Cotización personalizada — Tema a medida, apps y migración completa.') },
   ] satisfies FeatureItem[],
   guaranteeEyebrow: l('Our promise', 'Nuestra promesa'),
-  guaranteeTitle: l('The WebXXL guarantee', 'La garantía WebXXL'),
+  guaranteeTitle: l('The Webstar guarantee', 'La garantía Webstar'),
   guarantee: [
     { icon: 'smile', title: l('100% satisfaction', '100% satisfacción'), description: l('Love your new site or we keep working until you do.', 'Ama tu nuevo sitio o seguimos trabajando hasta que lo ames.') },
     { icon: 'shield', title: l('30-day money-back', 'Devolución de 30 días'), description: l('Full refund in the first 30 days. No questions, no hassle.', 'Reembolso completo en los primeros 30 días. Sin preguntas ni complicaciones.') },
@@ -152,13 +152,13 @@ export const pricingPage = {
 }
 
 export const aboutPage = {
-  eyebrow: l('About WebXXL', 'Sobre WebXXL'),
+  eyebrow: l('About Webstar', 'Sobre Webstar'),
   title: l('We build the systems local businesses grow on.', 'Construimos los sistemas sobre los que crecen los negocios locales.'),
   description: l(
-    'WebXXL combines website design, CRM and managed infrastructure into one partner — so owners can spend less time on technology and more time serving customers.',
-    'WebXXL combina diseño web, CRM e infraestructura gestionada en un solo aliado, para que los dueños dediquen menos tiempo a la tecnología y más a sus clientes.',
+    'Webstar combines website design, CRM and managed infrastructure into one partner — so owners can spend less time on technology and more time serving customers.',
+    'Webstar combina diseño web, CRM e infraestructura gestionada en un solo aliado, para que los dueños dediquen menos tiempo a la tecnología y más a sus clientes.',
   ),
-  imageAlt: l('The WebXXL team collaborating on a client website in a bright studio', 'El equipo de WebXXL colaborando en el sitio web de un cliente en un estudio luminoso'),
+  imageAlt: l('The Webstar team collaborating on a client website in a bright studio', 'El equipo de Webstar colaborando en el sitio web de un cliente en un estudio luminoso'),
   missionTitle: l('Our mission', 'Nuestra misión'),
   mission: l(
     'Local businesses are the backbone of every community, yet most are stuck with outdated websites, scattered leads and vendors who disappear after launch. We exist to give them the same quality of tools the biggest brands use — without the complexity or the enterprise price tag.',

@@ -550,7 +550,7 @@ export async function getCommerceExecutionSummary(input: {
       })
       invoiceReferences = available('commerce.invoice_references', {
         invoices: invoiceRows,
-        note: 'Invoice rows are WebXXL references; external invoice refs require verified provider events.',
+        note: 'Invoice rows are Webstar references; external invoice refs require verified provider events.',
       })
     } catch (error) {
       if (!isPrismaMissingTableError(error)) throw error

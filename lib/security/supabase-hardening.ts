@@ -1,5 +1,5 @@
 /**
- * Documents the intended Supabase PostgreSQL posture for WebXXL production.
+ * Documents the intended Supabase PostgreSQL posture for Webstar production.
  * Enforcement SQL lives in prisma/migrations/20261011200000_restrict_supabase_api_access.
  */
 export const SUPABASE_HARDENING_NOTES = {

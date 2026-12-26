@@ -17,7 +17,7 @@ export type ConversationReplyIntentSummary = {
 export type ConversationReplyContext = {
   conversationId: string
   deliveryBlocked: true
-  /** WebXXL conversation channel label (`email`, `sms`, `web_chat`, …). */
+  /** Webstar conversation channel label (`email`, `sms`, `web_chat`, …). */
   channel: string
   consentChannel: CrmConsentChannel | null
   purpose: CrmConsentPurpose

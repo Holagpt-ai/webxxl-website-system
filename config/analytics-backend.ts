@@ -14,7 +14,7 @@ export function isAnalyticsIngestionEnabled(): boolean {
   return envFlag('ANALYTICS_INGESTION_ENABLED', false)
 }
 
-/** First-party WebXXL conversion event capture API. Default off. */
+/** First-party Webstar conversion event capture API. Default off. */
 export function isAnalyticsFirstPartyCaptureEnabled(): boolean {
   return envFlag('ANALYTICS_FIRST_PARTY_CAPTURE_ENABLED', false)
 }
