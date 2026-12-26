@@ -28,6 +28,15 @@ const MAX = 2000
 
 const cap = (value: string | undefined, max = 200) => (value ?? '').trim().slice(0, max)
 
+const PLAN_LABELS: Record<string, string> = {
+  'get-online': 'Get Online — $19.99/mo',
+  'get-customers': 'Get Customers — $44.99/mo',
+  grow: 'Grow — $89.99/mo',
+  'not-sure': 'Not sure yet',
+}
+
+const planLabel = (slug: string) => (slug ? (PLAN_LABELS[slug] ?? slug) : '—')
+
 export type ChatLeadPayload = {
   name: string
   /** Phone number or email address. */
@@ -96,8 +105,8 @@ export async function submitHomeLead(payload: HomeLeadPayload): Promise<HomeLead
     `Business: ${business}`,
     `Phone: ${phone}`,
     `Email: ${email}`,
-    `Business type: ${cap(payload.businessType, 60) || '—'}`,
-    `Plan: ${cap(payload.plan, 60) || '—'}`,
+    `Business type: ${cap(payload.businessType, 60) || 'Not specified'}`,
+    `Plan: ${planLabel(cap(payload.plan, 60))}`,
     `Language: ${cap(payload.locale, 5)}`,
     '',
     `Message: ${cap(payload.message, MAX) || '—'}`,
