@@ -23,9 +23,9 @@ function walkFiles(dir: string, acc: string[] = []): string[] {
 describe('INFRA-02 static infrastructure validation', () => {
   it('defines isolated compose project names', () => {
     expect(ISOLATED_SERVICE_DESCRIPTORS.map((d) => d.composeProject)).toEqual([
-      'webxxl-stg-chatwoot',
-      'webxxl-stg-postiz',
-      'webxxl-stg-paperclip',
+      'webstar-stg-chatwoot',
+      'webstar-stg-postiz',
+      'webstar-stg-paperclip',
       'n/a-existing-deployment',
     ])
   })
@@ -66,7 +66,7 @@ describe('INFRA-02 static infrastructure validation', () => {
   it('pins chatwoot CE image tag in staging compose', () => {
     const compose = fs.readFileSync(path.join(servicesRoot, 'chatwoot', 'docker-compose.staging.yml'), 'utf8')
     expect(compose).toMatch(/chatwoot\/chatwoot:v4\.18\.0-ce/)
-    expect(compose).toMatch(/name:\s*webxxl-stg-chatwoot/)
+    expect(compose).toMatch(/name:\s*webstar-stg-chatwoot/)
   })
 
   it('example env files contain no credential patterns', () => {
@@ -78,7 +78,7 @@ describe('INFRA-02 static infrastructure validation', () => {
   })
 
   it('staging project guard rejects unknown docker project names', () => {
-    expect(assertStagingComposeProject('chatwoot', 'webxxl-stg-chatwoot')).toBe(true)
+    expect(assertStagingComposeProject('chatwoot', 'webstar-stg-chatwoot')).toBe(true)
     expect(assertStagingComposeProject('chatwoot', 'default')).toBe(false)
   })
 

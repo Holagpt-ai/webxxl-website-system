@@ -1,6 +1,8 @@
-# WebXXL Agent Instructions — Mandatory
+# Webstar Agent Instructions — Mandatory
 
-Scope: this repository and all assistant/coding-agent work on WebXXL.
+Scope: this repository and all assistant/coding-agent work on Webstar (product). The GitHub repository may still be named `webxxl-website-system` until a separate rename.
+
+> Rebranded to Webstar Dec 2026. Operational env vars prefer `WEBSTAR_*`; code reads legacy `WEBXXL_*` when the new name is unset.
 
 ## Startup
 

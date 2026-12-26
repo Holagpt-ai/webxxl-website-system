@@ -15,21 +15,21 @@ export type IsolatedServiceDescriptor = {
 export const ISOLATED_SERVICE_DESCRIPTORS: readonly IsolatedServiceDescriptor[] = [
   {
     key: 'chatwoot',
-    composeProject: 'webxxl-stg-chatwoot',
+    composeProject: 'webstar-stg-chatwoot',
     defaultLocalBaseUrl: 'http://127.0.0.1:13000',
     activated: false,
     notes: 'ConversationProvider adapter pending COMMS-06; staging compose in infra/services/chatwoot',
   },
   {
     key: 'postiz_staging',
-    composeProject: 'webxxl-stg-postiz',
+    composeProject: 'webstar-stg-postiz',
     defaultLocalBaseUrl: 'http://127.0.0.1:14007',
     activated: false,
     notes: 'Requires cloned gitroomhq/postiz-docker-compose on host; do not overwrite app.webstar.website',
   },
   {
     key: 'paperclip',
-    composeProject: 'webxxl-stg-paperclip',
+    composeProject: 'webstar-stg-paperclip',
     defaultLocalBaseUrl: 'http://127.0.0.1:13100',
     activated: false,
     notes: 'WorkforceProvider adapter pending AGENT-03; build from upstream tag',
@@ -60,6 +60,8 @@ export function readIsolatedServiceEnv(): {
 export function assertStagingComposeProject(service: IsolatedServiceKey, projectName: string): boolean {
   const descriptor = ISOLATED_SERVICE_DESCRIPTORS.find((d) => d.key === service)
   if (!descriptor) return false
-  if (service === 'postiz_production_candidate') return projectName.startsWith('webxxl-stg-') === false
+  if (service === 'postiz_production_candidate') {
+    return projectName.startsWith('webstar-stg-') === false && projectName.startsWith('webxxl-stg-') === false
+  }
   return descriptor.composeProject === projectName
 }

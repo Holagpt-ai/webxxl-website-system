@@ -1,7 +1,7 @@
 import { existingPaymentProvider, existingWorkerWorkflowProvider } from '@/lib/platform/providers/existing-adapters'
 import { createPostizSocialProvider } from '@/lib/platform/providers/postiz-social'
 import { createTwentyCrmProvider } from '@/lib/platform/providers/twenty-crm'
-import { createWebxxlNativeCrmProvider } from '@/lib/platform/providers/webxxl-native-crm'
+import { createWebstarNativeCrmProvider } from '@/lib/platform/providers/webstar-native-crm'
 import { createPaperclipWorkforceProvider } from '@/lib/platform/providers/paperclip-workforce'
 import { createChatwootConversationProvider } from '@/lib/platform/providers/chatwoot-conversation'
 import { createSyntheticWorkforceProvider } from '@/lib/platform/workforce/synthetic-provider'
@@ -28,7 +28,8 @@ function candidate<T extends AnyPlatformProvider>(provider: T): T {
   return provider
 }
 
-const webxxlNativeCrm = createWebxxlNativeCrmProvider()
+const webstarNativeCrm = createWebstarNativeCrmProvider()
+const legacyWebxxlNativeCrm = { ...webstarNativeCrm, key: 'webxxl-native' as const }
 const twentyCrm = createTwentyCrmProvider()
 
 const chatwoot: ConversationProvider = createChatwootConversationProvider({
@@ -114,7 +115,8 @@ const domainRegistrar: DomainRegistrarProvider = candidate({
 })
 
 const DEFAULT_PROVIDERS: AnyPlatformProvider[] = [
-  webxxlNativeCrm,
+  webstarNativeCrm,
+  legacyWebxxlNativeCrm,
   twentyCrm,
   chatwoot,
   postizSocial,

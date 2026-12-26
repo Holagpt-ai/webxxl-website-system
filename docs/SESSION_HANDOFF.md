@@ -1,4 +1,6 @@
-# WebXXL — Session Handoff
+# Webstar — Session Handoff
+
+> Rebranded to Webstar Dec 2026. Historical entries may still name WebXXL or `webxxl-website-system`.
 
 **Compiled:** 2026-12-07 · **Repository:** `Holagpt-ai/webxxl-website-system` · **`main`:** `f5001e2fdbd61ff5fe15608a31fd35ee4be89d4c` · PR **#159** MERGED; Batch 1 operational providers **IN PR**
 

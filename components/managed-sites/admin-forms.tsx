@@ -190,7 +190,7 @@ export function ManagedSiteConnectionForm({
       }}
     >
       <select name="adapterKey" defaultValue={adapterKey} className="rounded-md border bg-background px-3 py-2 text-sm">
-        {['manual', 'abmed', 'webxxl-native', 'wordpress', 'custom-api'].map((value) => (
+        {['manual', 'abmed', 'webstar-native', 'wordpress', 'custom-api'].map((value) => (
           <option key={value} value={value}>
             {value}
           </option>

@@ -1,4 +1,5 @@
 /** Server-only ABMED control API client. Do not import from client components. */
+import { withLegacyWebxxlHeaders } from '@/lib/http/webstar-request-headers'
 import type { AbmedCampaignSiteSlug } from '@/lib/managed-sites/abmed/site-slug'
 
 export type AbmedRemoteCampaign = {
@@ -53,11 +54,11 @@ async function abmedControlFetch<T>(
   if (!config) return { ok: false, code: 'unavailable', status: 503 }
   const response = await fetch(`${config.baseUrl}${path}`, {
     method: input.method ?? 'GET',
-    headers: {
+    headers: withLegacyWebxxlHeaders({
       authorization: `Bearer ${config.secret}`,
-      'x-webxxl-actor-id': input.actorUserId.slice(0, 120),
+      'x-webstar-actor-id': input.actorUserId.slice(0, 120),
       'content-type': 'application/json',
-    },
+    }),
     body: input.body === undefined ? undefined : JSON.stringify(input.body),
     cache: 'no-store',
   })

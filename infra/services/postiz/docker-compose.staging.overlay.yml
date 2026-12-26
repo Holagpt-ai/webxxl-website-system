@@ -3,7 +3,7 @@
 #   docker compose -f docker-compose.yaml -f docker-compose.staging.overlay.yml config
 # Do NOT apply to https://app.webbxxl.com
 
-name: webxxl-stg-postiz
+name: webstar-stg-postiz
 
 services:
   postiz:

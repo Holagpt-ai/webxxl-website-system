@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { eyebrows, exampleList, noteExamples } from '@/content/home/upgrade'
 import { Eyebrow, sectionTitle } from './eyebrow'
 import { HandNote } from './hand-note'
-import { FILTER_EVENT } from './header-menus'
+import { FILTER_EVENT, LEGACY_FILTER_EVENT } from './header-menus'
 
 const INITIAL_COUNT = 8
 
@@ -30,7 +30,11 @@ export function Examples({ locale }: { locale: Locale }) {
     apply(new URLSearchParams(window.location.search).get('cat'))
     const onFilter = (e: Event) => apply((e as CustomEvent<string>).detail)
     window.addEventListener(FILTER_EVENT, onFilter)
-    return () => window.removeEventListener(FILTER_EVENT, onFilter)
+    window.addEventListener(LEGACY_FILTER_EVENT, onFilter)
+    return () => {
+      window.removeEventListener(FILTER_EVENT, onFilter)
+      window.removeEventListener(LEGACY_FILTER_EVENT, onFilter)
+    }
   }, [])
 
   const matching = demos.filter((d) => filter === 'all' || d.category === filter)

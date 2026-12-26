@@ -1,8 +1,8 @@
-# WebXXL staging Chatwoot — isolated project `webxxl-stg-chatwoot`
+# Webstar staging Chatwoot — isolated project `webstar-stg-chatwoot`
 # Derived from upstream docker-compose.production.yaml (Chatwoot develop branch, 2026-10-18)
 # Official reference: https://github.com/chatwoot/chatwoot/blob/develop/docker-compose.production.yaml
 
-name: webxxl-stg-chatwoot
+name: webstar-stg-chatwoot
 
 x-chatwoot-app: &chatwoot_app
   image: chatwoot/chatwoot:v4.18.0-ce

@@ -3,6 +3,15 @@
  */
 
 import {
+  readEnvFirst,
+  readEnvFlag,
+  APP_BASE_URL_ENV_KEYS,
+  STAGING_APP_URL_ENV_KEYS,
+  STAGING_BOUNDARIES_CONFIRMED_ENV_KEYS,
+  STAGING_DATABASE_IDENTITY_ENV_KEYS,
+  STAGING_DB_URL_ENV_KEYS,
+} from '@/config/legacy-env'
+import {
   verifyStagingDatabaseConnectionPair,
   verifyStagingDatabaseConnections,
 } from '@/lib/platform/pilot/staging-database-preflight'
@@ -23,11 +32,8 @@ export type StagingEnvironmentAssessment = {
   reproducibleArtifacts: string[]
 }
 
-const STAGING_DB_KEYS = ['STAGING_DATABASE_URL', 'WEBXXL_STAGING_DATABASE_URL', 'DATABASE_URL_STAGING'] as const
-const STAGING_APP_KEYS = ['WEBXXL_STAGING_APP_URL', 'WEBXXL_APP_BASE_URL'] as const
-
 function hasStagingDbHints(env: Record<string, string | undefined>): boolean {
-  return STAGING_DB_KEYS.some((k) => env[k]?.trim()) || Boolean(env.WEBXXL_STAGING_DATABASE_IDENTITY?.trim())
+  return Boolean(readEnvFirst(env, STAGING_DB_URL_ENV_KEYS) || readEnvFirst(env, STAGING_DATABASE_IDENTITY_ENV_KEYS))
 }
 
 function hasBoundDatabasePair(env: Record<string, string | undefined>): boolean {
@@ -39,15 +45,17 @@ export function assessStagingEnvironment(
 ): StagingEnvironmentAssessment {
   const stagingDbHints = hasStagingDbHints(env)
   const boundPair = hasBoundDatabasePair(env)
-  const prodDb = Boolean(env.DATABASE_URL?.trim() && !stagingDbHints && !env.WEBXXL_STAGING_DATABASE_IDENTITY?.trim())
-  const stagingApp = STAGING_APP_KEYS.some((k) => {
+  const prodDb = Boolean(
+    env.DATABASE_URL?.trim() && !stagingDbHints && !readEnvFirst(env, STAGING_DATABASE_IDENTITY_ENV_KEYS),
+  )
+  const stagingApp = [...STAGING_APP_URL_ENV_KEYS, ...APP_BASE_URL_ENV_KEYS].some((k) => {
     const v = env[k]?.trim()
     return Boolean(v && /staging|preview|internal/i.test(v))
   })
 
   const artifacts = [
-    'infra/services/shared/webxxl-staging.env.example',
-    'infra/services/shared/webxxl-staging-database.env.example',
+    'infra/services/shared/webstar-staging.env.example',
+    'infra/services/shared/webstar-staging-database.env.example',
     'infra/services/shared/STAGING-GATE.md',
     'docs/PILOT-21C-STAGING-PREFLIGHT.md',
     'docs/BATCH31-CONTROLLED-STAGING-PILOT.md',
@@ -55,9 +63,9 @@ export function assessStagingEnvironment(
   ]
 
   const ownerAuthorizationRequired = [
-    'Record WEBXXL_STAGING_DATABASE_IDENTITY (supabase:{project-ref}/database or host fingerprint, no secrets).',
+    'Record WEBSTAR_STAGING_DATABASE_IDENTITY (supabase:{project-ref}/database or host fingerprint, no secrets).',
     'Bind DATABASE_URL and DIRECT_URL to the same staging target.',
-    'Set WEBXXL_STAGING_BOUNDARIES_CONFIRMED=1 only after independent staging vs production verification.',
+    'Set WEBSTAR_STAGING_BOUNDARIES_CONFIRMED=1 only after independent staging vs production verification.',
     'Owner sign-off on INFRA-02 STAGING-GATE checklist before compose/staging-up on VPS.',
     'No duplicate paid VPS or Supabase projects without owner approval.',
   ]
@@ -76,14 +84,17 @@ export function assessStagingEnvironment(
   }
 
   const pairReady = verifyStagingDatabaseConnectionPair(env)
-  if (pairReady.ok && env.WEBXXL_STAGING_BOUNDARIES_CONFIRMED !== '1') {
+  if (
+    pairReady.ok &&
+    !readEnvFlag(env, STAGING_BOUNDARIES_CONFIRMED_ENV_KEYS[0], STAGING_BOUNDARIES_CONFIRMED_ENV_KEYS[1])
+  ) {
     return {
       state: 'CONFIG_PRESENT_UNVERIFIED',
       isolatedDatabaseConfigured: true,
       isolatedAppUrlConfigured: stagingApp,
       productionDatabaseUrlPresent: prodDb,
       summary:
-        'Staging connection pair matches WEBXXL_STAGING_DATABASE_IDENTITY, but operator confirmation (WEBXXL_STAGING_BOUNDARIES_CONFIRMED=1) is missing — isolation not verified.',
+        'Staging connection pair matches WEBSTAR_STAGING_DATABASE_IDENTITY, but operator confirmation (WEBSTAR_STAGING_BOUNDARIES_CONFIRMED=1) is missing — isolation not verified.',
       ownerAuthorizationRequired,
       reproducibleArtifacts: artifacts,
     }

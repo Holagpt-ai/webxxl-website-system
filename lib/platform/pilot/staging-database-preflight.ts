@@ -1,3 +1,11 @@
+import {
+  readEnvFirst,
+  readEnvFlag,
+  PRODUCTION_DATABASE_IDENTITY_ENV_KEYS,
+  STAGING_BOUNDARIES_CONFIRMED_ENV_KEYS,
+  STAGING_DATABASE_IDENTITY_ENV_KEYS,
+} from '@/config/legacy-env'
+
 /**
  * Fail-closed checks before migration-capable DB operations (probe only in this repo).
  * Never logs passwords or full connection strings.
@@ -90,7 +98,7 @@ export function authorizedDatabaseIdentityFromUrl(connectionUrl: string): string
   return `${parsed.hostPort}/${parsed.database}`
 }
 
-/** Normalize WEBXXL_*_DATABASE_IDENTITY env values to the same canonical form as URLs. */
+/** Normalize WEBSTAR or legacy WEBXXL database identity env values to the same canonical form as URLs. */
 export function normalizeDatabaseIdentityEvidence(evidence: string): string | null {
   const trimmed = evidence.trim().toLowerCase()
   if (!trimmed) return null
@@ -117,23 +125,16 @@ export function redactDatabaseTarget(connectionUrl: string): string {
   return id ? `postgres://***@${id}` : 'postgres://***(unparseable)'
 }
 
-const STAGING_IDENTITY_KEYS = ['WEBXXL_STAGING_DATABASE_IDENTITY', 'STAGING_DATABASE_IDENTITY'] as const
-const PRODUCTION_IDENTITY_KEYS = ['WEBXXL_PRODUCTION_DATABASE_IDENTITY', 'PRODUCTION_DATABASE_IDENTITY'] as const
-
 function readStagingIdentity(env: Record<string, string | undefined>): string | null {
-  for (const key of STAGING_IDENTITY_KEYS) {
-    const v = env[key]?.trim()
-    if (v) return normalizeDatabaseIdentityEvidence(v) ?? v.toLowerCase()
-  }
-  return null
+  const v = readEnvFirst(env, STAGING_DATABASE_IDENTITY_ENV_KEYS)
+  if (!v) return null
+  return normalizeDatabaseIdentityEvidence(v) ?? v.toLowerCase()
 }
 
 function readProductionIdentity(env: Record<string, string | undefined>): string | null {
-  for (const key of PRODUCTION_IDENTITY_KEYS) {
-    const v = env[key]?.trim()
-    if (v) return normalizeDatabaseIdentityEvidence(v) ?? v.toLowerCase()
-  }
-  return null
+  const v = readEnvFirst(env, PRODUCTION_DATABASE_IDENTITY_ENV_KEYS)
+  if (!v) return null
+  return normalizeDatabaseIdentityEvidence(v) ?? v.toLowerCase()
 }
 
 /** Shared URL + identity checks for probes and migration rehearsal verification. */
@@ -179,7 +180,7 @@ export function verifyStagingDatabaseConnectionPair(
       ok: false,
       code: 'MISSING_STAGING_IDENTITY',
       message:
-        'Set WEBXXL_STAGING_DATABASE_IDENTITY to the authorized staging fingerprint (supabase:{project-ref}/postgres or host:port/database, no secrets).',
+        'Set WEBSTAR_STAGING_DATABASE_IDENTITY (or legacy WEBXXL_STAGING_DATABASE_IDENTITY) to the authorized staging fingerprint (supabase:{project-ref}/postgres or host:port/database, no secrets).',
     }
   }
 
@@ -187,7 +188,7 @@ export function verifyStagingDatabaseConnectionPair(
     return {
       ok: false,
       code: 'IDENTITY_MISMATCH',
-      message: 'Connection targets do not match WEBXXL_STAGING_DATABASE_IDENTITY.',
+      message: 'Connection targets do not match WEBSTAR_STAGING_DATABASE_IDENTITY.',
     }
   }
 
@@ -209,12 +210,12 @@ export function verifyStagingDatabaseConnections(
 ): StagingDbPreflightResult {
   const pair = verifyStagingDatabaseConnectionPair(env)
   if (!pair.ok) return pair
-  if (env.WEBXXL_STAGING_BOUNDARIES_CONFIRMED !== '1') {
+  if (!readEnvFlag(env, STAGING_BOUNDARIES_CONFIRMED_ENV_KEYS[0], STAGING_BOUNDARIES_CONFIRMED_ENV_KEYS[1])) {
     return {
       ok: false,
       code: 'BOUNDARIES_NOT_CONFIRMED',
       message:
-        'Set WEBXXL_STAGING_BOUNDARIES_CONFIRMED=1 after independent verification that this identity is staging-only.',
+        'Set WEBSTAR_STAGING_BOUNDARIES_CONFIRMED=1 (or legacy WEBXXL_STAGING_BOUNDARIES_CONFIRMED=1) after independent verification that this identity is staging-only.',
     }
   }
   return pair

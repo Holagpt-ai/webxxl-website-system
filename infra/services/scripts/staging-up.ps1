@@ -25,4 +25,4 @@ switch ($service) {
   }
 }
 
-Write-Host "Started webxxl-stg-$service (verify with health-readonly.ps1)"
+Write-Host "Started webstar-stg-$service (verify with health-readonly.ps1)"

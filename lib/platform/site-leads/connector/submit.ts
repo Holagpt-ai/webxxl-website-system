@@ -1,3 +1,4 @@
+import { withLegacyWebxxlHeaders } from '@/lib/http/webstar-request-headers'
 import { signSiteLeadIntakeRequest } from '@/lib/platform/site-leads/signature-auth'
 import { normalizeSiteLeadConnectorConfig } from '@/lib/platform/site-leads/connector/config'
 import {
@@ -109,14 +110,14 @@ export async function submitManagedSiteLead(input: SubmitManagedSiteLeadInput): 
     try {
       const res = await fetchFn(url, {
         method: 'POST',
-        headers: {
+        headers: withLegacyWebxxlHeaders({
           'content-type': 'application/json',
           accept: 'application/json',
-          'x-webxxl-lead-intake-key': config.publicKeyId,
+          'x-webstar-lead-intake-key': config.publicKeyId,
           'x-idempotency-key': intakeIdempotencyKey,
-          'x-webxxl-timestamp': timestampHeader,
-          'x-webxxl-signature': signatureHeader,
-        },
+          'x-webstar-timestamp': timestampHeader,
+          'x-webstar-signature': signatureHeader,
+        }),
         body: rawBody,
         signal: controller.signal,
       })

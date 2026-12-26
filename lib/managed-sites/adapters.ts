@@ -55,14 +55,21 @@ function unavailableAdapter(key: string, detail: string): ManagedSiteAdapter {
 
 export const manualAdapter = unavailableAdapter('manual', 'This site is managed manually. Remote changes are not connected.')
 
+const webstarNativeAdapter = unavailableAdapter(
+  'webstar-native',
+  'The native site adapter is not connected yet.',
+)
+
 const ADAPTERS: Record<string, ManagedSiteAdapter> = {
   manual: manualAdapter,
   abmed: abmedCampaignAdapter,
-  'webxxl-native': unavailableAdapter('webxxl-native', 'The native site adapter is not connected yet.'),
+  'webstar-native': webstarNativeAdapter,
+  'webxxl-native': webstarNativeAdapter,
   wordpress: unavailableAdapter('wordpress', 'The WordPress adapter is not connected yet.'),
   'custom-api': unavailableAdapter('custom-api', 'The custom API adapter is not connected yet.'),
 }
 
 export function getManagedSiteAdapter(adapterKey: string): ManagedSiteAdapter {
-  return ADAPTERS[adapterKey] ?? manualAdapter
+  const key = adapterKey === 'webxxl-native' ? 'webstar-native' : adapterKey
+  return ADAPTERS[key] ?? manualAdapter
 }

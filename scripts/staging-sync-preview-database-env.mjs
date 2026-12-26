@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { platform } from 'node:os'
+import { readEnvFirst, STAGING_DATABASE_IDENTITY_ENV_KEYS } from '../config/legacy-env.mjs'
 
 const STAGING_REF = 'vcgibefnhneaqhcguhnt'
 const PROD_REF = 'txfxeehglqfszletuumn'
@@ -73,9 +74,9 @@ function main() {
     throw new Error('DATABASE_URL and DIRECT_URL must match for this staging binding')
   }
 
-  const identity = env.WEBXXL_STAGING_DATABASE_IDENTITY
+  const identity = readEnvFirst(env, STAGING_DATABASE_IDENTITY_ENV_KEYS);
   if (identity !== `supabase:${STAGING_REF}/postgres`) {
-    throw new Error('WEBXXL_STAGING_DATABASE_IDENTITY must stay supabase:vcgibefnhneaqhcguhnt/postgres')
+    throw new Error('WEBSTAR_STAGING_DATABASE_IDENTITY must stay supabase:vcgibefnhneaqhcguhnt/postgres')
   }
 
   console.log('Updating Vercel Preview DATABASE_URL and DIRECT_URL (staging ref only, secrets not logged).')

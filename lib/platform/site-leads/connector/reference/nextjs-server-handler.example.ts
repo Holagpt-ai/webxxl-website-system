@@ -3,10 +3,10 @@
  * Copy this pattern into a customer site's trusted server (Route Handler or Server Action).
  *
  * Requirements:
- * - `WEBXXL_SITE_LEAD_INTAKE_BASE_URL`, `WEBXXL_SITE_LEAD_INTAKE_PUBLIC_KEY_ID`
+ * - `WEBSTAR_SITE_LEAD_INTAKE_BASE_URL`, `WEBSTAR_SITE_LEAD_INTAKE_PUBLIC_KEY_ID` (legacy `WEBXXL_*` still read)
  * - `SITE_LEAD_INTAKE_SECRET_{publicKeyId}` on the server only
  * - Browser posts to YOUR route; YOUR server signs and forwards to Webstar intake.
- * - Browser generates a stable `x-webxxl-submission-id` (UUID) before the first POST and sends the
+ * - Browser generates a stable `x-webstar-submission-id` (UUID) before the first POST and sends the
  *   same header plus the same JSON body (including `submittedAt`) on every retry attempt.
  */
 import { NextResponse } from 'next/server'
@@ -17,10 +17,22 @@ import {
   type SiteLeadConnectorPayload,
 } from '@/lib/platform/site-leads/connector'
 
-export const SITE_LEAD_SUBMISSION_ID_HEADER = 'x-webxxl-submission-id'
+import {
+  getRequestHeader,
+  LEGACY_WEBXXL_REQUEST_HEADERS,
+  WEBSTAR_REQUEST_HEADERS,
+} from '@/lib/http/webstar-request-headers'
+
+export const SITE_LEAD_SUBMISSION_ID_HEADER = WEBSTAR_REQUEST_HEADERS.submissionId
 
 function readSubmissionIdHeader(request: Request): string | null {
-  return request.headers.get(SITE_LEAD_SUBMISSION_ID_HEADER) ?? request.headers.get('x-idempotency-key')
+  return (
+    getRequestHeader(
+      request,
+      WEBSTAR_REQUEST_HEADERS.submissionId,
+      LEGACY_WEBXXL_REQUEST_HEADERS.submissionId,
+    ) ?? request.headers.get('x-idempotency-key')
+  )
 }
 
 export async function POST(request: Request) {

@@ -26,7 +26,7 @@ import { mergeConversationActivityTimestamps } from '@/lib/platform/comms/conver
 import { isRecognizedOptOutBody } from '@/lib/platform/comms/opt-out-service'
 import { prepareHumanHandoffQueue } from '@/lib/platform/comms/follow-up-queue'
 import { createChatwootConversationProvider } from '@/lib/platform/providers/chatwoot-conversation'
-import { createWebxxlNativeCrmProvider } from '@/lib/platform/providers/webxxl-native-crm'
+import { createWebstarNativeCrmProvider } from '@/lib/platform/providers/webstar-native-crm'
 
 describe('COMMS-06 foundation', () => {
   afterEach(() => {
@@ -156,7 +156,7 @@ describe('COMMS-06 foundation', () => {
   })
 
   it('Z: CRM native provider contract preserved', () => {
-    expect(createWebxxlNativeCrmProvider().describeCapabilities().contacts).toBe(true)
+    expect(createWebstarNativeCrmProvider().describeCapabilities().contacts).toBe(true)
   })
 
   it('OPEN-001 communications entitlement resolved at policy (SUBSCRIBER_ONLY)', () => {

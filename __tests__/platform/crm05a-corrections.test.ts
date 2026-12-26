@@ -12,7 +12,7 @@ import { evaluateEntitlementAccess, getServiceEntitlement } from '@/lib/platform
 import { buildSynthetic200ContactSegmentFixture } from '@/lib/platform/crm/test-fixtures-200'
 import { summarizeSegmentPopulation } from '@/lib/platform/crm/segment-engine'
 import { createTwentyCrmProvider } from '@/lib/platform/providers/twenty-crm'
-import { createWebxxlNativeCrmProvider } from '@/lib/platform/providers/webxxl-native-crm'
+import { createWebstarNativeCrmProvider } from '@/lib/platform/providers/webstar-native-crm'
 import { Prisma } from '@prisma/client'
 
 describe('CRM-05A corrections', () => {
@@ -270,7 +270,7 @@ describe('CRM-05A corrections', () => {
     const fixture = buildSynthetic200ContactSegmentFixture(ABMED_AESTHETICS_ACCOUNT_ID)
     expect(fixture).toHaveLength(200)
     expect(summarizeSegmentPopulation(fixture).totalContacts).toBe(200)
-    expect(createWebxxlNativeCrmProvider().describeCapabilities().contacts).toBe(true)
+    expect(createWebstarNativeCrmProvider().describeCapabilities().contacts).toBe(true)
     expect(createTwentyCrmProvider().availability).toBe('CANDIDATE')
     expect(Prisma.ModelName.SalesLead).toBe('SalesLead')
   })

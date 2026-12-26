@@ -1,4 +1,9 @@
 import { NextResponse } from 'next/server'
+import {
+  getRequestHeader,
+  LEGACY_WEBXXL_REQUEST_HEADERS,
+  WEBSTAR_REQUEST_HEADERS,
+} from '@/lib/http/webstar-request-headers'
 import { ingestManagedSiteLead } from '@/lib/platform/site-leads/ingest-service'
 import { readSiteLeadIntakeBody } from '@/lib/platform/site-leads/read-body'
 import type { SiteLeadIntakeBody } from '@/lib/platform/site-leads/validate-payload'
@@ -18,10 +23,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ code: 'INVALID_JSON', message: 'Invalid JSON body' }, { status: 400 })
   }
   const result = await ingestManagedSiteLead({
-    publicKeyId: request.headers.get('x-webxxl-lead-intake-key'),
+    publicKeyId: getRequestHeader(
+      request,
+      WEBSTAR_REQUEST_HEADERS.leadIntakeKey,
+      LEGACY_WEBXXL_REQUEST_HEADERS.leadIntakeKey,
+    ),
     idempotencyKeyHeader: request.headers.get('x-idempotency-key'),
-    signatureHeader: request.headers.get('x-webxxl-signature'),
-    timestampHeader: request.headers.get('x-webxxl-timestamp'),
+    signatureHeader: getRequestHeader(
+      request,
+      WEBSTAR_REQUEST_HEADERS.signature,
+      LEGACY_WEBXXL_REQUEST_HEADERS.signature,
+    ),
+    timestampHeader: getRequestHeader(
+      request,
+      WEBSTAR_REQUEST_HEADERS.timestamp,
+      LEGACY_WEBXXL_REQUEST_HEADERS.timestamp,
+    ),
     rawBody,
     parsed,
   })

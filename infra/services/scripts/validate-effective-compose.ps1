@@ -120,7 +120,7 @@ try {
   Remove-Item -LiteralPath $chatwootSandbox -Recurse -Force -ErrorAction SilentlyContinue
 }
 Assert-OperationalEnvUntouched $envBefore
-if ($chatwoot.name -ne "webxxl-stg-chatwoot") { throw "chatwoot project name mismatch" }
+if ($chatwoot.name -ne "webstar-stg-chatwoot") { throw "chatwoot project name mismatch" }
 if ($chatwoot.services.base) { throw "chatwoot must not define a runnable base service" }
 Assert-NoPublicPorts $chatwoot "chatwoot"
 
@@ -135,7 +135,7 @@ $paperclip = Test-ComposeJson -Label "paperclip" -ComposeArgs @(
   "-f", (Join-Path $servicesRoot "paperclip\fixtures\upstream.docker-compose.yml"),
   "-f", (Join-Path $servicesRoot "paperclip\docker-compose.staging.override.yml")
 ) -EnvExtra $paperEnv
-if ($paperclip.name -ne "webxxl-stg-paperclip") { throw "paperclip project name mismatch" }
+if ($paperclip.name -ne "webstar-stg-paperclip") { throw "paperclip project name mismatch" }
 Assert-NoPublicPorts $paperclip "paperclip"
 if ($paperclip.services.db.ports -and $paperclip.services.db.ports.Count -gt 0) {
   throw "paperclip db must not publish host ports"
@@ -155,7 +155,7 @@ $postiz = Test-ComposeJson -Label "postiz" -ComposeArgs @(
   "-f", (Join-Path $servicesRoot "postiz\fixtures\upstream.docker-compose.yaml"),
   "-f", (Join-Path $servicesRoot "postiz\docker-compose.staging.overlay.yml")
 ) -EnvExtra $postEnv
-if ($postiz.name -ne "webxxl-stg-postiz") { throw "postiz project name mismatch" }
+if ($postiz.name -ne "webstar-stg-postiz") { throw "postiz project name mismatch" }
 Assert-NoPublicPorts $postiz "postiz"
 Assert-NoContainerNames $postiz "postiz"
 if ($postiz.services.postiz.image -notmatch "v2\.25\.1") { throw "postiz image not pinned to v2.25.1" }

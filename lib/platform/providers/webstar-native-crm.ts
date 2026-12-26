@@ -21,10 +21,10 @@ const NATIVE_CAPABILITIES: CrmProviderCapabilities = {
   export: true,
 }
 
-export function createWebxxlNativeCrmProvider(): CrmProvider {
+export function createWebstarNativeCrmProvider(): CrmProvider {
   return {
     kind: 'crm',
-    key: 'webxxl-native',
+    key: 'webstar-native',
     displayName: 'Webstar Native CRM',
     availability: 'EXISTING_ADAPTER',
     replaceable: true,
@@ -35,7 +35,6 @@ export function createWebxxlNativeCrmProvider(): CrmProvider {
     async searchContacts(context, query) {
       if (!isCrmBackendEnabled()) return disabled('CRM_BACKEND_ENABLED is false')
       if (!context.customerAccountId) return disabled('Customer account required')
-      // Native search uses Prisma in API routes; provider defers to service layer in CRM-05 batch.
       void query
       return { ok: true, value: [] }
     },
@@ -111,7 +110,9 @@ export function createWebxxlNativeCrmProvider(): CrmProvider {
   }
 }
 
-// Optional helpers used by tests
+/** @deprecated Import `createWebstarNativeCrmProvider` — legacy name Dec 2026 */
+export const createWebxxlNativeCrmProvider = createWebstarNativeCrmProvider
+
 export async function nativeCreateCompany(context: ProviderAuthContext, name: string) {
   return createCrmCompany({ customerAccountId: context.customerAccountId, name })
 }

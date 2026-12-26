@@ -10,7 +10,9 @@ import { cn } from '@/lib/utils'
 export type MenuLink = { label: string; note?: string; href: string; filter?: string }
 export type MenuColumn = { heading?: string; links: MenuLink[]; cols?: number }
 
-export const FILTER_EVENT = 'webxxl:example-filter'
+export const FILTER_EVENT = 'webstar:example-filter'
+/** @deprecated Listen through transition; remove after Dec 2027 when v0 menus no longer emit legacy event. */
+export const LEGACY_FILTER_EVENT = 'webxxl:example-filter'
 
 function announceFilter(link: MenuLink) {
   if (link.filter) window.dispatchEvent(new CustomEvent(FILTER_EVENT, { detail: link.filter }))

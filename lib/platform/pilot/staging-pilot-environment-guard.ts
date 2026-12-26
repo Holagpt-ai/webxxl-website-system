@@ -4,6 +4,7 @@ import {
   verifyStagingDatabaseConnections,
 } from '@/lib/platform/pilot/staging-database-preflight'
 import {
+  LEGACY_STAGING_PILOT_APPLY_AUTHORIZATION_ENV,
   STAGING_PILOT_APPLY_AUTHORIZATION_ENV,
   WEBXXL_RECORDED_PRODUCTION_SUPABASE_REF,
   WEBXXL_RECORDED_STAGING_SUPABASE_REF,
@@ -133,12 +134,14 @@ export function assertStagingPilotFixtureEnvironment(
           'Apply requires explicit CLI flag --confirm-staging-provision in addition to owner authorization env.',
       }
     }
-    const authorized = env[STAGING_PILOT_APPLY_AUTHORIZATION_ENV]?.trim()
+    const authorized =
+      env[STAGING_PILOT_APPLY_AUTHORIZATION_ENV]?.trim() ??
+      env[LEGACY_STAGING_PILOT_APPLY_AUTHORIZATION_ENV]?.trim()
     if (authorized !== '1') {
       return {
         ok: false,
         code: 'STAGING_APPLY_NOT_AUTHORIZED',
-        message: `Set ${STAGING_PILOT_APPLY_AUTHORIZATION_ENV}=1 after separate owner authorization before staging apply.`,
+        message: `Set ${STAGING_PILOT_APPLY_AUTHORIZATION_ENV}=1 (or legacy ${LEGACY_STAGING_PILOT_APPLY_AUTHORIZATION_ENV}=1) after separate owner authorization before staging apply.`,
       }
     }
   }

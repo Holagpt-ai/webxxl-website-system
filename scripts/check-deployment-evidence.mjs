@@ -6,6 +6,11 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  readEnvFirst,
+  DEPLOYMENT_EVIDENCE_ENV_KEYS,
+  DEPLOYMENT_REPORT_ENV_KEYS,
+} from '../config/legacy-env.mjs';
 
 const REQUIRED = [
   'environment', 'service', 'released_at_utc', 'git_sha', 'deployment_id',
@@ -33,7 +38,7 @@ export function evidenceFiles(root) {
 }
 
 function reportFor(root) {
-  const selected = process.env.WEBXXL_DEPLOYMENT_EVIDENCE;
+  const selected = readEnvFirst(process.env, DEPLOYMENT_EVIDENCE_ENV_KEYS);
   const files = selected ? [resolve(selected)] : evidenceFiles(root);
   if (!files.length) return assessEvidence(null);
   const errors = [];
@@ -58,6 +63,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const result = reportFor(root);
   const text = `${result.summary}\n${result.errors.map((error) => `ERROR: ${error}`).join('\n')}`.trim() + '\n';
   process.stdout.write(text);
-  if (process.env.WEBXXL_DEPLOYMENT_REPORT) writeFileSync(process.env.WEBXXL_DEPLOYMENT_REPORT, text);
+  const reportPath = readEnvFirst(process.env, DEPLOYMENT_REPORT_ENV_KEYS);
+  if (reportPath) writeFileSync(reportPath, text);
   if (result.errors.length) process.exitCode = 1;
 }

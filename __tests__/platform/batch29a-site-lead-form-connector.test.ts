@@ -162,10 +162,11 @@ describe('Batch 29A managed-site form connector', () => {
     const fetchImpl = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
       const headers = init?.headers as Record<string, string>
       const sig = createHmac('sha256', secret)
-        .update(`${headers['x-webxxl-timestamp']}.${rawBody}`)
+        .update(`${headers['x-webstar-timestamp']}.${rawBody}`)
         .digest('hex')
+      expect(headers['x-webstar-signature']).toBe(sig)
+      expect(headers['x-webstar-lead-intake-key']).toBe(publicKeyId)
       expect(headers['x-webxxl-signature']).toBe(sig)
-      expect(headers['x-webxxl-lead-intake-key']).toBe(publicKeyId)
       return Response.json({ ok: true, leadId: 'lead_syn', status: 'RECEIVED', duplicate: false }, { status: 201 })
     })
     const result = await submitManagedSiteLead({

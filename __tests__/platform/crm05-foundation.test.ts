@@ -17,7 +17,7 @@ import { importMustNotGrantConsent } from '@/lib/platform/crm/consent-service'
 import { rejectCrossAccountMerge } from '@/lib/platform/crm/dedup-service'
 import { assertChatwootTenantIsolation } from '@/lib/platform/crm/chatwoot-contract'
 import { createTwentyCrmProvider } from '@/lib/platform/providers/twenty-crm'
-import { createWebxxlNativeCrmProvider } from '@/lib/platform/providers/webxxl-native-crm'
+import { createWebstarNativeCrmProvider } from '@/lib/platform/providers/webstar-native-crm'
 import { createDefaultProviderRegistry } from '@/lib/platform/providers/registry'
 import { Prisma } from '@prisma/client'
 
@@ -110,8 +110,9 @@ describe('CRM-05 foundation', () => {
     expect(res.ok).toBe(false)
     if (!res.ok) expect(res.code).toBe('NOT_CONFIGURED')
     const registry = createDefaultProviderRegistry()
+    expect(registry.list('crm').some((p) => p.key === 'webstar-native')).toBe(true)
     expect(registry.list('crm').some((p) => p.key === 'webxxl-native')).toBe(true)
-    expect(createWebxxlNativeCrmProvider().describeCapabilities().contacts).toBe(true)
+    expect(createWebstarNativeCrmProvider().describeCapabilities().contacts).toBe(true)
   })
 
   it('24: Chatwoot mapping isolation', () => {
