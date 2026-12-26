@@ -30,7 +30,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
           <div className="flex flex-col gap-4">
-            <Link href={lp('/')} aria-label="WebXXL"><Logo className="h-10" /></Link>
+            <Link href={lp('/')} aria-label="Webstar"><Logo className="h-10" /></Link>
             <p className="max-w-xs text-base text-muted-foreground">{t(footer.tagline, locale)}</p>
             <a href={PHONE_HREF} className="inline-flex items-center gap-2 text-lg font-semibold hover:text-primary">
               <Phone className="size-5 text-primary" aria-hidden="true" />{PHONE_DISPLAY}
@@ -72,7 +72,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           </nav>
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} WebXXL. {t(footer.rights, locale)}</p>
+          <p>© {new Date().getFullYear()} Webstar. {t(footer.rights, locale)}</p>
           <ul className="flex gap-5">
             <li><Link href={lp('/privacy')} className="hover:text-primary">{t(footer.privacy, locale)}</Link></li>
             <li><Link href={lp('/terms')} className="hover:text-primary">{t(footer.terms, locale)}</Link></li>

@@ -42,7 +42,7 @@ export const supportCategories: SupportCategory[] = [
     title: l('Hosting', 'Hosting'),
     description: l('Performance, SSL and uptime.', 'Rendimiento, SSL y disponibilidad.'),
     faq: [
-      { question: l('Is SSL included?', '¿El SSL está incluido?'), answer: l('Yes. Every WebXXL-hosted site uses HTTPS.', 'Sí. Todo sitio alojado por WebXXL usa HTTPS.') },
+      { question: l('Is SSL included?', '¿El SSL está incluido?'), answer: l('Yes. Every Webstar-hosted site uses HTTPS.', 'Sí. Todo sitio alojado por Webstar usa HTTPS.') },
     ],
   },
   {

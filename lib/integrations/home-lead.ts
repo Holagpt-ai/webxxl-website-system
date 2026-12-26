@@ -46,7 +46,7 @@ async function sendLeadEmail(subject: string, text: string, replyTo?: string): P
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: `WebXXL <${process.env.LEADS_FROM_EMAIL ?? 'onboarding@resend.dev'}>`,
+        from: `Webstar <${process.env.LEADS_FROM_EMAIL ?? 'onboarding@resend.dev'}>`,
         to: [siteConfig.email],
         ...(replyTo ? { reply_to: replyTo } : {}),
         subject,
@@ -71,8 +71,8 @@ export async function submitChatLead(payload: ChatLeadPayload): Promise<HomeLead
   if (!name || !message || (!isEmail && !isPhone)) return { ok: false, error: 'invalid' }
 
   return sendLeadEmail(
-    `[WebXXL] Website chat message — ${name}`,
-    `New message from the WebXXL website chat:\n\nName: ${name}\n${isEmail ? 'Email' : 'Phone'}: ${contact}\nLanguage: ${cap(payload.locale, 5)}\n\nMessage: ${message}`,
+    `[Webstar] Website chat message — ${name}`,
+    `New message from the Webstar website chat:\n\nName: ${name}\n${isEmail ? 'Email' : 'Phone'}: ${contact}\nLanguage: ${cap(payload.locale, 5)}\n\nMessage: ${message}`,
     isEmail ? contact : undefined,
   )
 }
@@ -108,11 +108,11 @@ export async function submitHomeLead(payload: HomeLeadPayload): Promise<HomeLead
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: `WebXXL <${process.env.LEADS_FROM_EMAIL ?? 'onboarding@resend.dev'}>`,
+        from: `Webstar <${process.env.LEADS_FROM_EMAIL ?? 'onboarding@resend.dev'}>`,
         to: [siteConfig.email],
         reply_to: email,
-        subject: `[WebXXL] New website request — ${business}`,
-        text: `New website request from the WebXXL homepage:\n\n${lines.join('\n')}`,
+        subject: `[Webstar] New website request — ${business}`,
+        text: `New website request from the Webstar homepage:\n\n${lines.join('\n')}`,
       }),
     })
     return res.ok ? { ok: true } : { ok: false, error: 'server' }

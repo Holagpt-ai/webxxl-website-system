@@ -6,7 +6,7 @@ export const dashboardLocaleEs = {
   tasksHeading: 'Tareas',
   startDate: 'Inicio',
   targetDate: 'Fecha objetivo',
-  webxxlSide: 'WebXXL',
+  webxxlSide: 'Webstar',
   customerSide: 'Cliente',
   openNotification: 'Abrir',
   priorities: {
@@ -237,7 +237,7 @@ export const dashboardLocaleEs = {
 export const systemNotificationsEs = {
   projectCreated: {
     title: 'Nuevo proyecto iniciado',
-    body: 'Tu proyecto WebXXL "{projectName}" ya está activo.',
+    body: 'Tu proyecto Webstar "{projectName}" ya está activo.',
   },
   milestoneCompleted: {
     title: 'Hito completado',
@@ -354,7 +354,7 @@ export const systemNotificationsEs = {
 }
 
 export const adminEs = {
-  title: 'Administración WebXXL',
+  title: 'Administración Webstar',
   signOut: 'Cerrar sesión',
   openNav: 'Abrir navegación',
   navLabel: 'Administración',
@@ -614,7 +614,7 @@ export const adminEs = {
   },
   sites: {
     title: 'Sitios administrados',
-    description: 'Sitios web para los que los clientes pueden pedir cambios a través de WebXXL.',
+    description: 'Sitios web para los que los clientes pueden pedir cambios a través de Webstar.',
     searchPlaceholder: 'Buscar cliente o dominio',
     register: 'Registrar un sitio',
     emptyTitle: 'No hay sitios administrados',
@@ -652,7 +652,7 @@ export const adminEs = {
     site: 'Sitio',
     viewCustomer: 'Ver cliente',
     openExistingAdmin: 'Abrir la administración del sitio existente',
-    openExistingAdminHint: 'Esto abre la administración actual del sitio. WebXXL todavía no controla esa pantalla de forma nativa.',
+    openExistingAdminHint: 'Esto abre la administración actual del sitio. Webstar todavía no controla esa pantalla de forma nativa.',
     noSiteChanges: 'Aún no hay cambios del sitio.',
     noWorkRequests: 'No hay solicitudes de trabajo de este sitio.',
     queue: 'Cola',
@@ -676,7 +676,7 @@ export const adminEs = {
       MANUAL: 'Manual',
       EXTERNAL_ADMIN: 'Administración existente',
       API: 'API',
-      WEBXXL_NATIVE: 'Nativo de WebXXL',
+      WEBXXL_NATIVE: 'Nativo de Webstar',
     },
     executionModes: {
       SELF_SERVICE: 'Autoservicio',

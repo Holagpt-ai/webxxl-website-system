@@ -326,7 +326,7 @@ export function buildPilotReadinessReport(input: {
 
 export function summarizePilotReport(report: PilotReadinessReport): string {
   const lines = [
-    `WebXXL controlled pilot readiness @ ${report.repositorySha.slice(0, 7)}`,
+    `Webstar controlled pilot readiness @ ${report.repositorySha.slice(0, 7)}`,
     `Generated: ${report.generatedAt}`,
     `Overall ready for controlled pilot: ${report.overallReadyForControlledPilot}`,
     '',

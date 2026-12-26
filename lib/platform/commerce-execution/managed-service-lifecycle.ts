@@ -21,7 +21,7 @@ export type ManagedServiceLifecycleInput = {
 
 /**
  * Maps commerce + service-order + infrastructure evidence to an honest lifecycle.
- * ACTIVE requires provider-verified evidence — owning a WebXXL record is not enough.
+ * ACTIVE requires provider-verified evidence — owning a Webstar record is not enough.
  */
 export function resolveManagedServiceLifecycle(input: ManagedServiceLifecycleInput): ManagedServiceLifecycleRow {
   const cancelled =
@@ -52,7 +52,7 @@ export function resolveManagedServiceLifecycle(input: ManagedServiceLifecycleInp
       input,
       'ACTIVE',
       true,
-      'Provider-verified external resource evidence present; WebXXL record and provider resource both attested.',
+      'Provider-verified external resource evidence present; Webstar record and provider resource both attested.',
     )
   }
 
@@ -106,7 +106,7 @@ export function resolveManagedServiceLifecycle(input: ManagedServiceLifecycleInp
   }
 
   if (input.serviceOrderStatus === 'REQUESTED' || input.orderStatus === 'PENDING' || !input.orderStatus) {
-    return row(input, 'REQUESTED', false, 'Service requested; WebXXL record only — not an activated provider resource.')
+    return row(input, 'REQUESTED', false, 'Service requested; Webstar record only — not an activated provider resource.')
   }
 
   return row(input, 'REQUESTED', false, 'Insufficient evidence for a later lifecycle state.')

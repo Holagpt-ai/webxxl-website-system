@@ -17,7 +17,7 @@ export const automationHooks = {
         templateKey: 'projectCreated',
         templateVars: { projectName: input.projectName },
         title: 'New project started',
-        body: `Your WebXXL project "${input.projectName}" is now active.`,
+        body: `Your Webstar project "${input.projectName}" is now active.`,
         actionUrl: '/dashboard/project',
         projectId: input.projectId,
       },

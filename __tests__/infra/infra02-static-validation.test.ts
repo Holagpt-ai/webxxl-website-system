@@ -85,6 +85,6 @@ describe('INFRA-02 static infrastructure validation', () => {
   it('readIsolatedServiceEnv returns localhost defaults', () => {
     const env = readIsolatedServiceEnv()
     expect(env.chatwootBaseUrl).toContain('127.0.0.1')
-    expect(env.postizProductionCandidateUrl).toContain('app.webbxxl.com')
+    expect(env.postizProductionCandidateUrl).toContain('app.webstar.website')
   })
 })

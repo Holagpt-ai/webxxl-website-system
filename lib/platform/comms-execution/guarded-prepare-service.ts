@@ -170,12 +170,12 @@ export async function prepareGuardedCommunication(
   const auth = authorizeOutboundCommunication(loaded.value)
   if (!auth.ok) return auth
 
-  // Chatwoot native billable send must never bypass WebXXL (always blocked in this path).
+  // Chatwoot native billable send must never bypass Webstar (always blocked in this path).
   if (!auth.value.chatwootNativeSendBlocked || evaluateChatwootDirectSendBypass() === 'ALLOW_PREPARATION') {
     return {
       ok: false,
       code: 'FORBIDDEN',
-      message: 'Chatwoot native send bypass is not permitted through WebXXL preparation',
+      message: 'Chatwoot native send bypass is not permitted through Webstar preparation',
     }
   }
 

@@ -172,7 +172,7 @@ export function isFilterableInbox(inbox: CommsInbox): boolean {
 }
 
 /**
- * Inboxes report the raw provider channel type; conversations carry the WebXXL channel label.
+ * Inboxes report the raw provider channel type; conversations carry the Webstar channel label.
  * This mirrors the backend classifier so channel filters only offer values conversations can have.
  */
 export function channelFromInboxType(channelType: string | null | undefined): string {

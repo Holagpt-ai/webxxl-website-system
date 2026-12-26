@@ -25,7 +25,7 @@ export function createWebxxlNativeCrmProvider(): CrmProvider {
   return {
     kind: 'crm',
     key: 'webxxl-native',
-    displayName: 'WebXXL Native CRM',
+    displayName: 'Webstar Native CRM',
     availability: 'EXISTING_ADAPTER',
     replaceable: true,
     installed: true,

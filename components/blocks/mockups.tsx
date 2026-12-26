@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { BRAND } from '@/config/brand'
 import {
   BarChart3,
   Bell,
@@ -129,11 +130,11 @@ export function CrmSummaryMockup({ locale, className }: { locale: Locale; classN
     { name: 'Emily Carter', note: L('Phone call · 1h ago', 'Llamada · hace 1h'), letter: 'E', tone: 'violet' as const },
   ]
   return (
-    <Frame className={className} label={t(L('WebXXL CRM dashboard preview', 'Vista previa del panel de WebXXL CRM'), locale)}>
+    <Frame className={className} label={t(L('Webstar CRM dashboard preview', 'Vista previa del panel de Webstar CRM'), locale)}>
       <div className="flex">
         <div className="hidden w-24 shrink-0 flex-col gap-0.5 border-r p-2 sm:flex">
           <p className="mb-2 px-1 text-[10px] font-extrabold">
-            Web<span className="text-primary">XXL</span> CRM
+            {BRAND.name} CRM
           </p>
           {crmNav.map((item, i) => (
             <span key={item.label.en} className={cn('flex items-center gap-1.5 rounded px-1.5 py-1 text-[8px] font-medium', i === 0 ? 'bg-secondary text-primary' : 'text-muted-foreground')}>
@@ -192,10 +193,10 @@ export function CrmContactsMockup({ locale, className }: { locale: Locale; class
     slate: 'bg-success/15 text-success',
   }
   return (
-    <Frame className={className} label={t(L('WebXXL CRM contacts view', 'Vista de contactos de WebXXL CRM'), locale)}>
+    <Frame className={className} label={t(L('Webstar CRM contacts view', 'Vista de contactos de Webstar CRM'), locale)}>
       <div className="flex items-center justify-between border-b px-4 py-3">
         <span className="text-sm font-extrabold">
-          Web<span className="text-primary">XXL</span>
+          Web<span className="text-primary">star</span>
         </span>
         <span className="flex items-center gap-2 text-muted-foreground">
           <Bell className="size-3.5" aria-hidden="true" />

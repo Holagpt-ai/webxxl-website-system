@@ -1,8 +1,9 @@
 import type { Localized } from '@/lib/i18n/localize'
 import { l } from '@/content/types'
+import { BRAND } from '@/config/brand'
 
-export const PHONE_DISPLAY = '(239) 205-0449'
-export const PHONE_HREF = 'tel:+12392050449'
+export const PHONE_DISPLAY = BRAND.phone.display
+export const PHONE_HREF = BRAND.phone.href
 
 export type NavLink = { label: Localized; href: string; note?: Localized; filter?: string }
 
@@ -106,9 +107,9 @@ export const hero = {
 }
 
 export const comparison = {
-  title: l('Why owners choose WebXXL', 'Por qué los dueños eligen WebXXL'),
+  title: l(`Why owners choose ${BRAND.name}`, `Por qué los dueños eligen ${BRAND.name}`),
   sub: l('Same goal, very different experience.', 'El mismo objetivo, una experiencia muy distinta.'),
-  cols: [l('WebXXL', 'WebXXL'), l('DIY website builders', 'Creadores de sitios (tú lo haces)'), l('Agencies', 'Agencias')],
+  cols: [l(BRAND.name, BRAND.name), l('DIY website builders', 'Creadores de sitios (tú lo haces)'), l('Agencies', 'Agencias')],
   rowLabel: l('What you get', 'Lo que recibes'),
   rows: [
     { label: l('Who builds it', 'Quién lo construye'), v: [l('We build it for you', 'Lo construimos por ti'), l('You do it yourself', 'Lo haces tú mismo'), l('Their team', 'Su equipo')] },
@@ -217,7 +218,7 @@ export const form = {
   submit: l('Send my request', 'Enviar mi solicitud'),
   sending: l('Sending…', 'Enviando…'),
   success: l('Thank you! We got your request and will reply within one business day.', '¡Gracias! Recibimos tu solicitud y te respondemos en un día hábil.'),
-  error: l('Something went wrong and your request was not sent. Please call (239) 205-0449 and we will help you right away.', 'Algo salió mal y tu solicitud no se envió. Por favor llama al (239) 205-0449 y te ayudamos de inmediato.'),
+  error: l(`Something went wrong and your request was not sent. Please call ${BRAND.phone.display} and we will help you right away.`, `Algo salió mal y tu solicitud no se envió. Por favor llama al ${BRAND.phone.display} y te ayudamos de inmediato.`),
   invalid: l('Please check your name, phone and email, then try again.', 'Revisa tu nombre, teléfono y correo e inténtalo de nuevo.'),
   required: l('Required', 'Obligatorio'),
 }
@@ -259,7 +260,7 @@ export const demoLabels = {
   fmsg: l('How can we help?', '¿En qué podemos ayudarte?'),
   send: l('Send message', 'Enviar mensaje'),
   sentDemo: l('This is an example form, so nothing was sent. On your website this message would reach you.', 'Este es un formulario de ejemplo, así que no se envió nada. En tu sitio este mensaje te llegaría a ti.'),
-  rights: l('Example design by WebXXL.', 'Diseño de ejemplo por WebXXL.'),
+  rights: l(`Example design by ${BRAND.name}.`, `Diseño de ejemplo por ${BRAND.name}.`),
 }
 
 export const planOptions = [
@@ -270,9 +271,9 @@ export const planOptions = [
 ]
 
 export const homeSeo = {
-  title: l('Small business websites in 5 days for $50 | WebXXL', 'Sitios web para negocios en 5 días por $50 | WebXXL'),
+  title: l(`Small business websites in 5 days for $50 | ${BRAND.name}`, `Sitios web para negocios en 5 días por $50 | ${BRAND.name}`),
   description: l(
-    'WebXXL builds your small business website in 5 days for a $50 setup, then $19.99/mo. Done for you, hosting included, no long-term contract. English and Spanish support.',
-    'WebXXL crea el sitio web de tu negocio en 5 días con $50 de inicio y luego $19.99/mes. Hecho por nosotros, hosting incluido, sin contrato a largo plazo. Atención en inglés y español.',
+    'Webstar builds your small business website in 5 days for a $50 setup, then $19.99/mo. Done for you, hosting included, no long-term contract. English and Spanish support.',
+    'Webstar crea el sitio web de tu negocio en 5 días con $50 de inicio y luego $19.99/mes. Hecho por nosotros, hosting incluido, sin contrato a largo plazo. Atención en inglés y español.',
   ),
 }

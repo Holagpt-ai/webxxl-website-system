@@ -1,5 +1,6 @@
 import type { Localized } from '@/lib/i18n/localize'
 import { l } from '@/content/types'
+import { BRAND } from '@/config/brand'
 
 export const eyebrows = {
   examples: l('SEE IT BEFORE YOU BUY', 'MÍRALO ANTES DE COMPRAR'),
@@ -42,12 +43,12 @@ export const noteExamples = l('real sites first, then pick a style', 'primero si
 export const notePricing = l('most owners pick this one', 'la mayoría elige este')
 
 export const compare = {
-  eyebrow: l('WHAT MAKES WEBXXL DIFFERENT', 'LO QUE HACE DIFERENTE A WEBXXL'),
+  eyebrow: l(`WHAT MAKES ${BRAND.nameUpper} DIFFERENT`, `LO QUE HACE DIFERENTE A ${BRAND.nameUpper}`),
   title: l('Say goodbye to DIY builders and agencies', 'Dile adiós a los creadores de sitios y a las agencias'),
   sub: l('Get the best of both, without the cost, the time, or the tinkering.', 'Lo mejor de los dos mundos, sin el costo, sin el tiempo y sin las complicaciones.'),
   best: l('BEST', 'MEJOR'),
   feature: l('What you get', 'Lo que recibes'),
-  cols: [l('WebXXL', 'WebXXL'), l('DIY builders', 'Creadores de sitios'), l('Agencies', 'Agencias')],
+  cols: [l(BRAND.name, BRAND.name), l('DIY builders', 'Creadores de sitios'), l('Agencies', 'Agencias')],
   yes: l('Yes', 'Sí'),
   no: l('No', 'No'),
   rows: [
@@ -89,9 +90,9 @@ export const stepsV3 = {
 }
 
 export const withWithout = {
-  title: l('Your business, with and without WebXXL', 'Tu negocio, con y sin WebXXL'),
-  withTitle: l('Websites with WebXXL', 'Sitios web con WebXXL'),
-  withoutTitle: l('Websites without WebXXL', 'Sitios web sin WebXXL'),
+  title: l(`Your business, with and without ${BRAND.name}`, `Tu negocio, con y sin ${BRAND.name}`),
+  withTitle: l(`Websites with ${BRAND.name}`, `Sitios web con ${BRAND.name}`),
+  withoutTitle: l(`Websites without ${BRAND.name}`, `Sitios web sin ${BRAND.name}`),
   withItems: [
     l('A website built for you in 5 days', 'Un sitio web hecho por nosotros en 5 días'),
     l('Edits done for you every month', 'Cambios hechos por nosotros cada mes'),
@@ -126,14 +127,14 @@ export const chat = {
   open: l('Open chat', 'Abrir chat'),
   close: l('Close chat', 'Cerrar chat'),
   label: l('Questions?', '¿Preguntas?'),
-  header: l('WebXXL — We reply fast', 'WebXXL — Respondemos rápido'),
+  header: l(`${BRAND.name} — We reply fast`, `${BRAND.name} — Respondemos rápido`),
   greeting: l('Hi! Questions about getting your website built?', '¡Hola! ¿Preguntas sobre cómo hacer tu sitio web?'),
   honest: l('This is a quick-help menu, not a live chat. A real person replies to every message.', 'Este es un menú de ayuda rápida, no un chat en vivo. Una persona real responde cada mensaje.'),
   pricing: l('Pricing', 'Precios'),
   examples: l('See examples', 'Ver ejemplos'),
   person: l('Talk to a person', 'Hablar con una persona'),
   back: l('Back', 'Atrás'),
-  call: l('Call (239) 205-0449', 'Llamar al (239) 205-0449'),
+  call: l(`Call ${BRAND.phone.display}`, `Llamar al ${BRAND.phone.display}`),
   or: l('Or send us a message:', 'O envíanos un mensaje:'),
   name: l('Your name', 'Tu nombre'),
   contact: l('Phone or email', 'Teléfono o correo'),
@@ -141,6 +142,6 @@ export const chat = {
   send: l('Send message', 'Enviar mensaje'),
   sending: l('Sending…', 'Enviando…'),
   success: l('Thanks! We got your message and will reply soon.', '¡Gracias! Recibimos tu mensaje y te responderemos pronto.'),
-  error: l('Your message was not sent. Please call (239) 205-0449 and we will help you right away.', 'Tu mensaje no se envió. Por favor llama al (239) 205-0449 y te ayudamos de inmediato.'),
+  error: l(`Your message was not sent. Please call ${BRAND.phone.display} and we will help you right away.`, `Tu mensaje no se envió. Por favor llama al ${BRAND.phone.display} y te ayudamos de inmediato.`),
   invalid: l('Please add your name, a phone or email, and a message.', 'Agrega tu nombre, un teléfono o correo y un mensaje.'),
 }

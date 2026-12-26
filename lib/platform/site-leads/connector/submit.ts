@@ -37,7 +37,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Submit a contact-form lead to WebXXL CRM intake (server-side only).
+ * Submit a contact-form lead to Webstar CRM intake (server-side only).
  * Does not grant marketing consent and does not send outbound messages.
  */
 export async function submitManagedSiteLead(input: SubmitManagedSiteLeadInput): Promise<SiteLeadConnectorResult> {

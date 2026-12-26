@@ -142,7 +142,7 @@ export function validateCaptureEventPayload(input: {
       ok: false,
       code: 'VALIDATION',
       message:
-        'consentGranted must be true; the originating site is responsible for consent evidence (WebXXL does not verify legal proof in this API)',
+        'consentGranted must be true; the originating site is responsible for consent evidence (Webstar does not verify legal proof in this API)',
     }
   }
   const metadata = sanitizeMetadata(input.parsed.metadata)

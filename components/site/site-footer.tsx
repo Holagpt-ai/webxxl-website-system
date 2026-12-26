@@ -51,7 +51,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     <footer className="bg-inverse text-inverse-foreground">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-12 lg:px-8">
         <div className="flex flex-col gap-4 lg:col-span-3">
-          <Link href={lp('/')} aria-label="WebXXL">
+          <Link href={lp('/')} aria-label="Webstar">
             <Logo tone="inverse" />
           </Link>
           <p className="max-w-xs text-sm leading-relaxed text-inverse-muted">{dict.footer.tagline}</p>

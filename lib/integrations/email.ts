@@ -22,7 +22,7 @@ export async function sendEmail(options: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: `WebXXL <${AUTH_FROM_EMAIL}>`,
+        from: `Webstar <${AUTH_FROM_EMAIL}>`,
         to: [options.to],
         subject: options.subject,
         text: options.text,
@@ -45,30 +45,30 @@ function magicLinkCopy(kind: MagicLinkEmailKind, locale: MagicLinkEmailLocale) {
   if (kind === 'invitation') {
     if (locale === 'es') {
       return {
-        subject: 'Invitación a tu portal de cliente WebXXL',
-        intro: 'Has sido invitado a tu portal de cliente de WebXXL.',
+        subject: 'Invitación a tu portal de cliente Webstar',
+        intro: 'Has sido invitado a tu portal de cliente de Webstar.',
         cta: 'Abrir portal',
         footer: 'Si no esperabas este correo, puedes ignorarlo.',
       }
     }
     return {
-      subject: 'Invitation to your WebXXL client portal',
-      intro: "You've been invited to your WebXXL client portal.",
+      subject: 'Invitation to your Webstar client portal',
+      intro: "You've been invited to your Webstar client portal.",
       cta: 'Open portal',
       footer: 'If you did not expect this email, you can ignore it.',
     }
   }
   if (locale === 'es') {
     return {
-      subject: 'Inicia sesión en tu portal de cliente WebXXL',
-      intro: 'Inicia sesión en tu portal de cliente WebXXL:',
+      subject: 'Inicia sesión en tu portal de cliente Webstar',
+      intro: 'Inicia sesión en tu portal de cliente Webstar:',
       cta: 'Iniciar sesión',
       footer: 'Si no solicitaste este correo, puedes ignorarlo.',
     }
   }
   return {
-    subject: 'Sign in to your WebXXL client portal',
-    intro: 'Sign in to your WebXXL client portal:',
+    subject: 'Sign in to your Webstar client portal',
+    intro: 'Sign in to your Webstar client portal:',
     cta: 'Sign in',
     footer: 'If you did not request this email, you can ignore it.',
   }

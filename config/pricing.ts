@@ -1,7 +1,7 @@
 import type { Localized } from '@/lib/i18n/localize'
 
 /**
- * WebXXL pricing — v4 (locked).
+ * Webstar pricing — v4 (locked).
  * $50 one-time setup on monthly billing; yearly = 2 months free and setup waived.
  * Every plan is a complete website with no page limits. Hosting + SSL included.
  * Domain ($20/yr) and business email ($5/mo) are add-ons.

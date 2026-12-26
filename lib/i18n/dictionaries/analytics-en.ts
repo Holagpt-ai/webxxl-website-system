@@ -89,7 +89,7 @@ export const analyticsEn = {
     GSC: 'Google Search Console',
     GBP: 'Google Business Profile',
     RANK_VENDOR: 'Local rank provider',
-    WEBXXL_EVENTS: 'WebXXL conversion events',
+    WEBXXL_EVENTS: 'Webstar conversion events',
   } as Record<string, string>,
   source: 'Source: {provider}',
   chart: {
@@ -127,7 +127,7 @@ export const analyticsEn = {
     share: 'Share of reported sessions',
     disconnectedTitle: 'Google Analytics 4 is not connected',
     disconnectedBody:
-      'Traffic appears here after your WebXXL team connects a Google Analytics 4 property for this website. No sample data is shown.',
+      'Traffic appears here after your Webstar team connects a Google Analytics 4 property for this website. No sample data is shown.',
     pendingTitle: 'Waiting for Google Analytics 4 data',
     pendingBody: 'The property is connected. The first daily metrics will appear after the next successful sync.',
     previous: 'Previous',
@@ -192,7 +192,7 @@ export const analyticsEn = {
   },
   connections: {
     title: 'Property connections',
-    description: 'Analytics properties authorized for your websites. Connections are managed by your WebXXL team.',
+    description: 'Analytics properties authorized for your websites. Connections are managed by your Webstar team.',
     scopeAll: 'All websites',
     scopeSite: 'Selected website',
     scopeLabel: 'Show connections for',
@@ -204,8 +204,8 @@ export const analyticsEn = {
     lastVerified: 'Last verified',
     updated: 'Updated',
     never: 'Never',
-    empty: 'No analytics properties are connected yet. Ask your WebXXL team to connect Google Analytics, Search Console, or Business Profile.',
-    infoNote: 'Connecting or changing properties is handled by your WebXXL team. This page shows status only.',
+    empty: 'No analytics properties are connected yet. Ask your Webstar team to connect Google Analytics, Search Console, or Business Profile.',
+    infoNote: 'Connecting or changing properties is handled by your Webstar team. This page shows status only.',
     syncTitle: 'Sync history',
     syncDescription: 'Recent data sync runs for the selected website.',
     ingestionOn: 'Automatic ingestion is on',
@@ -222,7 +222,7 @@ export const analyticsEn = {
   states: {
     ANALYTICS_DISABLED: {
       title: 'Analytics is not available yet',
-      body: 'The analytics dashboard has not been enabled for your account. Your WebXXL team will let you know when it is ready.',
+      body: 'The analytics dashboard has not been enabled for your account. Your Webstar team will let you know when it is ready.',
     },
     UNAUTHORIZED: { title: 'Sign in again', body: 'Your session has ended. Sign in to view analytics.' },
     FORBIDDEN: { title: 'Access restricted', body: 'Your role does not include access to analytics for this account.' },
@@ -233,7 +233,7 @@ export const analyticsEn = {
     VALIDATION: { title: 'Check your filters', body: 'The selected date range or filters were not accepted.' },
     ENTITLEMENT_UNRESOLVED: {
       title: 'Analytics is not included',
-      body: 'Analytics is not part of your current plan. Contact your WebXXL team to add it.',
+      body: 'Analytics is not part of your current plan. Contact your Webstar team to add it.',
     },
     NOT_FOUND: { title: 'Website not found', body: 'The selected website could not be found for this account.' },
     PROVIDER_UNAVAILABLE: {

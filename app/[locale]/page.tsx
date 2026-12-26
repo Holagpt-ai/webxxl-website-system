@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildMetadata({
     locale,
     path: '/',
-    title: t(homeSeo.title, locale).replace(/ \| WebXXL$/, ''),
+    title: t(homeSeo.title, locale).replace(/ \| Webstar$/, ''),
     description: t(homeSeo.description, locale),
   })
 }

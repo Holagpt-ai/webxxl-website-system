@@ -6,7 +6,7 @@ export const dashboardLocaleEn = {
   tasksHeading: 'Tasks',
   startDate: 'Start',
   targetDate: 'Target',
-  webxxlSide: 'WebXXL',
+  webxxlSide: 'Webstar',
   customerSide: 'Customer',
   openNotification: 'Open',
   priorities: {
@@ -237,7 +237,7 @@ export const dashboardLocaleEn = {
 export const systemNotificationsEn = {
   projectCreated: {
     title: 'New project started',
-    body: 'Your WebXXL project "{projectName}" is now active.',
+    body: 'Your Webstar project "{projectName}" is now active.',
   },
   milestoneCompleted: {
     title: 'Milestone completed',
@@ -354,7 +354,7 @@ export const systemNotificationsEn = {
 }
 
 export const adminEn = {
-  title: 'WebXXL Admin',
+  title: 'Webstar Admin',
   signOut: 'Sign out',
   openNav: 'Open navigation',
   navLabel: 'Admin',
@@ -612,7 +612,7 @@ export const adminEn = {
   },
   sites: {
     title: 'Managed sites',
-    description: 'Websites customers can request changes for through WebXXL.',
+    description: 'Websites customers can request changes for through Webstar.',
     searchPlaceholder: 'Search customer or domain',
     register: 'Register a site',
     emptyTitle: 'No managed sites',
@@ -650,7 +650,7 @@ export const adminEn = {
     site: 'Site',
     viewCustomer: 'View customer',
     openExistingAdmin: 'Open existing site admin',
-    openExistingAdminHint: "This opens the site's current admin. WebXXL does not control that screen natively yet.",
+    openExistingAdminHint: "This opens the site's current admin. Webstar does not control that screen natively yet.",
     noSiteChanges: 'No site changes yet.',
     noWorkRequests: 'No work requests from this site.',
     queue: 'Queue',
@@ -674,7 +674,7 @@ export const adminEn = {
       MANUAL: 'Manual',
       EXTERNAL_ADMIN: 'Existing admin',
       API: 'API',
-      WEBXXL_NATIVE: 'WebXXL native',
+      WEBXXL_NATIVE: 'Webstar native',
     },
     executionModes: {
       SELF_SERVICE: 'Self-service',

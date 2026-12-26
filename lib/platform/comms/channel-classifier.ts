@@ -2,7 +2,7 @@ import type { CrmTimelineEventKind } from '@prisma/client'
 
 export type InboxChannelKind = 'WEB_CHAT' | 'SMS' | 'EMAIL' | 'SOCIAL_DM' | 'WHATSAPP' | 'UNKNOWN'
 
-/** Map Chatwoot inbox channel_type strings (Application API) to WebXXL channel kind. */
+/** Map Chatwoot inbox channel_type strings (Application API) to Webstar channel kind. */
 export function inboxChannelKindFromChatwootType(channelType: string | null | undefined): InboxChannelKind {
   if (!channelType) return 'UNKNOWN'
   const normalized = channelType.toLowerCase()

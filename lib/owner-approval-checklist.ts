@@ -1,5 +1,5 @@
 /**
- * Owner approval catalog for WebXXL portal (Batch 28.3).
+ * Owner approval catalog for Webstar portal (Batch 28.3).
  * Media rows mirror ABMED repo `lib/media-inventory.ts` — keep IDs in sync.
  */
 import type { OwnerReviewCatalogItem } from '@/lib/owner-approval/types'

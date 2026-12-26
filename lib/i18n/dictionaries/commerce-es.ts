@@ -26,7 +26,7 @@ export const commerceEs: CommerceCopy = {
     linkedOrder: 'Pedido vinculado',
     paymentConfirmed: 'Pago confirmado',
     paymentNotConfirmed: 'Pago no confirmado',
-    checkoutClosed: 'El pago en línea aún no está disponible. Tu equipo de WebXXL confirmará cualquier compra directamente contigo.',
+    checkoutClosed: 'El pago en línea aún no está disponible. Tu equipo de Webstar confirmará cualquier compra directamente contigo.',
   },
   pagination: {
     label: 'Paginación',
@@ -37,7 +37,7 @@ export const commerceEs: CommerceCopy = {
   states: {
     COMMERCE_DISABLED: {
       title: 'El comercio aún no está habilitado',
-      body: 'Las compras y los datos de facturación aparecerán aquí cuando WebXXL active el comercio para tu cuenta. No se ha realizado ningún cargo.',
+      body: 'Las compras y los datos de facturación aparecerán aquí cuando Webstar active el comercio para tu cuenta. No se ha realizado ningún cargo.',
     },
     UNAUTHORIZED: {
       title: 'Tu sesión terminó',
@@ -141,9 +141,9 @@ export const commerceEs: CommerceCopy = {
   },
   marketplace: {
     title: 'Marketplace',
-    description: 'Explora los servicios de WebXXL, sigue tus solicitudes y revisa el historial de compras de esta cuenta.',
+    description: 'Explora los servicios de Webstar, sigue tus solicitudes y revisa el historial de compras de esta cuenta.',
     catalogTitle: 'Catálogo de servicios',
-    catalogDescription: 'Servicios disponibles para tu cuenta. Los precios solo aparecen cuando WebXXL los ha configurado.',
+    catalogDescription: 'Servicios disponibles para tu cuenta. Los precios solo aparecen cuando Webstar los ha configurado.',
     catalogEmpty: 'Aún no hay servicios disponibles para tu cuenta.',
     categoryFilter: 'Filtrar por categoría',
     priceNotConfigured: 'Precio no configurado',
@@ -165,7 +165,7 @@ export const commerceEs: CommerceCopy = {
     description: 'Datos del grupo de facturación, cuentas vinculadas y saldos de créditos de mensajería que estás autorizado a ver.',
     groupSelect: 'Grupo de facturación',
     noGroupsTitle: 'Sin grupo de facturación',
-    noGroupsBody: 'Esta cuenta aún no está vinculada a un grupo de facturación. Tu equipo de WebXXL lo configurará cuando comience la facturación.',
+    noGroupsBody: 'Esta cuenta aún no está vinculada a un grupo de facturación. Tu equipo de Webstar lo configurará cuando comience la facturación.',
     groupTitle: 'Grupo de facturación',
     yourRole: 'Tu rol',
     groupStatus: 'Estado del grupo',

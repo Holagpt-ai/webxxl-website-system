@@ -52,8 +52,8 @@ const catalog: MarketplaceServiceDefinition[] = [
     category: 'WEBSITE_ENHANCEMENTS',
     name: { en: 'New page or section', es: 'Nueva página o sección' },
     description: {
-      en: 'Add a focused page or section to your website with WebXXL design and copy support.',
-      es: 'Agrega una página o sección enfocada con diseño y redacción de WebXXL.',
+      en: 'Add a focused page or section to your website with Webstar design and copy support.',
+      es: 'Agrega una página o sección enfocada con diseño y redacción de Webstar.',
     },
     inclusions: {
       en: ['Structure and layout', 'Copy draft for review', 'Launch coordination'],
@@ -112,8 +112,8 @@ const catalog: MarketplaceServiceDefinition[] = [
     category: 'CRM_AUTOMATION',
     name: { en: 'CRM & follow-up automation', es: 'CRM y automatización de seguimiento' },
     description: {
-      en: 'Extend CRM workflows, pipelines, or follow-up sequences with WebXXL configuration.',
-      es: 'Extiende flujos de CRM, pipelines o secuencias de seguimiento con configuración WebXXL.',
+      en: 'Extend CRM workflows, pipelines, or follow-up sequences with Webstar configuration.',
+      es: 'Extiende flujos de CRM, pipelines o secuencias de seguimiento con configuración Webstar.',
     },
     inclusions: {
       en: ['Workflow design session', 'Implementation plan', 'Customer training handoff'],
@@ -136,8 +136,8 @@ const catalog: MarketplaceServiceDefinition[] = [
       es: 'Solicita capacidad de hosting, gestión de dominio o buzones de correo empresarial.',
     },
     inclusions: {
-      en: ['DNS or mailbox scoping', 'Migration checklist if needed', 'Activation by WebXXL only'],
-      es: ['Alcance de DNS o buzones', 'Lista de migración si aplica', 'Activación solo por WebXXL'],
+      en: ['DNS or mailbox scoping', 'Migration checklist if needed', 'Activation by Webstar only'],
+      es: ['Alcance de DNS o buzones', 'Lista de migración si aplica', 'Activación solo por Webstar'],
     },
     iconRef: 'server',
     pricingPresentation: { en: 'Quoted before activation', es: 'Cotizado antes de activar' },
@@ -152,8 +152,8 @@ const catalog: MarketplaceServiceDefinition[] = [
     category: 'ECOMMERCE',
     name: { en: 'Ecommerce upgrade', es: 'Mejora de ecommerce' },
     description: {
-      en: 'Expand catalog, checkout, or merchandising capabilities on your WebXXL site.',
-      es: 'Amplía catálogo, checkout o merchandising en tu sitio WebXXL.',
+      en: 'Expand catalog, checkout, or merchandising capabilities on your Webstar site.',
+      es: 'Amplía catálogo, checkout o merchandising en tu sitio Webstar.',
     },
     inclusions: {
       en: ['Scope review', 'Staged rollout plan', 'QA before go-live'],
@@ -191,8 +191,8 @@ const catalog: MarketplaceServiceDefinition[] = [
     category: 'MARKETING_ADS',
     name: { en: 'Marketing & ad campaigns', es: 'Marketing y campañas publicitarias' },
     description: {
-      en: 'Landing pages, campaign setup, or ad creative coordinated with your WebXXL team.',
-      es: 'Landing pages, configuración de campañas o creativos coordinados con tu equipo WebXXL.',
+      en: 'Landing pages, campaign setup, or ad creative coordinated with your Webstar team.',
+      es: 'Landing pages, configuración de campañas o creativos coordinados con tu equipo Webstar.',
     },
     inclusions: {
       en: ['Campaign brief', 'Creative review cycles', 'Performance check-ins'],

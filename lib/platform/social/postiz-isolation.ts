@@ -3,7 +3,7 @@ import type { SocialStore } from '@/lib/platform/social/in-memory-store'
 import type { BusinessSocialConnectionRecord, SocialResult } from '@/lib/platform/social/types'
 
 /**
- * Postiz Public API credentials are often org-scoped. WebXXL enforces tenant boundaries
+ * Postiz Public API credentials are often org-scoped. Webstar enforces tenant boundaries
  * by intersecting provider integrations with BusinessSocialConnection allowlists per account.
  * Per-account API keys (when available) remain the preferred production isolation strategy.
  */
@@ -104,7 +104,7 @@ export function assertConnectionExternalRefMatches(
     return {
       ok: false,
       code: 'INTEGRATION_NOT_AUTHORIZED',
-      message: 'External integration does not match WebXXL channel mapping',
+      message: 'External integration does not match Webstar channel mapping',
     }
   }
   return { ok: true, value: true }

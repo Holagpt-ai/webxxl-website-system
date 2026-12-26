@@ -11,7 +11,7 @@ import { logLeadPersistenceFailure, logNewsletterPersistenceFailure } from '@/li
  * { ok: false } so the UI shows an error instead of a fake confirmation.
  *
  * Required env: RESEND_API_KEY
- * Optional env: LEADS_TO_EMAIL (default hello@webbxxl.com),
+ * Optional env: LEADS_TO_EMAIL (default hello@webstar.website),
  *               LEADS_FROM_EMAIL (default onboarding@resend.dev)
  */
 
@@ -53,7 +53,7 @@ export type StrategyCallPayload = { name: string; email: string; phone?: string;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const LEADS_TO_EMAIL = process.env.LEADS_TO_EMAIL ?? 'hello@webbxxl.com'
+const LEADS_TO_EMAIL = process.env.LEADS_TO_EMAIL ?? 'hello@webstar.website'
 const LEADS_FROM_EMAIL = process.env.LEADS_FROM_EMAIL ?? 'onboarding@resend.dev'
 
 type Field = [label: string, value: string | undefined]
@@ -78,11 +78,11 @@ async function deliverLead(kind: string, subject: string, fields: Field[]): Prom
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: `WebXXL <${LEADS_FROM_EMAIL}>`,
+        from: `Webstar <${LEADS_FROM_EMAIL}>`,
         to: [LEADS_TO_EMAIL],
         reply_to: fields.find(([label]) => label.toLowerCase() === 'email')?.[1] || undefined,
-        subject: `[WebXXL ${kind}] ${subject}`,
-        text: `New ${kind} submission from the WebXXL website:\n\n${text}`,
+        subject: `[Webstar ${kind}] ${subject}`,
+        text: `New ${kind} submission from the Webstar website:\n\n${text}`,
       }),
     })
     if (!res.ok) return null

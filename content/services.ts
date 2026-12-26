@@ -45,7 +45,7 @@ export const services: Service[] = [
     benefits: [
       { title: l('Built to convert', 'Hecho para convertir'), description: l('Clear calls to action, quote forms and click-to-call on every page.', 'Llamadas a la acción claras, cotizaciones y clic para llamar en cada página.') },
       { title: l('Industry-ready structure', 'Estructura por industria'), description: l('Page layouts designed for how your industry sells.', 'Diseños de página pensados para cómo vende tu industria.') },
-      { title: l('Connected by default', 'Conectado por defecto'), description: l('Every lead flows straight into WebXXL CRM.', 'Cada contacto llega directo a WebXXL CRM.') },
+      { title: l('Connected by default', 'Conectado por defecto'), description: l('Every lead flows straight into Webstar CRM.', 'Cada contacto llega directo a Webstar CRM.') },
     ],
     problems: [
       { title: l('Outdated design', 'Diseño anticuado'), description: l('An old site makes a great business look unreliable.', 'Un sitio viejo hace que un gran negocio parezca poco confiable.') },
@@ -107,11 +107,11 @@ export const services: Service[] = [
     enabled: true,
     name: l('CRM', 'CRM'),
     shortDescription: l('Built-in CRM to manage leads, customers and follow-ups.', 'CRM integrado para gestionar contactos, clientes y seguimientos.'),
-    eyebrow: l('WebXXL CRM', 'WebXXL CRM'),
+    eyebrow: l('Webstar CRM', 'Webstar CRM'),
     heroTitle: l('The CRM that comes with your website.', 'El CRM que viene con tu sitio web.'),
     heroDescription: l(
-      'Manage leads, customers, pipelines, campaigns and conversations in one place — connected directly to your WebXXL website.',
-      'Gestiona contactos, clientes, embudos, campañas y conversaciones en un solo lugar, conectado directamente a tu sitio WebXXL.',
+      'Manage leads, customers, pipelines, campaigns and conversations in one place — connected directly to your Webstar website.',
+      'Gestiona contactos, clientes, embudos, campañas y conversaciones en un solo lugar, conectado directamente a tu sitio Webstar.',
     ),
     visual: 'crm',
     benefits: [
@@ -218,8 +218,8 @@ export const services: Service[] = [
     eyebrow: l('Managed hosting', 'Hosting gestionado'),
     heroTitle: l('Hosting you never have to think about.', 'Hosting en el que nunca tendrás que pensar.'),
     heroDescription: l(
-      'Your WebXXL website runs on managed infrastructure with SSL, a global CDN, backups and monitoring handled for you.',
-      'Tu sitio WebXXL funciona en infraestructura gestionada con SSL, CDN global, respaldos y monitoreo a cargo nuestro.',
+      'Your Webstar website runs on managed infrastructure with SSL, a global CDN, backups and monitoring handled for you.',
+      'Tu sitio Webstar funciona en infraestructura gestionada con SSL, CDN global, respaldos y monitoreo a cargo nuestro.',
     ),
     visual: 'infrastructure',
     benefits: [
@@ -241,7 +241,7 @@ export const services: Service[] = [
     industries: ['clinical-research', 'outpatient-medical', 'legal', 'financial-services'],
     relatedServices: ['domains', 'maintenance', 'analytics'],
     faq: [
-      { question: l('Can I host an existing site with you?', '¿Puedo alojar un sitio existente?'), answer: l('Hosting is designed for sites built on the WebXXL platform. We can rebuild or migrate your existing site.', 'El hosting está pensado para sitios en la plataforma WebXXL. Podemos reconstruir o migrar tu sitio actual.') },
+      { question: l('Can I host an existing site with you?', '¿Puedo alojar un sitio existente?'), answer: l('Hosting is designed for sites built on the Webstar platform. We can rebuild or migrate your existing site.', 'El hosting está pensado para sitios en la plataforma Webstar. Podemos reconstruir o migrar tu sitio actual.') },
       { question: l('Is there an uptime guarantee?', '¿Hay garantía de disponibilidad?'), answer: l('Service levels are defined in your agreement. We monitor availability continuously.', 'Los niveles de servicio se definen en tu acuerdo. Monitoreamos la disponibilidad continuamente.') },
     ],
   },
@@ -349,7 +349,7 @@ export const services: Service[] = [
     industries: ['dental', 'legal', 'outpatient-medical', 'clinical-research'],
     relatedServices: ['hosting', 'domains', 'analytics'],
     faq: [
-      { question: l('How do I request changes?', '¿Cómo pido cambios?'), answer: l('Through your project lead today, and through the WebXXL client portal once available.', 'Hoy a través de tu líder de proyecto y, pronto, desde el portal de clientes WebXXL.') },
+      { question: l('How do I request changes?', '¿Cómo pido cambios?'), answer: l('Through your project lead today, and through the Webstar client portal once available.', 'Hoy a través de tu líder de proyecto y, pronto, desde el portal de clientes Webstar.') },
       { question: l('How many changes are included?', '¿Cuántos cambios se incluyen?'), answer: l('Included maintenance varies by plan and is confirmed in your agreement.', 'El mantenimiento incluido varía por plan y se confirma en tu acuerdo.') },
     ],
   },
@@ -362,8 +362,8 @@ export const services: Service[] = [
     eyebrow: l('E-commerce', 'Comercio electrónico'),
     heroTitle: l('Sell online without the complexity.', 'Vende en línea sin complicaciones.'),
     heroDescription: l(
-      'Product catalogs, gift cards, packages and service deposits — built into your WebXXL website and connected to your customer records.',
-      'Catálogos, tarjetas de regalo, paquetes y depósitos por servicios, integrados en tu sitio WebXXL y conectados a tus clientes.',
+      'Product catalogs, gift cards, packages and service deposits — built into your Webstar website and connected to your customer records.',
+      'Catálogos, tarjetas de regalo, paquetes y depósitos por servicios, integrados en tu sitio Webstar y conectados a tus clientes.',
     ),
     visual: 'website',
     benefits: [
@@ -421,7 +421,7 @@ export const services: Service[] = [
     industries: ['roofing', 'hvac', 'home-builders', 'real-estate'],
     relatedServices: ['lead-capture', 'campaigns', 'analytics'],
     faq: [
-      { question: l('Can landing pages live on my domain?', '¿Pueden estar en mi dominio?'), answer: l('Yes. Landing pages are part of your WebXXL website.', 'Sí. Las páginas son parte de tu sitio WebXXL.') },
+      { question: l('Can landing pages live on my domain?', '¿Pueden estar en mi dominio?'), answer: l('Yes. Landing pages are part of your Webstar website.', 'Sí. Las páginas son parte de tu sitio Webstar.') },
       { question: l('Do you run the ads too?', '¿También manejan los anuncios?'), answer: l('Ad management is not currently offered; we build pages that work with your ad campaigns.', 'La gestión de anuncios no se ofrece por ahora; creamos páginas que funcionan con tus campañas.') },
     ],
   },

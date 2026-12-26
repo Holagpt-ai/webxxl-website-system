@@ -62,7 +62,7 @@ export function listAnalyticsSourceProviders(): AnalyticsSourceProvider[] {
     },
     {
       key: 'WEBXXL_EVENTS',
-      displayName: 'WebXXL first-party events',
+      displayName: 'Webstar first-party events',
       async describeConnection() {
         return { ok: true, value: { provider: 'WEBXXL_EVENTS', status: 'READY' } }
       },

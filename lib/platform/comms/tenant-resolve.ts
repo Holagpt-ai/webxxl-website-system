@@ -10,7 +10,7 @@ export type ResolvedChatwootTenant = {
   verificationState: string
 }
 
-/** Resolve WebXXL tenant from verified mapping; never trust payload account IDs alone. */
+/** Resolve Webstar tenant from verified mapping; never trust payload account IDs alone. */
 export async function resolveChatwootTenantByExternalAccount(input: {
   providerInstanceId: string
   externalAccountId: string

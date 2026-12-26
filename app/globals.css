@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  WebXXL design tokens.
-  Brand: white canvas, navy type, WebXXL blue accent, one success green for status.
+  Webstar design tokens.
+  Brand: white canvas, navy type, Webstar blue accent, one success green for status.
   Adjust colors, radii and shadows here; components consume tokens only.
 */
 :root {

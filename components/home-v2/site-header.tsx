@@ -52,7 +52,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
-          <Link href={lp('/')} aria-label="WebXXL" className="shrink-0">
+          <Link href={lp('/')} aria-label="Webstar" className="shrink-0">
             <Logo />
           </Link>
           <DesktopMenus items={items} label={t(ui.mainNav, locale)} />

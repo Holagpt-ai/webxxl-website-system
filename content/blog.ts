@@ -36,7 +36,7 @@ export const blogCategories: BlogCategory[] = [
   { slug: 'hosting', name: l('Hosting & domains', 'Hosting y dominios') },
 ]
 
-const team: BlogAuthor = { name: 'WebXXL Team', role: l('Editorial', 'Editorial') }
+const team: BlogAuthor = { name: 'Webstar Team', role: l('Editorial', 'Editorial') }
 
 export const blogPosts: BlogPost[] = [
   {

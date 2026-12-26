@@ -37,7 +37,7 @@ export const existingPostizSocialProvider: SocialPublisherProvider = {
 export const existingWorkerWorkflowProvider: WorkflowProvider = {
   kind: 'workflow',
   key: 'webxxl-worker',
-  displayName: 'Existing WebXXL worker',
+  displayName: 'Existing Webstar worker',
   availability: 'EXISTING_ADAPTER',
   replaceable: true,
   installed: true,

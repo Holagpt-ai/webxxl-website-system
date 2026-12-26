@@ -25,7 +25,7 @@ export const ISOLATED_SERVICE_DESCRIPTORS: readonly IsolatedServiceDescriptor[] 
     composeProject: 'webxxl-stg-postiz',
     defaultLocalBaseUrl: 'http://127.0.0.1:14007',
     activated: false,
-    notes: 'Requires cloned gitroomhq/postiz-docker-compose on host; do not overwrite app.webbxxl.com',
+    notes: 'Requires cloned gitroomhq/postiz-docker-compose on host; do not overwrite app.webstar.website',
   },
   {
     key: 'paperclip',
@@ -37,7 +37,7 @@ export const ISOLATED_SERVICE_DESCRIPTORS: readonly IsolatedServiceDescriptor[] 
   {
     key: 'postiz_production_candidate',
     composeProject: 'n/a-existing-deployment',
-    defaultLocalBaseUrl: 'https://app.webbxxl.com',
+    defaultLocalBaseUrl: 'https://app.webstar.website',
     activated: false,
     notes: 'Inventory-only; link-out via lib/integrations/scheduler.ts',
   },
@@ -53,7 +53,7 @@ export function readIsolatedServiceEnv(): {
     chatwootBaseUrl: process.env.CHATWOOT_BASE_URL ?? 'http://127.0.0.1:13000',
     postizStagingBaseUrl: process.env.POSTIZ_STAGING_BASE_URL ?? 'http://127.0.0.1:14007',
     paperclipBaseUrl: process.env.WORKFORCE_BASE_URL ?? process.env.PAPERCLIP_BASE_URL ?? 'http://127.0.0.1:13100',
-    postizProductionCandidateUrl: process.env.POSTIZ_BASE_URL ?? process.env.NEXT_PUBLIC_SCHEDULER_URL ?? 'https://app.webbxxl.com',
+    postizProductionCandidateUrl: process.env.POSTIZ_BASE_URL ?? process.env.NEXT_PUBLIC_SCHEDULER_URL ?? 'https://app.webstar.website',
   }
 }
 

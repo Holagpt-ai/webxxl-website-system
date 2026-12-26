@@ -47,7 +47,7 @@ function googleAnalyticsProviderForOAuthSource(source: GoogleSeoOAuthSource): Go
 
 /**
  * Exchanges the authorization code and persists the resulting credentials in an external secret store.
- * Returns only an opaque handle (secretRef); raw tokens must never be stored in WebXXL rows.
+ * Returns only an opaque handle (secretRef); raw tokens must never be stored in Webstar rows.
  */
 export type GoogleOAuthTokenBroker = {
   exchangeAndStore(input: {

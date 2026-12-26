@@ -5,7 +5,7 @@
  * Requirements:
  * - `WEBXXL_SITE_LEAD_INTAKE_BASE_URL`, `WEBXXL_SITE_LEAD_INTAKE_PUBLIC_KEY_ID`
  * - `SITE_LEAD_INTAKE_SECRET_{publicKeyId}` on the server only
- * - Browser posts to YOUR route; YOUR server signs and forwards to WebXXL intake.
+ * - Browser posts to YOUR route; YOUR server signs and forwards to Webstar intake.
  * - Browser generates a stable `x-webxxl-submission-id` (UUID) before the first POST and sends the
  *   same header plus the same JSON body (including `submittedAt`) on every retry attempt.
  */

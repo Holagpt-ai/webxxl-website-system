@@ -141,7 +141,7 @@ export const commsWorkspaceEs: CommsWorkspaceCopy = {
   replyPrep: {
     title: 'Preparación de respuesta',
     description:
-      'Prepara una intención de envío protegida tras comprobar el consentimiento. Nada se envía desde este espacio; la entrega sigue desactivada hasta que WebXXL la habilite.',
+      'Prepara una intención de envío protegida tras comprobar el consentimiento. Nada se envía desde este espacio; la entrega sigue desactivada hasta que Webstar la habilite.',
     sendBlocked: 'Envío en vivo',
     sendBlockedReason: 'La entrega saliente no está habilitada desde el portal del cliente.',
     channel: 'Canal de conversación',
@@ -165,7 +165,7 @@ export const commsWorkspaceEs: CommsWorkspaceCopy = {
   connections: {
     title: 'Conexiones y bandejas',
     description:
-      'Estado actual del proveedor de comunicaciones y de las bandejas asociadas a esta cuenta. Esta vista es de solo lectura; WebXXL administra las conexiones.',
+      'Estado actual del proveedor de comunicaciones y de las bandejas asociadas a esta cuenta. Esta vista es de solo lectura; Webstar administra las conexiones.',
     readOnlyNote: 'Aquí no se gestionan credenciales, instalaciones ni activaciones del proveedor.',
     readiness: {
       title: 'Preparación de proveedores de mensajería',
@@ -219,7 +219,7 @@ export const commsWorkspaceEs: CommsWorkspaceCopy = {
     },
     outboundTitle: 'Mensajes salientes',
     outboundBody: {
-      DISABLED: 'El envío saliente está desactivado para esta cuenta. No se pueden enviar mensajes a través de WebXXL.',
+      DISABLED: 'El envío saliente está desactivado para esta cuenta. No se pueden enviar mensajes a través de Webstar.',
       ENABLED:
         'El envío saliente está activado a nivel de plataforma. Aun así, este espacio es de solo lectura y no envía mensajes.',
     },
