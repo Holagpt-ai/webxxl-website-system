@@ -128,7 +128,6 @@ export const builtSites: {
   image: string
   alt: Localized
 }[] = [
-  { name: 'GoldieXO', filter: 'media', category: l('Music & Entertainment', 'Música y entretenimiento'), url: 'https://goldiexo.com', image: '/images/built/goldiexo.jpg', alt: l('Screenshot of the GoldieXO website', 'Captura del sitio web de GoldieXO') },
   { name: 'Stocksist', filter: 'media', category: l('Finance', 'Finanzas'), url: 'https://stocksist.com', image: '/images/built/stocksist.jpg', alt: l('Screenshot of the Stocksist website', 'Captura del sitio web de Stocksist') },
   { name: 'ABMED Aesthetics', filter: 'health', category: l('Health & Beauty', 'Salud y belleza'), url: 'https://abmedaesthetics.com/', image: '/images/built/abmed-aesthetics.jpg', alt: l('Screenshot of the ABMED Aesthetics website', 'Captura del sitio web de ABMED Aesthetics') },
   { name: 'ABMED Physicians Group', filter: 'health', category: l('Healthcare', 'Salud'), url: 'https://abmedphysiciansgroup.com/', image: '/images/built/abmed-physicians.jpg', alt: l('Screenshot of the ABMED Physicians Group website', 'Captura del sitio web de ABMED Physicians Group') },
@@ -136,6 +135,9 @@ export const builtSites: {
   { name: 'DramaKing', filter: 'media', category: l('Streaming', 'Streaming'), url: 'https://dramaking.video', image: '/images/built/dramaking.jpg', alt: l('Screenshot of the DramaKing website', 'Captura del sitio web de DramaKing') },
   { name: 'CleanMyMess', filter: 'home', category: l('Cleaning Service, Miami-Dade', 'Servicio de limpieza, Miami-Dade'), url: 'https://cleanmess-fl.vercel.app/', image: '/images/built/cleanmymess.jpg', alt: l('Screenshot of the CleanMyMess website', 'Captura del sitio web de CleanMyMess') },
   { name: 'BadCreditFirst', filter: 'media', category: l('Finance / Credit Education', 'Finanzas / Educación crediticia'), url: 'https://badcreditfirst-v3.vercel.app/', image: '/images/built/badcreditfirst.jpg', alt: l('Screenshot of the BadCreditFirst website', 'Captura del sitio web de BadCreditFirst') },
+  { name: 'iDrive Network', filter: 'media', category: l('Auto Dealer, SW Florida', 'Concesionario de autos, SW Florida'), url: 'https://idrivenetwork.vercel.app/', image: '/images/built/idrive-network.jpg', alt: l('Screenshot of the iDrive Network website', 'Captura del sitio web de iDrive Network') },
+  { name: 'HolaGPT', filter: 'media', category: l('AI Search Engine', 'Buscador con IA'), url: 'https://hola-gpt.vercel.app/', image: '/images/built/holagpt.jpg', alt: l('Screenshot of the HolaGPT website', 'Captura del sitio web de HolaGPT') },
+  { name: 'GoldieXO', filter: 'media', category: l('Music & Entertainment', 'Música y entretenimiento'), url: 'https://goldiexo.com', image: '/images/built/goldiexo.jpg', alt: l('Screenshot of the GoldieXO website', 'Captura del sitio web de GoldieXO') },
 ]
 
 export const steps = {

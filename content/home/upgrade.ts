@@ -20,7 +20,7 @@ export const heroV3 = {
     es: ['Creamos el sitio web de tu negocio en ', ['5 días'], ' por ', ['$50'], '. Después, solo $19.99 al mes.'] as TitlePart[],
   },
   trust: [
-    l('8 live sites below', '8 sitios en línea abajo'),
+    l('10 live sites below', '10 sitios en línea abajo'),
     l('English & Spanish support', 'Atención en inglés y español'),
     l('No long-term contract', 'Sin contrato a largo plazo'),
     l('30-day money-back', 'Garantía de 30 días'),
