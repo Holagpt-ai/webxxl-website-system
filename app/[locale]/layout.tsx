@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Caveat, Plus_Jakarta_Sans } from 'next/font/google'
+import { Barlow_Condensed, Caveat, Plus_Jakarta_Sans } from 'next/font/google'
 import { ChatWidget } from '@/components/home-v2/chat-widget'
 import { Analytics } from '@vercel/analytics/next'
 import { siteConfig } from '@/config/site'
@@ -24,6 +24,8 @@ function isDemoPath(pathname: string): boolean {
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta', display: 'swap' })
 
 const caveat = Caveat({ subsets: ['latin'], variable: '--font-hand', display: 'swap' })
+
+const barlowCondensed = Barlow_Condensed({ subsets: ['latin'], weight: ['800'], variable: '--font-logo', display: 'swap' })
 
 export const dynamicParams = false
 
@@ -67,7 +69,7 @@ export default async function LocaleLayout({
   const demo = isDemoPath(pathname)
 
   return (
-    <html lang={getLocaleConfig(locale).htmlLang} className={`${jakarta.variable} ${caveat.variable} bg-background`}>
+    <html lang={getLocaleConfig(locale).htmlLang} className={`${jakarta.variable} ${caveat.variable} ${barlowCondensed.variable} bg-background`}>
       <body className="min-h-dvh font-sans antialiased">
         <a
           href="#main"
