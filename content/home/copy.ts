@@ -43,6 +43,19 @@ export const navByBusiness: NavLink[] = [
   biz('Service Companies', 'Empresas de servicios', 'home'),
 ]
 
+/** The six groups shown in the footer Customers column; the full list stays in the header menu. */
+export const footerCustomerLabels = [
+  'Restaurants & Food',
+  'Trades & Home Services',
+  'Health & Medical',
+  'Salons & Beauty',
+  'Shops & Retail',
+  'Nonprofits & Churches',
+]
+export const navByBusinessTop: NavLink[] = footerCustomerLabels.map(
+  (label) => navByBusiness.find((x) => x.label.en === label)!,
+)
+
 export const navByGoal: NavLink[] = [
   { label: l('Get found on Google', 'Aparecer en Google'), href: '/#benefits' },
   { label: l('Get more quote requests', 'Recibir más cotizaciones'), href: '/solutions/lead-capture' },
@@ -213,6 +226,7 @@ export const footer = {
   tagline: l('Websites for local businesses, built for you in 5 days.', 'Sitios web para negocios locales, listos en 5 días.'),
   services: l('Services', 'Servicios'),
   customers: l('Customers', 'Clientes'),
+  seeAllExamples: (count: number) => l(`See all ${count} examples`, `Ver los ${count} ejemplos`),
   company: l('Company', 'Empresa'),
   resources: l('Resources', 'Recursos'),
   about: l('About us', 'Sobre nosotros'),
