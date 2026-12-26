@@ -28,6 +28,7 @@
   --destructive: oklch(0.58 0.22 27);
   --success: oklch(0.6 0.14 155);
   --success-foreground: oklch(0.99 0 0);
+  --star: oklch(0.8 0.16 85);
   --border: oklch(0.925 0.012 262);
   --input: oklch(0.9 0.014 262);
   --ring: oklch(0.52 0.23 263);
@@ -76,6 +77,7 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-star: var(--star);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

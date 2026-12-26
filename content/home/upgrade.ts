@@ -28,14 +28,12 @@ export const heroV3 = {
   note: l('Real people. English & Spanish.', 'Gente real. Inglés y español.'),
   photoA: l('A barber giving a haircut in his shop', 'Un barbero cortando el cabello en su barbería'),
   photoB: l('A smiling shop owner leaning on a shipping box', 'Una dueña de tienda sonriendo junto a una caja de envío'),
-  inbox: {
-    title: l('New quote request', 'Nueva solicitud de cotización'),
-    sub: l('Sent to your phone', 'Enviada a tu teléfono'),
-    example: l('Example', 'Ejemplo'),
-    leads: [
-      { name: l('Customer A', 'Cliente A'), text: l('Asking for a quote this week', 'Pide una cotización esta semana') },
-      { name: l('Customer B', 'Cliente B'), text: l('Wants to book an appointment', 'Quiere reservar una cita') },
-    ],
+  review: {
+    stars: l('5 out of 5 stars', '5 de 5 estrellas'),
+    quote: l('Found them on Google, booked in 2 minutes.', 'Los encontré en Google y reservé en 2 minutos.'),
+    booking: l('New booking — Thu 10:30 AM · Haircut', 'Nueva reserva — jue 10:30 AM · Corte de cabello'),
+    today: l('Today', 'Hoy'),
+    illustration: l('Illustration', 'Ilustración'),
   },
   live: { big: l('Live in 5 days', 'En línea en 5 días'), small: l('from your questionnaire', 'a partir de tu cuestionario') },
 }

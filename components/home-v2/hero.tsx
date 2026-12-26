@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check, Inbox, Rocket } from 'lucide-react'
+import { Check, Rocket, Star } from 'lucide-react'
 import type { Locale } from '@/lib/i18n/config'
 import { localizePath, t } from '@/lib/i18n/localize'
 import { hero } from '@/content/home/copy'
@@ -73,26 +73,23 @@ export function Hero({ locale }: { locale: Locale }) {
           </div>
 
           <div className="absolute left-0 top-[4.5rem] z-20 w-[62%] rounded-2xl border bg-card p-3 shadow-elevated sm:p-4">
-            <div className="flex items-center gap-2">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-                <Inbox className="size-4" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold leading-tight text-foreground">{t(heroV3.inbox.title, locale)}</p>
-                <p className="truncate text-xs text-muted-foreground">{t(heroV3.inbox.sub, locale)}</p>
-              </div>
-            </div>
-            <ul className="mt-3 flex flex-col gap-2">
-              {heroV3.inbox.leads.map((lead) => (
-                <li key={lead.name.en} className="rounded-lg bg-muted px-3 py-2">
-                  <p className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
-                    {t(lead.name, locale)}
-                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-primary">{t(heroV3.inbox.example, locale)}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">{t(lead.text, locale)}</p>
-                </li>
+            <div className="flex gap-0.5" role="img" aria-label={t(heroV3.review.stars, locale)}>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <Star key={i} className="size-4 fill-star text-star" aria-hidden="true" />
               ))}
-            </ul>
+            </div>
+            <p className="mt-2 text-balance text-sm font-bold leading-snug text-foreground sm:text-base">
+              {'“'}
+              {t(heroV3.review.quote, locale)}
+              {'”'}
+            </p>
+            <div className="mt-2 flex items-start justify-between gap-2 rounded-lg bg-muted px-2.5 py-2">
+              <p className="min-w-0 text-pretty text-xs leading-snug text-muted-foreground">{t(heroV3.review.booking, locale)}</p>
+              <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-primary">
+                {t(heroV3.review.today, locale)}
+              </span>
+            </div>
+            <p className="mt-2 text-[10px] leading-none text-muted-foreground">{t(heroV3.review.illustration, locale)}</p>
           </div>
 
           <div className="absolute bottom-6 right-0 z-20 flex w-[50%] items-center gap-3 rounded-2xl bg-inverse p-3 text-inverse-foreground shadow-elevated sm:p-4">
