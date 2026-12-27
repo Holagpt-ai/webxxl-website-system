@@ -86,6 +86,7 @@ export function getDashboardNavModules(): PortalModule[] {
     { key: 'business', navLabel: 'businessCenter', route: '/dashboard/business', icon: 'activity', enabled: true },
     { key: 'project', navLabel: 'project', route: '/dashboard/project', icon: 'kanban', enabled: true },
     ...core,
+    { key: 'scheduler', navLabel: 'scheduler', route: '/dashboard/scheduler', icon: 'calendar', enabled: true },
     { key: 'ecommerce', navLabel: 'marketplace', route: '/dashboard/marketplace', icon: 'cart', enabled: true },
     { key: 'billing', navLabel: 'billingCredits', route: '/dashboard/billing', icon: 'card', enabled: true },
     { key: 'analytics', navLabel: 'analytics', route: '/dashboard/analytics', icon: 'chart', enabled: true },
@@ -102,6 +103,10 @@ export function getDashboardNavModules(): PortalModule[] {
     { key: 'ai', navLabel: 'aiEmployees', route: '/dashboard/ai-employees', icon: 'bot', enabled: true },
     ...infrastructureNav,
     ...automationNav,
+    { key: 'sites', navLabel: 'websiteStatus', route: '/dashboard/website-status', icon: 'activity', enabled: true },
+    { key: 'support', navLabel: 'settings', route: '/dashboard/settings', icon: 'wrench', enabled: true },
+    { key: 'billing', navLabel: 'cancelPlan', route: '/dashboard/cancel', icon: 'refresh', enabled: true },
+    { key: 'support', navLabel: 'contact', route: '/dashboard/contact', icon: 'message', enabled: true },
   ]
 }
 

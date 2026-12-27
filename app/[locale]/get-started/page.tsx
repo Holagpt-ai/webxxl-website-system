@@ -33,7 +33,12 @@ export default async function GetStartedPage({ params, searchParams }: Props) {
   const selectedPlan = query.plan ? getPlans().find((p) => p.slug === query.plan) : undefined
   const isQuote = query.intent === 'strategy-call'
   const money = (amount: number, currency: string) =>
-    new Intl.NumberFormat(locale === 'es' ? 'es-US' : 'en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount)
+    new Intl.NumberFormat(locale === 'es' ? 'es-US' : 'en-US', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+      maximumFractionDigits: 2,
+    }).format(amount)
 
   const presetHref = (project: string) => {
     const params = new URLSearchParams({ project })

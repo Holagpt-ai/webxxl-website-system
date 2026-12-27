@@ -74,7 +74,7 @@ export function DesktopMenus({ items, label }: { items: NavItem[]; label: string
                 className={linkBase}
                 aria-expanded={open === item.id}
                 aria-controls={`menu-${item.id}`}
-                onClick={() => setOpen(open === item.id ? null : item.id)}
+                onClick={(e) => setOpen(open === item.id && e.detail === 0 ? null : item.id)}
               >
                 {item.label}
                 <ChevronDown className={cn('size-4 transition-transform', open === item.id && 'rotate-180')} aria-hidden="true" />

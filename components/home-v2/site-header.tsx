@@ -43,7 +43,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     { id: 'resources', type: 'menu', label: t(ui.menuResources, locale), columns: [{ links: map(navResources) }] },
   ]
 
-  const cta = { label: t(ui.getMyWebsite, locale), href: lp('/#get-started') }
+  const cta = { label: t(ui.getMyWebsite, locale), href: lp('/checkout?plan=get-customers') }
   const login = { label: t(ui.clientLogin, locale), href: lp(ctas.clientLogin.href) }
   const langLabel = locale === 'es' ? 'Idioma' : 'Language'
   const switcher = <LanguageSwitcher locale={locale} label={langLabel} />

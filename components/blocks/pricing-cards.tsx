@@ -9,7 +9,12 @@ import { cn } from '@/lib/utils'
 import { ButtonLink, CheckList } from '@/components/site/primitives'
 
 function money(amount: number, currency: string, locale: Locale) {
-  return new Intl.NumberFormat(locale === 'es' ? 'es-US' : 'en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount)
+  return new Intl.NumberFormat(locale === 'es' ? 'es-US' : 'en-US', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount)
 }
 
 function PlanPrice({ plan, locale }: { plan: PricingPlan; locale: Locale }) {

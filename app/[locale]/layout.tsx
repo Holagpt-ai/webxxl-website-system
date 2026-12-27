@@ -67,6 +67,8 @@ export default async function LocaleLayout({
   const pathname = (await headers()).get('x-pathname') ?? ''
   const portal = isPortalPath(pathname)
   const demo = isDemoPath(pathname)
+  // Checkout renders its own sticky call + continue bar.
+  const checkout = /\/checkout(?:\/|$)/.test(pathname)
 
   return (
     <html lang={getLocaleConfig(locale).htmlLang} className={`${jakarta.variable} ${caveat.variable} ${barlowCondensed.variable} bg-background`}>
@@ -80,7 +82,7 @@ export default async function LocaleLayout({
         {!portal && !demo && <SiteHeader locale={locale} />}
         <main id="main">{children}</main>
         {!portal && !demo && <SiteFooter locale={locale} />}
-        {!portal && !demo && <MobileStickyBar locale={locale} />}
+        {!portal && !demo && !checkout && <MobileStickyBar locale={locale} />}
         {!portal && !demo && <ChatWidget locale={locale} />}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

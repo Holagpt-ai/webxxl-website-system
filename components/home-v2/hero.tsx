@@ -28,7 +28,7 @@ export function Hero({ locale }: { locale: Locale }) {
           <p className="text-pretty text-xl leading-relaxed text-muted-foreground">{t(hero.sub, locale)}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
-              href={lp('/#get-started')}
+              href={lp('/checkout?plan=get-customers')}
               className="inline-flex h-14 items-center justify-center rounded-lg bg-primary px-8 text-lg font-semibold text-primary-foreground shadow-elevated hover:bg-primary/90"
             >
               {t(hero.primary, locale)}

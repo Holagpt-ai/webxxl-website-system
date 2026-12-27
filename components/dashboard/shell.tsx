@@ -51,6 +51,10 @@ function NavLinks({
   pathname: string | null
   onNavigate?: () => void
 }) {
+  const activeRoute = navModules
+    .map((m) => m.route)
+    .filter((route): route is string => !!route && route !== '/dashboard' && !!pathname?.includes(route))
+    .sort((a, b) => b.length - a.length)[0]
   return (
     <nav className="flex flex-col gap-1" aria-label={dict.title}>
       {navModules.map((link) => {
@@ -58,8 +62,8 @@ function NavLinks({
         const href = link.route
         const active =
           href === '/dashboard'
-            ? pathname === href || pathname === `/en${href}` || pathname?.endsWith('/dashboard')
-            : pathname?.includes(href)
+            ? !activeRoute && (pathname === href || pathname === `/en${href}` || !!pathname?.endsWith('/dashboard'))
+            : href === activeRoute
         return (
           <LocaleLink
             key={`${link.key}-${link.route}`}

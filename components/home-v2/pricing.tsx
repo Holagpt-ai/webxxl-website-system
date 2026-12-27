@@ -1,31 +1,24 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Check } from 'lucide-react'
 import { getPlans } from '@/config/pricing'
 import { pricingCopy as copy } from '@/content/home/copy'
+import { checkoutCopy } from '@/lib/checkout/copy'
 import type { Locale } from '@/lib/i18n/config'
-import { t } from '@/lib/i18n/localize'
+import { localizePath, t } from '@/lib/i18n/localize'
 import { cn } from '@/lib/utils'
 import { eyebrows, notePricing } from '@/content/home/upgrade'
 import { Eyebrow, sectionTitle } from './eyebrow'
 import { HandNote } from './hand-note'
-import { usePlanSelection } from './lead-form'
 
 const usd = (n: number) => `$${n.toFixed(2)}`
+const talkFirst = checkoutCopy.talkFirst
 
 export function Pricing({ locale }: { locale: Locale }) {
   const [yearly, setYearly] = useState(false)
-  const { setPlan } = usePlanSelection()
   const plans = getPlans().filter((p) => p.priceModel === 'fixed' && p.priceMonthly != null && p.priceAnnual != null)
-
-  const choose = (slug: string) => {
-    setPlan(slug)
-    const target = document.getElementById('get-started')
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    window.history.replaceState(null, '', '#get-started')
-    window.setTimeout(() => document.getElementById('lead-name')?.focus({ preventScroll: true }), 500)
-  }
 
   const toggle = (label: string, active: boolean, onClick: () => void) => (
     <button
@@ -90,9 +83,8 @@ export function Pricing({ locale }: { locale: Locale }) {
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => choose(plan.slug)}
+                <Link
+                  href={localizePath(locale, `/checkout?plan=${plan.slug}&billing=${yearly ? 'annual' : 'monthly'}`)}
                   className={cn(
                     'inline-flex h-14 items-center justify-center rounded-lg px-6 text-lg font-semibold',
                     plan.highlighted ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'border-2 border-primary text-primary hover:bg-secondary',
@@ -100,12 +92,17 @@ export function Pricing({ locale }: { locale: Locale }) {
                 >
                   {t(copy.choose, locale)}
                   <span className="sr-only"> — {t(plan.name, locale)}</span>
-                </button>
+                </Link>
               </li>
             )
           })}
         </ul>
         <p className="mt-8 text-center text-base font-medium text-muted-foreground">{t(copy.footnote, locale)}</p>
+        <p className="mt-3 text-center">
+          <Link href={localizePath(locale, '/get-started')} className="text-base font-semibold text-primary underline-offset-4 hover:underline">
+            {t(talkFirst, locale)}
+          </Link>
+        </p>
       </div>
     </section>
   )

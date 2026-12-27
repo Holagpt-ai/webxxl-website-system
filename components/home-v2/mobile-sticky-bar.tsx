@@ -1,6 +1,7 @@
+import Link from 'next/link'
 import { Phone } from 'lucide-react'
 import type { Locale } from '@/lib/i18n/config'
-import { t } from '@/lib/i18n/localize'
+import { localizePath, t } from '@/lib/i18n/localize'
 import { PHONE_HREF, ui } from '@/content/home/copy'
 
 export function MobileStickyBar({ locale }: { locale: Locale }) {
@@ -10,9 +11,9 @@ export function MobileStickyBar({ locale }: { locale: Locale }) {
         <Phone className="size-4" aria-hidden="true" />
         {t(ui.call, locale)}
       </a>
-      <a href="#get-started" className="inline-flex h-12 flex-[2] items-center justify-center rounded-lg bg-primary text-base font-semibold text-primary-foreground">
+      <Link href={localizePath(locale, '/checkout?plan=get-customers')} className="inline-flex h-12 flex-[2] items-center justify-center rounded-lg bg-primary text-base font-semibold text-primary-foreground">
         {t(ui.getMyWebsite, locale)}
-      </a>
+      </Link>
     </div>
   )
 }
