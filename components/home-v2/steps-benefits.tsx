@@ -26,7 +26,7 @@ export function Steps({ locale }: { locale: Locale }) {
         </ol>
         <div className="mt-10 flex justify-center">
           <Link
-            href={localizePath(locale, '/#get-started')}
+            href={localizePath(locale, '/checkout?plan=get-customers')}
             className="inline-flex h-14 w-full items-center justify-center rounded-lg bg-primary px-10 text-lg font-semibold text-primary-foreground shadow-elevated hover:bg-primary/90 sm:w-auto"
           >
             {t(stepsV3.cta, locale)}
