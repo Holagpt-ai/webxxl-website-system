@@ -66,9 +66,9 @@ export const navByGoal: NavLink[] = [
 ]
 
 export const navResources: NavLink[] = [
-  { label: l('FAQ', 'Preguntas frecuentes'), href: '/#faq' },
+  { label: l('FAQ', 'Preguntas frecuentes'), href: '/faq' },
   { label: l('Blog', 'Blog'), href: '/blog' },
-  { label: l('Free tools', 'Herramientas gratis'), href: '/support' },
+  { label: l('Free tools', 'Herramientas gratis'), href: '/tools' },
   { label: l('Contact', 'Contacto'), href: '/contact' },
 ]
 
