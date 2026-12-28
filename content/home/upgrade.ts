@@ -159,10 +159,23 @@ export const scheduler = {
   ),
   platforms: ['TikTok', 'Instagram', 'Facebook', 'YouTube'],
   points: [
-    { title: l('One calendar for every social', 'Un calendario para todas tus redes'), body: l('See your whole week at a glance instead of jumping between apps.', 'Ve toda tu semana de un vistazo sin saltar entre aplicaciones.') },
-    { title: l('Queue and approvals', 'Cola y aprobaciones'), body: l('Line posts up in the queue and approve them before anything goes out.', 'Pon tus publicaciones en cola y apruébalas antes de que salga cualquier cosa.') },
-    { title: l('Included with every plan', 'Incluido en todos los planes'), body: l('Get Online, Get Customers and Grow all include the scheduler tool free. Want us to create and post for you? That is the optional Social Labs service.', 'Ponte en línea, Consigue clientes y Crece incluyen la herramienta gratis. ¿Quieres que creemos y publiquemos por ti? Ese es el servicio opcional Social Labs.') },
+    { title: l('One calendar for every social', 'Un calendario para todas tus redes'), body: l('See your whole week at a glance instead of jumping between apps.', 'Ve toda tu semana de un vistazo sin saltar entre aplicaciones.'), subs: [l('Plan a week of posts in one sitting', 'Planifica una semana de publicaciones en una sola sesión'), l('Spot empty days before they happen', 'Detecta los días vacíos antes de que pasen')] },
+    { title: l('Queue and approvals', 'Cola y aprobaciones'), body: l('Line posts up in the queue and approve them before anything goes out.', 'Pon tus publicaciones en cola y apruébalas antes de que salga cualquier cosa.'), subs: [l('Nothing posts without your yes', 'Nada se publica sin tu aprobación'), l('Approve, edit or skip with one tap', 'Aprueba, edita o salta con un toque'), l('You always have the final say', 'Tú siempre tienes la última palabra')] },
+    { title: l('Included with every plan', 'Incluido en todos los planes'), body: l('Get Online, Get Customers and Grow all include the scheduler tool free. Want us to create and post for you? That is the optional Social Labs service.', 'Ponte en línea, Consigue clientes y Crece incluyen la herramienta gratis. ¿Quieres que creemos y publiquemos por ti? Ese es el servicio opcional Social Labs.'), subs: [l('No extra app, no extra monthly bill', 'Sin otra app y sin otra mensualidad'), l('Social Labs is optional if you want it done for you', 'Social Labs es opcional si quieres que lo hagamos por ti')] },
   ],
+  ai: {
+    badge: l('Coming soon', 'Muy pronto'),
+    title: l('An AI assistant is on our roadmap', 'Un asistente de IA está en nuestro plan'),
+    body: l(
+      'We are building an assistant that learns your brand, your services and your offers, then drafts a week of posts for you. You approve each one — or set your own autopilot rules. It is not live yet; the scheduler above is included with your plan today.',
+      'Estamos creando un asistente que aprende tu marca, tus servicios y tus ofertas, y luego redacta una semana de publicaciones para ti. Tú apruebas cada una, o defines tus propias reglas de piloto automático. Aún no está disponible; el programador de arriba ya viene incluido en tu plan hoy.',
+    ),
+    subs: [
+      l('Learns your brand voice', 'Aprende la voz de tu marca'),
+      l('Drafts a week of posts', 'Redacta una semana de publicaciones'),
+      l('Your approvals, or autopilot rules you set', 'Tus aprobaciones, o reglas de piloto automático que tú defines'),
+    ],
+  },
   cta: l('Get My Website', 'Quiero mi sitio web'),
   note: l('Connect your social accounts from your client portal after you sign up.', 'Conecta tus redes sociales desde tu portal de cliente después de registrarte.'),
   mock: {

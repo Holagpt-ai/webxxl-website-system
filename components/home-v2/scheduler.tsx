@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { CalendarCheck, Check, ListChecks, ShieldCheck } from 'lucide-react'
+import { CalendarCheck, Check, ListChecks, ShieldCheck, Sparkles } from 'lucide-react'
 import type { Locale } from '@/lib/i18n/config'
 import { localizePath, t } from '@/lib/i18n/localize'
 import { eyebrows, scheduler } from '@/content/home/upgrade'
@@ -31,11 +31,35 @@ export function Scheduler({ locale }: { locale: Locale }) {
                   <span>
                     <span className="block text-xl font-bold">{t(point.title, locale)}</span>
                     <span className="mt-1 block text-lg leading-relaxed text-muted-foreground">{t(point.body, locale)}</span>
+                    <span className="mt-2 flex flex-col gap-1">
+                      {point.subs.map((sub) => (
+                        <span key={sub.en} className="flex items-start gap-2 text-base font-medium">
+                          <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
+                          {t(sub, locale)}
+                        </span>
+                      ))}
+                    </span>
                   </span>
                 </li>
               )
             })}
           </ul>
+          <div className="mt-8 rounded-2xl border-2 border-dashed border-primary/40 bg-secondary/50 p-5">
+            <span className="inline-flex items-center gap-2 rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">
+              <Sparkles className="size-4" aria-hidden="true" />
+              {t(scheduler.ai.badge, locale)}
+            </span>
+            <h3 className="mt-3 text-xl font-bold">{t(scheduler.ai.title, locale)}</h3>
+            <p className="mt-1 text-lg leading-relaxed text-muted-foreground">{t(scheduler.ai.body, locale)}</p>
+            <ul className="mt-3 flex flex-col gap-1">
+              {scheduler.ai.subs.map((sub) => (
+                <li key={sub.en} className="flex items-start gap-2 text-base font-medium">
+                  <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
+                  {t(sub, locale)}
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="mt-9 flex flex-col gap-3">
             <Link
               href={localizePath(locale, '/checkout?plan=get-online')}
