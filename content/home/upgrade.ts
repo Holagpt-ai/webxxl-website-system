@@ -6,6 +6,7 @@ export const eyebrows = {
   examples: l('SEE IT BEFORE YOU BUY', 'MÍRALO ANTES DE COMPRAR'),
   steps: l('HOW IT WORKS', 'CÓMO FUNCIONA'),
   benefits: l('WHAT YOU GET', 'LO QUE RECIBES'),
+  scheduler: l('FREE SOCIAL SCHEDULER INCLUDED', 'PROGRAMADOR SOCIAL GRATIS INCLUIDO'),
   withWithout: l('THE DIFFERENCE', 'LA DIFERENCIA'),
   pricing: l('PRICING', 'PRECIOS'),
   faq: l('FAQ', 'PREGUNTAS FRECUENTES'),
@@ -27,6 +28,7 @@ export const heroV3 = {
     l('30-day money-back', 'Garantía de 30 días'),
   ],
   note: l('Real people. English & Spanish.', 'Gente real. Inglés y español.'),
+  schedulerBadge: l('Free social media scheduler included with every plan', 'Programador de redes sociales gratis incluido en todos los planes'),
   photoA: l('A barber giving a haircut in his shop', 'Un barbero cortando el cabello en su barbería'),
   photoB: l('A smiling shop owner leaning on a shipping box', 'Una dueña de tienda sonriendo junto a una caja de envío'),
   review: {
@@ -57,6 +59,7 @@ export const compare = {
     { label: l('Edits done for you every month', 'Cambios hechos por nosotros cada mes'), v: [{ ok: true }, { ok: false, note: l('You do them', 'Los haces tú') }, { ok: false, note: l('Extra fee', 'Cobro extra') }] },
     { label: l('Google profile set up', 'Perfil de Google configurado'), v: [{ ok: true }, { ok: false }, { ok: false, note: l('Often extra', 'Suele ser extra') }] },
     { label: l('Lead inbox (never lose a quote)', 'Bandeja de clientes (no pierdas ninguna cotización)'), v: [{ ok: true }, { ok: false }, { ok: false }] },
+    { label: l('Free social scheduler for all your socials', 'Programador social gratis para todas tus redes'), v: [{ ok: true, note: l('Every plan', 'Todos los planes') }, { ok: false, note: l('Extra app, extra fee', 'Otra app, otro costo') }, { ok: false, note: l('Extra fee', 'Cobro extra') }] },
     { label: l('Booking & online store', 'Reservas y tienda en línea'), v: [{ ok: true }, { ok: true, note: l('You set it up', 'Lo configuras tú') }, { ok: true, note: l('Usually extra', 'Suele ser extra') }] },
     { label: l('Support in English & Spanish', 'Atención en inglés y español'), v: [{ ok: true }, { ok: false }, { ok: false, note: l('Depends', 'Depende') }] },
   ] as { label: Localized; v: { ok: boolean; note?: Localized }[] }[],
@@ -98,6 +101,7 @@ export const withWithout = {
     l('Edits done for you every month', 'Cambios hechos por nosotros cada mes'),
     l('Quote requests sent to your phone', 'Solicitudes de cotización directo a tu teléfono'),
     l('Your Google profile set up', 'Tu perfil de Google configurado'),
+    l('Free social scheduler for TikTok, Instagram, Facebook & YouTube', 'Programador social gratis para TikTok, Instagram, Facebook y YouTube'),
     l('Help in English and Spanish', 'Ayuda en inglés y español'),
     l('No long-term contract', 'Sin contrato a largo plazo'),
   ],
@@ -108,6 +112,7 @@ export const withWithout = {
     l('A site people cannot find on Google', 'Un sitio que la gente no encuentra en Google'),
     l('Changes that cost extra or never happen', 'Cambios que cuestan extra o nunca se hacen'),
     l('Nobody to call when you get stuck', 'Nadie a quien llamar cuando te atoras'),
+    l('Another monthly bill for a posting app', 'Otra mensualidad por una app para publicar'),
   ],
 }
 
@@ -144,4 +149,35 @@ export const chat = {
   success: l('Thanks! We got your message and will reply soon.', '¡Gracias! Recibimos tu mensaje y te responderemos pronto.'),
   error: l(`Your message was not sent. Please call ${BRAND.phone.display} and we will help you right away.`, `Tu mensaje no se envió. Por favor llama al ${BRAND.phone.display} y te ayudamos de inmediato.`),
   invalid: l('Please add your name, a phone or email, and a message.', 'Agrega tu nombre, un teléfono o correo y un mensaje.'),
+}
+
+export const scheduler = {
+  title: l('Plan once. Post everywhere.', 'Planifica una vez. Publica en todas partes.'),
+  sub: l(
+    'Every Webstar plan includes our social media scheduler free — no extra app, no extra monthly bill. Connect your accounts in your client portal, plan your week on one calendar, and keep every post in one queue.',
+    'Todos los planes de Webstar incluyen nuestro programador de redes sociales gratis: sin otra app y sin otra mensualidad. Conecta tus cuentas en tu portal de cliente, planifica tu semana en un solo calendario y mantén cada publicación en una sola cola.',
+  ),
+  platforms: ['TikTok', 'Instagram', 'Facebook', 'YouTube'],
+  points: [
+    { title: l('One calendar for every social', 'Un calendario para todas tus redes'), body: l('See your whole week at a glance instead of jumping between apps.', 'Ve toda tu semana de un vistazo sin saltar entre aplicaciones.') },
+    { title: l('Queue and approvals', 'Cola y aprobaciones'), body: l('Line posts up in the queue and approve them before anything goes out.', 'Pon tus publicaciones en cola y apruébalas antes de que salga cualquier cosa.') },
+    { title: l('Included with every plan', 'Incluido en todos los planes'), body: l('Get Online, Get Customers and Grow all include the scheduler tool free. Want us to create and post for you? That is the optional Social Labs service.', 'Ponte en línea, Consigue clientes y Crece incluyen la herramienta gratis. ¿Quieres que creemos y publiquemos por ti? Ese es el servicio opcional Social Labs.') },
+  ],
+  cta: l('Get My Website', 'Quiero mi sitio web'),
+  note: l('Connect your social accounts from your client portal after you sign up.', 'Conecta tus redes sociales desde tu portal de cliente después de registrarte.'),
+  mock: {
+    title: l('Your week', 'Tu semana'),
+    queue: l('Queue', 'Cola'),
+    approved: l('Approved', 'Aprobado'),
+    waiting: l('Waiting approval', 'Esperando aprobación'),
+    days: [
+      l('Mon', 'Lun'), l('Tue', 'Mar'), l('Wed', 'Mié'), l('Thu', 'Jue'), l('Fri', 'Vie'),
+    ],
+    posts: [
+      { platform: 'TikTok', text: l('New work video', 'Video de trabajo nuevo'), day: 0 },
+      { platform: 'Instagram', text: l('Before & after', 'Antes y después'), day: 1 },
+      { platform: 'Facebook', text: l('Weekend special', 'Especial de fin de semana'), day: 3 },
+      { platform: 'YouTube', text: l('How we do it', 'Cómo lo hacemos'), day: 4 },
+    ],
+  },
 }
