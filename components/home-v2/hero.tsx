@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check, Rocket, Star } from 'lucide-react'
+import { CalendarCheck, Check, Rocket, Star } from 'lucide-react'
 import type { Locale } from '@/lib/i18n/config'
 import { localizePath, t } from '@/lib/i18n/localize'
 import { hero } from '@/content/home/copy'
@@ -26,6 +26,13 @@ export function Hero({ locale }: { locale: Locale }) {
             )}
           </h1>
           <p className="text-pretty text-xl leading-relaxed text-muted-foreground">{t(hero.sub, locale)}</p>
+          <Link
+            href={lp('/#scheduler')}
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/30 bg-secondary px-4 py-2 text-base font-bold text-primary hover:bg-secondary/70"
+          >
+            <CalendarCheck className="size-5 shrink-0" aria-hidden="true" />
+            {t(heroV3.schedulerBadge, locale)}
+          </Link>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href={lp('/checkout?plan=get-customers')}

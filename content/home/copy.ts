@@ -93,8 +93,8 @@ export const hero = {
     'Creamos el sitio web de tu negocio en 5 días por $50. Después, solo $19.99 al mes.',
   ),
   sub: l(
-    'Done for you — website, hosting and lead tools included. No DIY. No long-term contract.',
-    'Todo hecho por nosotros: sitio web, hosting y herramientas para captar clientes incluidos. Sin hacerlo tú. Sin contrato a largo plazo.',
+    'Done for you — website, hosting, lead tools and a free social media scheduler included. No DIY. No long-term contract.',
+    'Todo hecho por nosotros: sitio web, hosting, herramientas para captar clientes y un programador de redes sociales gratis incluidos. Sin hacerlo tú. Sin contrato a largo plazo.',
   ),
   primary: l('Get My Website', 'Quiero mi sitio web'),
   secondary: l('See Examples', 'Ver ejemplos'),
@@ -171,13 +171,14 @@ export const benefits = {
     { title: l('Never lose a lead', 'No pierdas ningún cliente'), body: l('Every quote request and call lands on your phone, so no customer slips away.', 'Cada solicitud de cotización y llamada llega a tu teléfono para que ningún cliente se escape.'), icon: 'inbox' },
     { title: l('Take bookings', 'Recibe reservas'), body: l('Customers pick a time and book online, even while you are working or asleep.', 'Tus clientes eligen un horario y reservan en línea, incluso cuando estás trabajando o durmiendo.'), icon: 'calendar' },
     { title: l('Sell online', 'Vende en línea'), body: l('Add a simple online store and get paid by card, with no tech skills needed.', 'Agrega una tienda en línea sencilla y cobra con tarjeta, sin saber de tecnología.'), icon: 'shopping-bag' },
+    { title: l('Free social scheduler', 'Programador social gratis'), body: l('Plan TikTok, Instagram, Facebook and YouTube posts on one calendar. Included free with every plan — connect your accounts in your client portal.', 'Planifica publicaciones de TikTok, Instagram, Facebook y YouTube en un solo calendario. Incluido gratis en todos los planes: conecta tus cuentas en tu portal de cliente.'), icon: 'calendar-check' },
     { title: l('Look professional', 'Luce profesional'), body: l('A clean, fast website that works on every phone builds trust the moment people visit.', 'Un sitio limpio y rápido que funciona en cualquier teléfono genera confianza desde la primera visita.'), icon: 'badge-check' },
   ],
 }
 
 export const pricingCopy = {
   title: l('Simple pricing. No page limits.', 'Precios simples. Sin límite de páginas.'),
-  sub: l('Every plan is a complete website built for you.', 'Todos los planes incluyen un sitio web completo hecho por nosotros.'),
+  sub: l('Every plan is a complete website built for you — with our free social media scheduler included.', 'Todos los planes incluyen un sitio web completo hecho por nosotros, con nuestro programador de redes sociales gratis incluido.'),
   monthly: l('Monthly', 'Mensual'),
   yearly: l('Yearly', 'Anual'),
   yearlyNote: l('2 months free + setup waived', '2 meses gratis + sin costo de inicio'),
@@ -199,6 +200,7 @@ export const faq = {
     { q: l('What if I already have a website?', '¿Y si ya tengo un sitio web?'), a: l('No problem. We can replace it with a new one and connect your existing domain (your web address), so customers keep finding you at the same place.', 'No hay problema. Lo reemplazamos por uno nuevo y conectamos tu dominio actual (tu dirección web) para que tus clientes te sigan encontrando en el mismo lugar.') },
     { q: l('Can I cancel?', '¿Puedo cancelar?'), a: l('Yes. There is no long-term contract. Cancel anytime and you will not be billed again.', 'Sí. No hay contrato a largo plazo. Cancela cuando quieras y no se te cobrará de nuevo.') },
     { q: l('Do you speak Spanish?', '¿Hablan español?'), a: l('Yes. We can build your website in English, Spanish or both, and our support team answers in either language.', 'Sí. Podemos crear tu sitio en inglés, en español o en ambos, y nuestro equipo de soporte responde en cualquiera de los dos idiomas.') },
+    { q: l('Is the social media scheduler really free?', '¿El programador de redes sociales es realmente gratis?'), a: l('Yes. The scheduler tool is included free with every plan, including Get Online. Connect your TikTok, Instagram, Facebook and YouTube accounts in your client portal, plan posts on one calendar, and approve them from one queue. If you would rather we create and post the content for you, that is the optional Social Labs done-for-you service.', 'Sí. La herramienta está incluida gratis en todos los planes, incluido Ponte en línea. Conecta tus cuentas de TikTok, Instagram, Facebook y YouTube en tu portal de cliente, planifica en un solo calendario y aprueba desde una sola cola. Si prefieres que creemos y publiquemos el contenido por ti, ese es el servicio opcional Social Labs.') },
     { q: l('What counts as an edit?', '¿Qué cuenta como un cambio?'), a: l('Any change you ask for, like new hours, a new photo, a new price or a new section. Each plan includes a set number of edits a month, and we make them for you.', 'Cualquier cambio que pidas, como un nuevo horario, una foto, un precio o una sección nueva. Cada plan incluye una cantidad de cambios al mes y nosotros los hacemos por ti.') },
   ],
 }

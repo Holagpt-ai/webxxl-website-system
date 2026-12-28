@@ -269,6 +269,14 @@ export function CheckoutFlow({
                         <span className="text-base text-muted-foreground">{billing === 'annual' ? t(copy.perYear, locale) : t(copy.perMonth, locale)}</span>
                       </span>
                       <span className="text-sm text-muted-foreground">{t(plan.description, locale)}</span>
+                      <span className="mt-1 flex flex-col gap-1.5">
+                        {t(plan.features, locale).map((f) => (
+                          <span key={f} className="flex items-start gap-2 text-sm font-medium">
+                            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                            {f}
+                          </span>
+                        ))}
+                      </span>
                     </button>
                   )
                 })}

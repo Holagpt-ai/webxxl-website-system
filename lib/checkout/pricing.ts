@@ -16,6 +16,7 @@ export type CheckoutPlan = {
   slug: string
   name: Localized
   description: Localized
+  features: Localized<string[]>
   monthlyCents: number
   annualCents: number
   popular: boolean
@@ -27,6 +28,7 @@ export const checkoutPlans: CheckoutPlan[] = getPlans()
     slug: p.slug,
     name: p.name,
     description: p.description,
+    features: p.features,
     monthlyCents: Math.round(p.priceMonthly! * 100),
     annualCents: Math.round(p.priceAnnual! * 100),
     popular: Boolean(p.highlighted),
@@ -72,7 +74,7 @@ export const checkoutAddons: CheckoutAddon[] = [
   {
     id: 'social',
     name: { en: 'Social Labs', es: 'Social Labs' },
-    description: { en: 'We create and manage your social content.', es: 'Creamos y gestionamos tu contenido social.' },
+    description: { en: 'Done-for-you posting service — we create and manage your social content. The scheduler tool is already free with every plan.', es: 'Servicio de publicación hecho por nosotros: creamos y gestionamos tu contenido social. La herramienta ya es gratis en todos los planes.' },
     cents: 19000,
     interval: 'month',
   },

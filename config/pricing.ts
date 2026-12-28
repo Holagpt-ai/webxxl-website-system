@@ -53,6 +53,7 @@ export const pricingPlans: PricingPlan[] = [
         'Hosting + SSL (the padlock) included',
         'Quote form, click-to-call and booking link',
         'Google profile setup',
+        'Free social media scheduler — all your socials',
         '2 edits per month',
         '2-business-day response',
       ],
@@ -61,6 +62,7 @@ export const pricingPlans: PricingPlan[] = [
         'Hosting + SSL (el candado) incluidos',
         'Formulario de cotización, llamada con un toque y enlace de reservas',
         'Configuración de tu perfil de Google',
+        'Programador de redes sociales gratis — todas tus redes',
         '2 cambios al mes',
         'Respuesta en 2 días hábiles',
       ],
@@ -84,7 +86,7 @@ export const pricingPlans: PricingPlan[] = [
         'Everything in Get Online',
         'Google profile managed for you',
         'Review requests sent to your customers',
-        'Social media scheduler',
+        'Free social media scheduler — all your socials',
         'Lead inbox (all your requests in one place)',
         'Full online booking',
         'Monthly report',
@@ -95,7 +97,7 @@ export const pricingPlans: PricingPlan[] = [
         'Todo lo de Ponte en línea',
         'Perfil de Google administrado por nosotros',
         'Solicitudes de reseñas a tus clientes',
-        'Programador de redes sociales',
+        'Programador de redes sociales gratis — todas tus redes',
         'Bandeja de clientes (todas tus solicitudes en un solo lugar)',
         'Reservas en línea completas',
         'Informe mensual',
@@ -122,6 +124,7 @@ export const pricingPlans: PricingPlan[] = [
     features: {
       en: [
         'Everything in Get Customers',
+        'Free social media scheduler — all your socials',
         'Online store, up to 50 products',
         'Automatic follow-ups with leads',
         'Campaigns to bring customers back',
@@ -130,6 +133,7 @@ export const pricingPlans: PricingPlan[] = [
       ],
       es: [
         'Todo lo de Consigue clientes',
+        'Programador de redes sociales gratis — todas tus redes',
         'Tienda en línea, hasta 50 productos',
         'Seguimiento automático a tus clientes potenciales',
         'Campañas para que tus clientes regresen',
@@ -153,6 +157,7 @@ export const featureTooltips: Localized<Record<string, string>> = { en: {}, es: 
 export const includedInEveryPlan: Localized<string[]> = {
   en: [
     'Complete website, no page limits',
+    'Free social media scheduler for all your socials',
     'Hosting + SSL (the padlock) included',
     'Real human support',
     'No long-term contract',
@@ -160,6 +165,7 @@ export const includedInEveryPlan: Localized<string[]> = {
   ],
   es: [
     'Sitio web completo, sin límite de páginas',
+    'Programador de redes sociales gratis para todas tus redes',
     'Hosting + SSL (el candado) incluidos',
     'Soporte humano real',
     'Sin contrato a largo plazo',
@@ -212,8 +218,8 @@ export const pricingLabs: PricingAddon[] = [
     name: { en: 'Social media management', es: 'Gestión de redes sociales' },
     price: { en: 'From $190/mo', es: 'Desde $190/mes' },
     description: {
-      en: 'We create, schedule and manage your social content end to end.',
-      es: 'Creamos, programamos y gestionamos tu contenido social de principio a fin.',
+      en: 'Done-for-you posting service: we create, schedule and manage your social content end to end. The scheduler tool itself is already free with every plan.',
+      es: 'Servicio de publicación hecho por nosotros: creamos, programamos y gestionamos tu contenido social de principio a fin. La herramienta ya es gratis en todos los planes.',
     },
   },
   {
