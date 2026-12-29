@@ -48,7 +48,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const resources = visible(resourceLinks).map((l) => ({ label: t(l.label, locale), href: lp(l.href) }))
 
   return (
-    <footer className="bg-inverse text-inverse-foreground">
+    <footer className="overflow-x-clip bg-inverse text-inverse-foreground">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-12 lg:px-8">
         <div className="flex flex-col gap-4 lg:col-span-3">
           <Link href={lp('/')} aria-label="Webstar">
@@ -83,12 +83,18 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         )}
       </div>
       <div className="border-t border-inverse-muted/20">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-inverse-muted sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 pb-40 pt-5 text-base text-inverse-foreground sm:px-6 sm:pb-32 md:flex-row md:flex-wrap md:items-center md:justify-between lg:px-8">
           <p>
             {'© '}
             {new Date().getFullYear()} {siteConfig.name}. {dict.footer.rights}
           </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 [&_a]:text-inverse-muted [&_a[aria-current]]:bg-inverse-foreground/10 [&_a[aria-current]]:text-inverse-foreground">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 [&_a[aria-current]]:bg-inverse-foreground/10 [&_a[aria-current]]:text-inverse-foreground">
+            <Link href={lp('/privacy')} className="inline-flex min-h-11 items-center font-semibold text-inverse-foreground underline decoration-2 underline-offset-4 hover:opacity-80">
+              {locale === 'es' ? 'Política de privacidad' : 'Privacy Policy'}
+            </Link>
+            <Link href={lp('/terms')} className="inline-flex min-h-11 items-center font-semibold text-inverse-foreground underline decoration-2 underline-offset-4 hover:opacity-80">
+              {locale === 'es' ? 'Términos de servicio' : 'Terms of Service'}
+            </Link>
             <LanguageSwitcher locale={locale} label={dict.common.language} />
             <span>{dict.footer.bottomNote}</span>
           </div>
