@@ -51,11 +51,7 @@ export const caseStudies: CaseStudy[] = [
       'Una marca renovada, un sitio pensado para móviles con páginas por zona y clic para llamar, y Webstar CRM con recordatorios por SMS de temporada.',
     ),
     services: ['website-design', 'crm', 'campaigns', 'hosting'],
-    metrics: [
-      { value: '+150%', label: l('More leads', 'Más contactos') },
-      { value: '+89%', label: l('Booked appointments', 'Citas agendadas') },
-      { value: '3x', label: l('ROI in 6 months', 'Retorno en 6 meses') },
-    ],
+    metrics: [],
   },
   {
     slug: 'carter-roofing',
@@ -80,11 +76,7 @@ export const caseStudies: CaseStudy[] = [
       'Un nuevo sitio con galerías, formularios de inspección conectados a Webstar CRM y campañas de seguimiento para propietarios en espera del seguro.',
     ),
     services: ['website-design', 'landing-pages', 'lead-capture', 'campaigns'],
-    metrics: [
-      { value: '+212%', label: l('Website traffic', 'Tráfico web') },
-      { value: '+125%', label: l('Quote requests', 'Solicitudes de cotización') },
-      { value: '2.8x', label: l('Revenue growth', 'Crecimiento de ingresos') },
-    ],
+    metrics: [],
   },
   {
     slug: 'luxe-aesthetics',
@@ -109,11 +101,7 @@ export const caseStudies: CaseStudy[] = [
       'Un sitio elegante con páginas de tratamientos y membresías, conectado a Webstar CRM con recordatorios automáticos por SMS y correo.',
     ),
     services: ['website-design', 'crm', 'campaigns', 'ecommerce'],
-    metrics: [
-      { value: '+180%', label: l('New clients', 'Nuevos clientes') },
-      { value: '+70%', label: l('Rebooking rate', 'Tasa de nuevas reservas') },
-      { value: '2.5x', label: l('Revenue growth', 'Crecimiento de ingresos') },
-    ],
+    metrics: [],
   },
 ]
 

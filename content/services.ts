@@ -425,6 +425,68 @@ export const services: Service[] = [
       { question: l('Do you run the ads too?', '¿También manejan los anuncios?'), answer: l('Ad management is not currently offered; we build pages that work with your ad campaigns.', 'La gestión de anuncios no se ofrece por ahora; creamos páginas que funcionan con tus campañas.') },
     ],
   },
+  {
+    slug: 'local-seo', icon: 'search', enabled: true,
+    name: l('Get Found on Google', 'Aparece en Google'),
+    shortDescription: l('Google profile, Maps and reviews done for you.', 'Perfil de Google, Maps y reseñas hechos por ti.'),
+    eyebrow: l('Local SEO', 'SEO local'),
+    heroTitle: l('Get discovered by customers near you.', 'Que te descubran los clientes cerca de ti.'),
+    heroDescription: l('We set up and manage your Google Business Profile so nearby customers find you on Google and Google Maps — then help you collect the reviews that make you the obvious choice.', 'Configuramos y gestionamos tu perfil de Google para que clientes cercanos te encuentren en Google y Maps, y te ayudamos a reunir las reseñas que te hacen la opción obvia.'),
+    visual: 'analytics',
+    benefits: [
+      { title: l('Profile done for you', 'Perfil hecho por ti'), description: l('Created, optimized and verified with your website launch.', 'Creado, optimizado y verificado con el lanzamiento de tu sitio.') },
+      { title: l('Show up on Maps', 'Sal en Maps'), description: l('Appear in near-me searches with services, photos and hours.', 'Aparece en búsquedas cercanas con servicios, fotos y horarios.') },
+      { title: l('Reviews made easy', 'Reseñas fáciles'), description: l('Invite every customer to review you with one simple link.', 'Invita a cada cliente a reseñarte con un enlace simple.') },
+    ],
+    problems: [
+      { title: l('Invisible on Google', 'Invisible en Google'), description: l('Competitors show up first because their profiles are complete.', 'La competencia sale primero porque su perfil está completo.') },
+      { title: l('No reviews', 'Sin reseñas'), description: l('Customers choose the business with proof.', 'Los clientes eligen el negocio con prueba.') },
+      { title: l('Wrong info online', 'Datos incorrectos'), description: l('Old hours and phone numbers cost you calls.', 'Horarios y teléfonos viejos te cuestan llamadas.') },
+    ],
+    features: [
+      { icon: 'search', title: l('Google Business Profile', 'Perfil de Google'), description: l('Setup, categories, services, photos and verification help.', 'Configuración, categorías, servicios, fotos y verificación.') },
+      { icon: 'globe', title: l('Google Maps presence', 'Presencia en Maps'), description: l('Service areas and listings kept accurate.', 'Zonas de servicio y listados siempre correctos.') },
+      { icon: 'sparkles', title: l('Review requests', 'Solicitud de reseñas'), description: l('Simple invites after every job, reviews shown on your site.', 'Invitaciones simples tras cada trabajo, reseñas en tu sitio.') },
+      { icon: 'chart', title: l('Plain-English report', 'Informe claro'), description: l('Monthly: calls, searches and what to do next. No jargon.', 'Mensual: llamadas, búsquedas y próximos pasos. Sin tecnicismos.') },
+    ],
+    industries: ['hvac','plumbing','roofing','restaurants','dental','automotive'],
+    relatedServices: ['website-design','social-scheduler','lead-capture'],
+    faq: [
+      { question: l('Is Google setup included?', '¿La configuración de Google está incluida?'), answer: l('Profile setup is included with every plan. Managed profile, review requests and monthly reporting are in Get Customers and Grow.', 'La configuración está incluida en todo plan. Gestión, reseñas e informe mensual están en Get Customers y Grow.') },
+      { question: l('Can you guarantee #1 on Google?', '¿Garantizan el #1 en Google?'), answer: l('No honest company can. We do the proven basics properly and report real numbers monthly.', 'Ninguna empresa honesta puede. Hacemos bien lo probado y reportamos números reales cada mes.') },
+    ],
+  },
+  {
+    slug: 'social-scheduler', icon: 'calendar', enabled: true,
+    name: l('Free Social Scheduler', 'Programador Social Gratis'),
+    shortDescription: l('Plan once, post everywhere — included free with every plan.', 'Planifica una vez, publica en todas partes: gratis en todo plan.'),
+    eyebrow: l('Free social media scheduler', 'Programador social gratis'),
+    heroTitle: l('Plan once. Post everywhere. Free.', 'Planifica una vez. Publica en todas partes. Gratis.'),
+    heroDescription: l('Most businesses pay monthly for a scheduling tool. Webstar includes ours free with every website plan: connect TikTok, Instagram, Facebook and YouTube, plan your week in one calendar, approve every post.', 'La mayoría paga cada mes por un programador. Webstar incluye el nuestro gratis en todo plan: conecta TikTok, Instagram, Facebook y YouTube, planifica tu semana en un calendario y aprueba cada publicación.'),
+    visual: 'campaigns',
+    benefits: [
+      { title: l('No extra monthly bill', 'Sin factura extra'), description: l('A paid SaaS elsewhere, included free with your website.', 'Un SaaS pagado en otros lados, gratis con tu sitio.') },
+      { title: l('One calendar', 'Un calendario'), description: l('See your whole week and spot empty days at a glance.', 'Ve tu semana y detecta días vacíos de un vistazo.') },
+      { title: l('You approve everything', 'Tú apruebas todo'), description: l('Nothing posts without your yes. Final say is always yours.', 'Nada se publica sin tu sí. La última palabra es tuya.') },
+    ],
+    problems: [
+      { title: l('Posting when you remember', 'Publicar cuando te acuerdas'), description: l('Inconsistent posts mean invisible business.', 'Publicaciones irregulares, negocio invisible.') },
+      { title: l('Four apps, four logins', 'Cuatro apps, cuatro accesos'), description: l('Jumping between platforms eats your day.', 'Saltar entre plataformas consume tu día.') },
+      { title: l('Another subscription', 'Otra suscripción'), description: l('Scheduler tools charge every month, per account.', 'Los programadores cobran cada mes, por cuenta.') },
+    ],
+    features: [
+      { icon: 'calendar', title: l('Week calendar & queue', 'Calendario y cola'), description: l('Plan a week in one sitting, queue posts in order.', 'Planifica una semana de una vez, ordena tu cola.') },
+      { icon: 'shield', title: l('Approvals', 'Aprobaciones'), description: l('Approve, edit or skip with one tap before anything goes out.', 'Aprueba, edita o salta con un toque antes de publicar.') },
+      { icon: 'send', title: l('All your socials', 'Todas tus redes'), description: l('TikTok, Instagram, Facebook and YouTube from one place.', 'TikTok, Instagram, Facebook y YouTube desde un lugar.') },
+      { icon: 'sparkles', title: l('AI assistant coming soon', 'Asistente IA pronto'), description: l('On our roadmap: drafts in your voice, you approve. Not live yet — scheduler is.', 'En camino: borradores con tu voz, tú apruebas. Aún no en vivo; el programador sí.') },
+    ],
+    industries: ['restaurants','med-spas','hvac','real-estate','automotive','dental'],
+    relatedServices: ['website-design','campaigns','local-seo'],
+    faq: [
+      { question: l('Is it really free?', '¿Es realmente gratis?'), answer: l('Yes, included with Get Online, Get Customers and Grow. Connect accounts in your client portal after signup.', 'Sí, incluido en Get Online, Get Customers y Grow. Conecta tus cuentas en tu portal tras registrarte.') },
+      { question: l('Can you post for me instead?', '¿Pueden publicar por mí?'), answer: l('Yes — Social Labs is our optional done-for-you posting service. The scheduler tool itself stays free either way.', 'Sí: Social Labs es nuestro servicio opcional. La herramienta sigue gratis de cualquier forma.') },
+    ],
+  },
 ]
 
 export function getServices(): Service[] {
