@@ -3,31 +3,31 @@ import { l, type FaqItem, type FeatureItem } from './types'
 /** Page-level copy for fixed pages. Collection pages (services, industries, etc.) live in their own registries. */
 
 export const homePage = {
-  seoTitle: l('Websites + CRM for Local Businesses', 'Sitios web + CRM para negocios locales'),
-  pill: l('Websites + CRM for local businesses', 'Sitios web + CRM para negocios locales'),
+  seoTitle: l('Websites + lead inbox for local businesses', 'Sitios web + bandeja de clientes para negocios locales'),
+  pill: l('Websites + lead inbox for local businesses', 'Sitios web + bandeja de clientes para negocios locales'),
   titleLead: l('Websites that grow your business —', 'Sitios web que hacen crecer tu negocio,'),
-  titleAccent: l('with CRM built in.', 'con CRM incluido.'),
+  titleAccent: l('with quote requests sent to your phone.', 'con cotizaciones directo a tu teléfono.'),
   description: l(
-    'Webstar provides everything local businesses need to get found, capture leads, and grow — websites, CRM, campaigns, hosting, domains, analytics and ongoing support.',
-    'Webstar ofrece todo lo que un negocio local necesita para ser encontrado, captar clientes potenciales y crecer: sitios web, CRM, campañas, hosting, dominios, analíticas y soporte continuo.',
+    'Webstar provides everything local businesses need to get found, capture leads, and grow — websites, a lead inbox, a free social media scheduler, hosting and ongoing support.',
+    'Webstar ofrece todo lo que un negocio local necesita para ser encontrado, captar clientes potenciales y crecer: sitios web, bandeja de clientes, programador de redes sociales gratis, hosting y soporte continuo.',
   ),
   trust: l(
     ['No long-term contracts', 'Built for 20+ industries', 'Real people. Real support.'],
     ['Sin contratos a largo plazo', 'Para más de 20 industrias', 'Personas reales. Soporte real.'],
   ),
-  annotation: l('Your website + a powerful CRM (one seamless system)', 'Tu sitio web + un CRM potente (un solo sistema)'),
+  annotation: l('Your website + quote requests to your phone (one simple system)', 'Tu sitio web + cotizaciones a tu teléfono (un solo sistema simple)'),
   industriesEyebrow: l('Industries', 'Industrias'),
   industriesTitle: l('Built for the businesses that keep things moving.', 'Hecho para los negocios que mantienen todo en marcha.'),
   industriesCount: l('20+ Industries', 'Más de 20 industrias'),
-  crmEyebrow: l('Webstar CRM', 'CRM de Webstar'),
-  crmTitle: l('A CRM platform built for local business growth.', 'Una plataforma CRM creada para el crecimiento de negocios locales.'),
+  crmEyebrow: l('Never lose a lead', 'No pierdas ningún cliente'),
+  crmTitle: l('Every quote request, straight to your phone.', 'Cada cotización, directo a tu teléfono.'),
   crmDescription: l(
     'Manage your leads, customers, campaigns and communications in one easy-to-use platform — built right into every Webstar website.',
     'Gestiona tus clientes potenciales, clientes, campañas y comunicaciones en una plataforma fácil de usar, integrada en cada sitio web de Webstar.',
   ),
   crmBullets: l(
-    ['Track leads and customers', 'Manage pipelines and follow-ups', 'Send SMS & email campaigns', 'View customer activity and history', 'Built with provider abstraction for future expansion'],
-    ['Seguimiento de prospectos y clientes', 'Gestión de embudos y seguimientos', 'Campañas por SMS y correo', 'Actividad e historial de cada cliente', 'Arquitectura preparada para futuras integraciones'],
+    ['Track leads and customers', 'See new, quoted and booked jobs at a glance', 'Send SMS & email campaigns', 'View customer activity and history', 'Free social media scheduler included with every plan'],
+    ['Seguimiento de prospectos y clientes', 'Ve trabajos nuevos, cotizados y agendados de un vistazo', 'Campañas por SMS y correo', 'Actividad e historial de cada cliente', 'Programador de redes sociales gratis en todos los planes'],
   ),
   hostingEyebrow: l('Hosting & Domains', 'Hosting y dominios'),
   hostingTitle: l('Reliable, secure, and fully managed.', 'Confiable, seguro y totalmente gestionado.'),
@@ -36,22 +36,22 @@ export const homePage = {
     'Webstar se encarga de la parte técnica para que tú te enfoques en tu negocio. Hosting, seguridad y mantenimiento continuo, todo incluido. Dominios y correo empresarial disponibles como complementos accesibles.',
   ),
   hostingItems: [
-    { icon: 'server', title: l('Fast & Secure Hosting', 'Hosting rápido y seguro'), description: l('Managed hosting with SSL and a global CDN', 'Hosting gestionado con SSL y CDN global') },
+    { icon: 'server', title: l('Fast & Secure Hosting', 'Hosting rápido y seguro'), description: l('Fast, secure hosting with the browser padlock included', 'Hosting rápido y seguro con el candado del navegador incluido') },
     { icon: 'globe', title: l('Domain Management', 'Gestión de dominios'), description: l('Registration, DNS & renewals — $20/yr add-on', 'Registro, DNS y renovaciones — complemento de $20/año') },
     { icon: 'mail', title: l('Business Email', 'Correo empresarial'), description: l('Professional email @yourdomain — $5/mo add-on', 'Correo profesional @tudominio — complemento de $5/mes') },
     { icon: 'wrench', title: l('Ongoing Maintenance', 'Mantenimiento continuo'), description: l('Updates, backups & security', 'Actualizaciones, respaldos y seguridad') },
     { icon: 'headphones', title: l('Expert Support', 'Soporte experto'), description: l('Real people, here to help', 'Personas reales, listas para ayudar') },
   ] satisfies FeatureItem[],
   caseStudiesDescription: l(
-    'See how Webstar helps local businesses grow with better websites, built-in CRM, and ongoing support.',
-    'Descubre cómo Webstar ayuda a negocios locales a crecer con mejores sitios web, CRM integrado y soporte continuo.',
+    'See how Webstar helps local businesses grow with better websites, a lead inbox, a free social scheduler and ongoing support.',
+    'Descubre cómo Webstar ayuda a negocios locales a crecer con mejores sitios web, bandeja de clientes, programador social gratis y soporte continuo.',
   ),
-  caseStudiesTitle: l('Real businesses. Real results.', 'Negocios reales. Resultados reales.'),
+  caseStudiesTitle: l('See what yours could look like.', 'Mira cómo podría verse el tuyo.'),
   pricingEyebrow: l('Pricing', 'Precios'),
   pricingTitle: l('Simple, affordable pricing.', 'Precios simples y accesibles.'),
   pricingDescription: l(
-    'Start with the foundation for $20/mo. Add power when you need it — hosting, scheduler and real support in every plan, no long-term contracts.',
-    'Comienza con la base por $20/mes. Agrega potencia cuando la necesites: hosting, programador y soporte real en todos los planes, sin contratos a largo plazo.',
+    'Start with a complete website for $19.99/mo after the $50 setup. Add power when you need it — hosting, scheduler and real support in every plan, no long-term contracts.',
+    'Empieza con un sitio completo por $19.99/mes después de los $50 de inicio. Agrega potencia cuando la necesites: hosting, programador y soporte real en todos los planes, sin contratos a largo plazo.',
   ),
   howEyebrow: l('How it works', 'Cómo funciona'),
   howTitle: l('From first call to a growing pipeline.', 'De la primera llamada a un flujo constante de clientes.'),
@@ -59,7 +59,7 @@ export const homePage = {
 
 export const solutionsPage = {
   eyebrow: l('Solutions', 'Soluciones'),
-  title: l('One partner for your website, CRM and growth.', 'Un solo aliado para tu sitio web, CRM y crecimiento.'),
+  title: l('One partner for your website, customers and growth.', 'Un solo aliado para tu sitio web, tus clientes y tu crecimiento.'),
   description: l(
     'Every Webstar solution works together. Start with what you need today and add more as your business grows — no rebuilds, no juggling vendors.',
     'Todas las soluciones de Webstar funcionan juntas. Empieza con lo que necesitas hoy y agrega más a medida que creces, sin rehacer nada ni coordinar proveedores.',
@@ -68,7 +68,7 @@ export const solutionsPage = {
 
 export const industriesPage = {
   eyebrow: l('Industries', 'Industrias'),
-  title: l('Websites and CRM built for your industry.', 'Sitios web y CRM creados para tu industria.'),
+  title: l('Websites built for your industry.', 'Sitios web creados para tu industria.'),
   description: l(
     'We build for the way your business actually works — the services you sell, the questions customers ask, and how leads turn into booked jobs.',
     'Construimos según cómo funciona realmente tu negocio: los servicios que vendes, las preguntas de tus clientes y cómo los prospectos se convierten en trabajos agendados.',
@@ -82,10 +82,10 @@ export const industriesPage = {
 
 export const caseStudiesPage = {
   eyebrow: l('Case Studies', 'Casos de éxito'),
-  title: l('Real businesses. Real results.', 'Negocios reales. Resultados reales.'),
+  title: l('See what yours could look like.', 'Mira cómo podría verse el tuyo.'),
   description: l(
-    'A look at how we plan, design and launch websites with CRM built in. Example projects are clearly labeled until verified client results are published.',
-    'Un vistazo a cómo planificamos, diseñamos y lanzamos sitios web con CRM integrado. Los proyectos de ejemplo están claramente identificados hasta publicar resultados verificados.',
+    'A look at how we plan, design and launch websites with quote requests sent to your phone. Example projects are clearly labeled until verified client results are published.',
+    'Un vistazo a cómo planificamos, diseñamos y lanzamos sitios web con cotizaciones a tu teléfono y programador social gratis incluido. Los proyectos de ejemplo están claramente identificados: no son clientes anteriores.',
   ),
 }
 

@@ -4,8 +4,8 @@ export const checkoutCopy = {
   eyebrow: l('Checkout', 'Pago'),
   title: l('Get your website started', 'Empieza tu sitio web'),
   sub: l(
-    'Pick a plan, tell us about your business and review your order. No long-term contract.',
-    'Elige un plan, cuéntanos de tu negocio y revisa tu pedido. Sin contrato a largo plazo.',
+    'Pick a plan, tell us about your business and review your order. Every plan includes the free social media scheduler. No long-term contract, 30-day money-back guarantee.',
+    'Elige un plan, cuéntanos de tu negocio y revisa tu pedido. Todos los planes incluyen el programador de redes sociales gratis. Sin contrato a largo plazo, garantía de devolución de 30 días.',
   ),
   talkFirst: l('Not ready? Talk to us first', '¿No estás listo? Habla con nosotros primero'),
   stepLabel: l('Step {n} of 4', 'Paso {n} de 4'),
