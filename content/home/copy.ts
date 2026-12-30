@@ -250,7 +250,7 @@ export const demoBar = {
 }
 
 export const demoLabels = {
-  nav: { services: l('Services', 'Servicios'), about: l('About', 'Nosotros'), why: l('Why us', 'Por qué elegirnos'), gallery: l('Gallery', 'Galería'), contact: l('Contact', 'Contacto') },
+  nav: { home: l('Home', 'Inicio'), reviews: l('Reviews', 'Reseñas'), services: l('Services', 'Servicios'), about: l('About', 'Nosotros'), why: l('Why us', 'Por qué elegirnos'), gallery: l('Gallery', 'Galería'), contact: l('Contact', 'Contacto') },
   callNow: l('Call', 'Llamar'),
   servicesTitle: l('What we offer', 'Lo que ofrecemos'),
   aboutTitle: l('About us', 'Sobre nosotros'),
@@ -260,6 +260,8 @@ export const demoLabels = {
   locationTitle: l('Find us', 'Dónde estamos'),
   contactTitle: l('Get in touch', 'Escríbenos'),
   contactSub: l('Send us a message and we will get back to you soon.', 'Envíanos un mensaje y te respondemos pronto.'),
+  fphone: l('Phone', 'Teléfono'),
+  fservice: l('What do you need?', '¿Qué necesitas?'),
   fname: l('Name', 'Nombre'),
   femail: l('Email', 'Correo'),
   fmsg: l('How can we help?', '¿En qué podemos ayudarte?'),
@@ -282,3 +284,4 @@ export const homeSeo = {
     'Webstar crea el sitio web de tu negocio en 5 días con $50 de inicio y luego $19.99/mes. Hecho por nosotros, hosting incluido, sin contrato a largo plazo. Atención en inglés y español.',
   ),
 }
+
