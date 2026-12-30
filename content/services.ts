@@ -38,14 +38,14 @@ export const services: Service[] = [
     eyebrow: l('Website design', 'Diseño web'),
     heroTitle: l('A website designed to win customers, not just look good.', 'Un sitio web diseñado para ganar clientes, no solo para verse bien.'),
     heroDescription: l(
-      'We design and build fast, mobile-first websites structured around your services, service areas and the way your customers decide — connected to CRM from day one.',
-      'Diseñamos y construimos sitios rápidos y pensados para móviles, organizados según tus servicios, zonas y la forma en que deciden tus clientes, conectados al CRM desde el primer día.',
+      'We design and build fast, mobile-first websites structured around your services, service areas and the way your customers decide — with every quote request sent straight to your phone.',
+      'Diseñamos y construimos sitios rápidos y pensados para móviles, organizados según tus servicios, zonas y la forma en que deciden tus clientes, con cada cotización directo a tu teléfono.',
     ),
     visual: 'website',
     benefits: [
       { title: l('Built to convert', 'Hecho para convertir'), description: l('Clear calls to action, quote forms and click-to-call on every page.', 'Llamadas a la acción claras, cotizaciones y clic para llamar en cada página.') },
       { title: l('Industry-ready structure', 'Estructura por industria'), description: l('Page layouts designed for how your industry sells.', 'Diseños de página pensados para cómo vende tu industria.') },
-      { title: l('Connected by default', 'Conectado por defecto'), description: l('Every lead flows straight into Webstar CRM.', 'Cada contacto llega directo a Webstar CRM.') },
+      { title: l('Connected by default', 'Conectado por defecto'), description: l('Every quote request lands in your lead inbox and on your phone.', 'Cada cotización llega a tu bandeja de contactos y a tu teléfono.') },
     ],
     problems: [
       { title: l('Outdated design', 'Diseño anticuado'), description: l('An old site makes a great business look unreliable.', 'Un sitio viejo hace que un gran negocio parezca poco confiable.') },
@@ -55,7 +55,7 @@ export const services: Service[] = [
     features: [
       { icon: 'template', title: l('Custom design', 'Diseño a medida'), description: l('Branded layouts, not generic templates.', 'Diseños con tu marca, no plantillas genéricas.') },
       { icon: 'gauge', title: l('Fast & mobile-first', 'Rápido y móvil primero'), description: l('Optimized for speed and every screen size.', 'Optimizado para velocidad y cualquier pantalla.') },
-      { icon: 'search', title: l('Search-ready pages', 'Páginas listas para búsqueda'), description: l('Semantic structure, metadata and service-area pages.', 'Estructura semántica, metadatos y páginas por zona.') },
+      { icon: 'search', title: l('Search-ready pages', 'Páginas listas para búsqueda'), description: l('Clear pages for each service and town, in words customers actually search.', 'Páginas claras por servicio y ciudad, con las palabras que buscan tus clientes.') },
       { icon: 'languages', title: l('Multilingual options', 'Opciones multilingües'), description: l('English and Spanish versions from one system.', 'Versiones en inglés y español desde un solo sistema.') },
     ],
     industries: ['hvac', 'plumbing', 'roofing', 'dental', 'legal', 'restaurants'],
@@ -81,7 +81,7 @@ export const services: Service[] = [
     benefits: [
       { title: l('Careful migration', 'Migración cuidadosa'), description: l('We map existing pages and URLs so nothing important is lost.', 'Mapeamos páginas y URLs existentes para no perder nada importante.') },
       { title: l('Modern experience', 'Experiencia moderna'), description: l('A faster, clearer site that works on every device.', 'Un sitio más rápido y claro que funciona en todo dispositivo.') },
-      { title: l('New capabilities', 'Nuevas capacidades'), description: l('Add CRM, campaigns and analytics during the rebuild.', 'Agrega CRM, campañas y analítica durante la reconstrucción.') },
+      { title: l('New capabilities', 'Nuevas capacidades'), description: l('Add a lead inbox, follow-ups and simple reports during the rebuild.', 'Agrega bandeja de contactos, seguimientos e informes simples.') },
     ],
     problems: [
       { title: l('Slow and fragile', 'Lento y frágil'), description: l('Old plugins and themes break and slow everything down.', 'Plugins y temas viejos fallan y lo hacen todo lento.') },
@@ -92,7 +92,7 @@ export const services: Service[] = [
       { icon: 'search', title: l('Site audit', 'Auditoría del sitio'), description: l('Review of content, structure and performance.', 'Revisión de contenido, estructura y rendimiento.') },
       { icon: 'workflow', title: l('Redirect mapping', 'Mapeo de redirecciones'), description: l('Old URLs redirect to their new home.', 'Las URLs antiguas redirigen a su nueva ubicación.') },
       { icon: 'template', title: l('Refreshed design', 'Diseño renovado'), description: l('Modern design aligned with your brand.', 'Diseño moderno alineado con tu marca.') },
-      { icon: 'users', title: l('CRM connection', 'Conexión al CRM'), description: l('Forms now feed your pipeline automatically.', 'Los formularios alimentan tu embudo automáticamente.') },
+      { icon: 'users', title: l('Quote requests to your phone', 'Cotizaciones a tu teléfono'), description: l('Forms now send every request straight to your phone.', 'Los formularios envían cada solicitud directo a tu teléfono.') },
     ],
     industries: ['remodeling', 'real-estate', 'financial-services', 'med-spas'],
     relatedServices: ['website-design', 'analytics', 'maintenance'],
@@ -105,35 +105,35 @@ export const services: Service[] = [
     slug: 'crm',
     icon: 'users',
     enabled: true,
-    name: l('CRM', 'CRM'),
-    shortDescription: l('Built-in CRM to manage leads, customers and follow-ups.', 'CRM integrado para gestionar contactos, clientes y seguimientos.'),
-    eyebrow: l('Webstar CRM', 'Webstar CRM'),
-    heroTitle: l('The CRM that comes with your website.', 'El CRM que viene con tu sitio web.'),
+    name: l('Never Lose a Lead', 'No Pierdas Clientes'),
+    shortDescription: l('One simple list for quote requests, customers and follow-ups — on your phone.', 'Una lista simple de cotizaciones, clientes y seguimientos, en tu teléfono.'),
+    eyebrow: l('Lead inbox', 'Bandeja de contactos'),
+    heroTitle: l('Every customer, in one simple list.', 'Cada cliente, en una lista simple.'),
     heroDescription: l(
-      'Manage leads, customers, pipelines, campaigns and conversations in one place — connected directly to your Webstar website.',
-      'Gestiona contactos, clientes, embudos, campañas y conversaciones en un solo lugar, conectado directamente a tu sitio Webstar.',
+      'Quote requests, customers, jobs and messages in one simple list — connected to your Webstar website, on your phone.',
+      'Cotizaciones, clientes, trabajos y mensajes en una lista simple, conectado a tu sitio Webstar, en tu teléfono.',
     ),
     visual: 'crm',
     benefits: [
-      { title: l('No setup headaches', 'Sin complicaciones'), description: l('Your website and CRM are connected from launch.', 'Tu sitio y CRM están conectados desde el lanzamiento.') },
+      { title: l('No setup headaches', 'Sin complicaciones'), description: l('Your website and lead inbox work together from launch.', 'Tu sitio y tu bandeja de contactos trabajan juntos desde el lanzamiento.') },
       { title: l('See every lead', 'Ve cada contacto'), description: l('Know where leads come from and what happened next.', 'Sabe de dónde vienen y qué pasó después.') },
       { title: l('Follow up faster', 'Responde más rápido'), description: l('Reminders and messaging keep your team on track.', 'Recordatorios y mensajes mantienen a tu equipo al día.') },
     ],
     problems: [
       { title: l('Spreadsheets and sticky notes', 'Hojas de cálculo y notas'), description: l('Customer info scattered across tools and people.', 'Información de clientes dispersa entre herramientas y personas.') },
       { title: l('Missed follow-ups', 'Seguimientos olvidados'), description: l('Leads go cold because no one knew to call back.', 'Los contactos se enfrían porque nadie devolvió la llamada.') },
-      { title: l('Complex CRMs', 'CRMs complejos'), description: l('Enterprise tools are expensive and hard to adopt.', 'Las herramientas empresariales son caras y difíciles de adoptar.') },
+      { title: l('Complicated software', 'Software complicado'), description: l('Enterprise tools are expensive and hard to adopt.', 'Las herramientas empresariales son caras y difíciles de adoptar.') },
     ],
     features: [
       { icon: 'contact', title: l('Contacts & history', 'Contactos e historial'), description: l('A timeline of every interaction.', 'Una línea de tiempo de cada interacción.') },
-      { icon: 'kanban', title: l('Pipelines & deals', 'Embudos y negocios'), description: l('Visual stages from new lead to won.', 'Etapas visuales de nuevo contacto a cerrado.') },
+      { icon: 'kanban', title: l('Jobs in progress', 'Trabajos en curso'), description: l('New, quoted, booked, done — see every job at a glance.', 'Nuevo, cotizado, agendado, listo: cada trabajo de un vistazo.') },
       { icon: 'message', title: l('SMS & email', 'SMS y correo'), description: l('Message customers from one inbox.', 'Escribe a clientes desde una sola bandeja.') },
       { icon: 'calendar', title: l('Appointments', 'Citas'), description: l('Track booked jobs and consultations.', 'Sigue trabajos y consultas agendadas.') },
     ],
     industries: ['hvac', 'med-spas', 'real-estate', 'legal', 'dental', 'automotive'],
     relatedServices: ['lead-capture', 'campaigns', 'analytics'],
     faq: [
-      { question: l('Is the CRM included in every plan?', '¿El CRM está en todos los planes?'), answer: l('Core CRM access is included in every plan. Advanced features vary by plan.', 'El acceso base está incluido en todos los planes. Las funciones avanzadas varían según el plan.') },
+      { question: l('Is the lead inbox included in every plan?', '¿La bandeja de contactos está en todos los planes?'), answer: l('The lead inbox is included in every plan. Extra follow-up tools vary by plan.', 'La bandeja está incluida en todos los planes. Las herramientas extra varían según el plan.') },
       { question: l('Can I import existing contacts?', '¿Puedo importar mis contactos?'), answer: l('Yes. We help import contacts from spreadsheets and common tools during onboarding.', 'Sí. Te ayudamos a importar contactos desde hojas de cálculo y herramientas comunes.') },
     ],
   },
@@ -146,8 +146,8 @@ export const services: Service[] = [
     eyebrow: l('Lead capture', 'Captación de clientes'),
     heroTitle: l('Turn visitors into conversations.', 'Convierte visitantes en conversaciones.'),
     heroDescription: l(
-      'Quote forms, booking requests and click-to-call placed where visitors are ready to act — with every submission routed to your CRM.',
-      'Formularios de cotización, solicitudes de reserva y clic para llamar donde el visitante está listo para actuar, con cada envío directo a tu CRM.',
+      'Quote forms, booking requests and click-to-call placed where visitors are ready to act — with every request sent straight to your phone.',
+      'Formularios de cotización, solicitudes de reserva y clic para llamar donde el visitante está listo para actuar, con cada solicitud directo a tu teléfono.',
     ),
     visual: 'crm',
     benefits: [
@@ -182,8 +182,8 @@ export const services: Service[] = [
     eyebrow: l('Campaigns', 'Campañas'),
     heroTitle: l('Stay top of mind with the customers you already have.', 'Mantente presente con los clientes que ya tienes.'),
     heroDescription: l(
-      'Send seasonal promotions, reminders and follow-ups by SMS and email — using the customer data already in your CRM.',
-      'Envía promociones de temporada, recordatorios y seguimientos por SMS y correo, usando los datos que ya están en tu CRM.',
+      'Send seasonal promotions, reminders and follow-ups by SMS and email — using the customer list you already have with us.',
+      'Envía promociones de temporada, recordatorios y seguimientos por SMS y correo, usando tu lista de clientes con nosotros.',
     ),
     visual: 'campaigns',
     benefits: [
@@ -218,13 +218,13 @@ export const services: Service[] = [
     eyebrow: l('Managed hosting', 'Hosting gestionado'),
     heroTitle: l('Hosting you never have to think about.', 'Hosting en el que nunca tendrás que pensar.'),
     heroDescription: l(
-      'Your Webstar website runs on managed infrastructure with SSL, a global CDN, backups and monitoring handled for you.',
-      'Tu sitio Webstar funciona en infraestructura gestionada con SSL, CDN global, respaldos y monitoreo a cargo nuestro.',
+      'Your Webstar website runs on secure, fast hosting with backups and monitoring handled for you — the padlock in the browser, always on.',
+      'Tu sitio Webstar funciona en hosting seguro y rápido con respaldos y monitoreo por nosotros.',
     ),
     visual: 'infrastructure',
     benefits: [
       { title: l('Fast everywhere', 'Rápido en todas partes'), description: l('Content served from a global edge network.', 'Contenido servido desde una red global.') },
-      { title: l('Secure by default', 'Seguro por defecto'), description: l('SSL certificates and security updates included.', 'Certificados SSL y actualizaciones de seguridad incluidos.') },
+      { title: l('Secure by default', 'Seguro por defecto'), description: l('The browser padlock and security updates, included.', 'El candado del navegador y actualizaciones de seguridad incluidos.') },
       { title: l('Fully managed', 'Totalmente gestionado'), description: l('No servers, plugins or updates to manage.', 'Sin servidores, plugins ni actualizaciones que gestionar.') },
     ],
     problems: [
@@ -233,8 +233,8 @@ export const services: Service[] = [
       { title: l('Who do I call?', '¿A quién llamo?'), description: l('Hosting support that does not know your site.', 'Soporte de hosting que no conoce tu sitio.') },
     ],
     features: [
-      { icon: 'lock', title: l('SSL included', 'SSL incluido'), description: l('HTTPS on every page.', 'HTTPS en cada página.') },
-      { icon: 'globe', title: l('Global CDN', 'CDN global'), description: l('Fast loading for visitors everywhere.', 'Carga rápida para visitantes en todo lugar.') },
+      { icon: 'lock', title: l('Secure padlock included', 'Candado de seguridad incluido'), description: l('The padlock in the browser, on every page.', 'El candado del navegador en cada página.') },
+      { icon: 'globe', title: l('Fast everywhere', 'Rápido en todas partes'), description: l('Fast loading for visitors everywhere.', 'Carga rápida para visitantes en todo lugar.') },
       { icon: 'backup', title: l('Backups', 'Respaldos'), description: l('Regular backups of your site.', 'Respaldos regulares de tu sitio.') },
       { icon: 'activity', title: l('Monitoring', 'Monitoreo'), description: l('We watch availability so you do not have to.', 'Vigilamos la disponibilidad por ti.') },
     ],
@@ -271,7 +271,7 @@ export const services: Service[] = [
     features: [
       { icon: 'search', title: l('Registration', 'Registro'), description: l('Find and register the right domain.', 'Encuentra y registra el dominio correcto.') },
       { icon: 'refresh', title: l('Transfers', 'Transferencias'), description: l('Move existing domains under one roof.', 'Reúne tus dominios en un solo lugar.') },
-      { icon: 'network', title: l('DNS management', 'Gestión de DNS'), description: l('Records for website, email and verification.', 'Registros para sitio, correo y verificación.') },
+      { icon: 'network', title: l('Domain settings handled', 'Ajustes de dominio resueltos'), description: l('We point your domain at your website and email for you.', 'Conectamos tu dominio con tu sitio y correo por ti.') },
       { icon: 'mail', title: l('Business email', 'Correo empresarial'), description: l('Professional email at your domain.', 'Correo profesional con tu dominio.') },
     ],
     industries: ['general-contractors', 'home-builders', 'interior-design', 'painting'],
@@ -305,8 +305,8 @@ export const services: Service[] = [
       { title: l('Vanity metrics', 'Métricas de vanidad'), description: l('Page views without lead context.', 'Visitas sin contexto de contactos.') },
     ],
     features: [
-      { icon: 'dashboard', title: l('Growth dashboard', 'Panel de crecimiento'), description: l('Traffic, leads and conversions in one view.', 'Tráfico, contactos y conversiones en una vista.') },
-      { icon: 'target', title: l('Lead attribution', 'Atribución de contactos'), description: l('See which pages and campaigns perform.', 'Ve qué páginas y campañas rinden.') },
+      { icon: 'dashboard', title: l('Simple monthly report', 'Informe mensual simple'), description: l('Calls, quote requests and customers in one view.', 'Llamadas, cotizaciones y clientes en una vista.') },
+      { icon: 'target', title: l('Where customers came from', 'De dónde vienen tus clientes'), description: l('See which pages and campaigns perform.', 'Ve qué páginas y campañas rinden.') },
       { icon: 'trending', title: l('Trends', 'Tendencias'), description: l('Compare periods and spot changes.', 'Compara periodos y detecta cambios.') },
       { icon: 'file', title: l('Reports', 'Informes'), description: l('Scheduled summaries for your team.', 'Resúmenes programados para tu equipo.') },
     ],
@@ -368,7 +368,7 @@ export const services: Service[] = [
     visual: 'website',
     benefits: [
       { title: l('New revenue', 'Nuevos ingresos'), description: l('Sell products and packages around the clock.', 'Vende productos y paquetes a toda hora.') },
-      { title: l('Connected customers', 'Clientes conectados'), description: l('Orders tied to CRM customer history.', 'Pedidos vinculados al historial del CRM.') },
+      { title: l('Connected customers', 'Clientes conectados'), description: l('Orders tied to each customer record.', 'Pedidos vinculados a cada cliente.') },
       { title: l('Right-sized', 'A la medida'), description: l('Built for local businesses, not mega-retailers.', 'Hecho para negocios locales, no para grandes minoristas.') },
     ],
     problems: [
@@ -378,9 +378,9 @@ export const services: Service[] = [
     ],
     features: [
       { icon: 'box', title: l('Product catalog', 'Catálogo de productos'), description: l('Products, variants and inventory.', 'Productos, variantes e inventario.') },
-      { icon: 'card', title: l('Checkout', 'Pago'), description: l('A secure, provider-agnostic checkout flow.', 'Un flujo de pago seguro e independiente del proveedor.') },
+      { icon: 'card', title: l('Checkout', 'Pago'), description: l('A secure checkout customers trust, paid by card.', 'Un pago seguro con tarjeta en el que tus clientes confían.') },
       { icon: 'sparkles', title: l('Gift cards & packages', 'Tarjetas y paquetes'), description: l('Sell bundles and prepaid services.', 'Vende paquetes y servicios prepagados.') },
-      { icon: 'users', title: l('Customer records', 'Registros de clientes'), description: l('Orders synced to CRM.', 'Pedidos sincronizados con el CRM.') },
+      { icon: 'users', title: l('Customer records', 'Registros de clientes'), description: l('Orders saved with each customer.', 'Pedidos guardados con cada cliente.') },
     ],
     industries: ['restaurants', 'med-spas', 'automotive', 'interior-design'],
     relatedServices: ['website-design', 'campaigns', 'analytics'],
@@ -398,8 +398,8 @@ export const services: Service[] = [
     eyebrow: l('Landing pages', 'Páginas de aterrizaje'),
     heroTitle: l('One offer. One page. One clear action.', 'Una oferta. Una página. Una acción clara.'),
     heroDescription: l(
-      'High-focus landing pages for promotions, seasonal campaigns and paid ads — tracked end to end in your CRM.',
-      'Páginas de alto enfoque para promociones, campañas de temporada y anuncios, con seguimiento completo en tu CRM.',
+      'High-focus landing pages for promotions, seasonal campaigns and paid ads — saved in your lead inbox so you see what worked.',
+      'Páginas de alto enfoque para promociones, campañas de temporada y anuncios, guardado en tu bandeja para ver qué funcionó.',
     ),
     visual: 'website',
     benefits: [
@@ -415,7 +415,7 @@ export const services: Service[] = [
     features: [
       { icon: 'template', title: l('Campaign layouts', 'Diseños de campaña'), description: l('Proven structures for offers.', 'Estructuras probadas para ofertas.') },
       { icon: 'file', title: l('Embedded forms', 'Formularios integrados'), description: l('Capture leads right on the page.', 'Capta contactos en la misma página.') },
-      { icon: 'target', title: l('Campaign tracking', 'Seguimiento de campañas'), description: l('Source and UTM data saved to CRM.', 'Origen y UTM guardados en el CRM.') },
+      { icon: 'target', title: l('Campaign tracking', 'Seguimiento de campañas'), description: l('See which ad or post brought each customer.', 'Ve qué anuncio o publicación trajo cada cliente.') },
       { icon: 'languages', title: l('Localized versions', 'Versiones localizadas'), description: l('English and Spanish variants.', 'Variantes en inglés y español.') },
     ],
     industries: ['roofing', 'hvac', 'home-builders', 'real-estate'],
@@ -465,7 +465,7 @@ export const services: Service[] = [
     heroDescription: l('Most businesses pay monthly for a scheduling tool. Webstar includes ours free with every website plan: connect TikTok, Instagram, Facebook and YouTube, plan your week in one calendar, approve every post.', 'La mayoría paga cada mes por un programador. Webstar incluye el nuestro gratis en todo plan: conecta TikTok, Instagram, Facebook y YouTube, planifica tu semana en un calendario y aprueba cada publicación.'),
     visual: 'campaigns',
     benefits: [
-      { title: l('No extra monthly bill', 'Sin factura extra'), description: l('A paid SaaS elsewhere, included free with your website.', 'Un SaaS pagado en otros lados, gratis con tu sitio.') },
+      { title: l('No extra monthly bill', 'Sin factura extra'), description: l('A tool other businesses pay for monthly, included free with your website.', 'Una herramienta que otros pagan cada mes, gratis con tu sitio.') },
       { title: l('One calendar', 'Un calendario'), description: l('See your whole week and spot empty days at a glance.', 'Ve tu semana y detecta días vacíos de un vistazo.') },
       { title: l('You approve everything', 'Tú apruebas todo'), description: l('Nothing posts without your yes. Final say is always yours.', 'Nada se publica sin tu sí. La última palabra es tuya.') },
     ],
