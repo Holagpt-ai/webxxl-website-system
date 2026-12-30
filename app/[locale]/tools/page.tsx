@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { l } from '@/content/types'
 import type { IconName } from '@/lib/icons'
 import { getPageContext, resolveLocale } from '@/lib/i18n/server'
@@ -19,9 +20,10 @@ const copy = {
   ),
 }
 
-const tools: { icon: IconName; href: string; title: Localized; body: Localized }[] = [
+const tools: { icon: IconName; href: string; image: string; title: Localized; body: Localized }[] = [
   {
     icon: 'layers',
+    image: '/images/showcase/plumbing-hero.png',
     href: '/#examples',
     title: l('Website examples', 'Ejemplos de sitios web'),
     body: l(
@@ -31,6 +33,7 @@ const tools: { icon: IconName; href: string; title: Localized; body: Localized }
   },
   {
     icon: 'card',
+    image: '/images/about/workspace.png',
     href: '/#pricing',
     title: l('Plan and price comparison', 'Comparación de planes y precios'),
     body: l(
@@ -40,6 +43,7 @@ const tools: { icon: IconName; href: string; title: Localized; body: Localized }
   },
   {
     icon: 'file',
+    image: '/images/demo-shots/restaurant.jpg',
     href: '/blog',
     title: l('Guides and checklists', 'Guías y listas de verificación'),
     body: l(
@@ -49,11 +53,32 @@ const tools: { icon: IconName; href: string; title: Localized; body: Localized }
   },
   {
     icon: 'lifebuoy',
+    image: '/images/demo-shots/lawfirm.jpg',
     href: '/support',
     title: l('Help center', 'Centro de ayuda'),
     body: l(
       'Answers on domains, email, edits and everything after launch.',
       'Respuestas sobre dominios, correo, cambios y todo lo que sigue después del lanzamiento.',
+    ),
+  },
+  {
+    icon: 'calendar',
+    image: '/images/demo-shots/dentist.jpg',
+    href: '/solutions/social-scheduler',
+    title: l('Free social media scheduler', 'Programador de redes sociales gratis'),
+    body: l(
+      'Included with every plan. Plan TikTok, Instagram, Facebook and YouTube on one calendar — you approve every post.',
+      'Incluido en todos los planes. Planifica TikTok, Instagram, Facebook y YouTube en un calendario: tú apruebas cada publicación.',
+    ),
+  },
+  {
+    icon: 'search',
+    image: '/images/demo-shots/plumbing.jpg',
+    href: '/solutions/local-seo',
+    title: l('Get found on Google checklist', 'Lista para aparecer en Google'),
+    body: l(
+      'What your Google profile, reviews and service pages need so nearby customers find and call you.',
+      'Lo que necesitan tu perfil de Google, tus reseñas y tus páginas para que clientes cercanos te encuentren y te llamen.',
     ),
   },
 ]
@@ -84,12 +109,17 @@ export default async function ToolsPage({ params }: Props) {
               <LocaleLink
                 locale={locale}
                 href={tool.href}
-                className="flex h-full items-start gap-4 rounded-2xl border bg-card p-6 transition-colors hover:border-primary"
+                className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary"
               >
+                <span className="relative block aspect-video w-full">
+                  <Image src={tool.image} alt="" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
+                </span>
+                <span className="flex items-start gap-4 p-6">
                 <IconTile name={tool.icon} />
                 <span className="flex flex-col gap-1">
                   <span className="text-lg font-semibold text-foreground">{t(tool.title, locale)}</span>
                   <span className="text-pretty leading-relaxed text-muted-foreground">{t(tool.body, locale)}</span>
+                </span>
                 </span>
               </LocaleLink>
             </li>
