@@ -14,6 +14,13 @@ import { routes } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 import { Icon, IconTile, LocaleLink } from '@/components/site/primitives'
 
+const POST_COVERS: Record<string, string> = {
+  'what-a-local-business-website-needs': '/images/showcase/plumbing-hero.png',
+  'speed-to-lead': '/images/about/workspace.png',
+  'seasonal-campaigns': '/images/demo-shots/restaurant.jpg',
+  'domains-explained': '/images/demo-shots/lawfirm.jpg',
+}
+
 const cardBase = 'group relative flex flex-col rounded-2xl border bg-card shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevated'
 
 export function ServiceCard({ service, locale, compact = false }: { service: Service; locale: Locale; compact?: boolean }) {
@@ -117,7 +124,17 @@ export function PostCard({ post, locale }: { post: BlogPost; locale: Locale }) {
   const dict = getDictionary(locale)
   const category = getCategory(post.category)
   return (
-    <LocaleLink locale={locale} href={routes.post(post.slug)} className={cn(cardBase, 'gap-4 p-6')}>
+    <LocaleLink locale={locale} href={routes.post(post.slug)} className={cn(cardBase, 'overflow-hidden')}>
+      <span className="relative block aspect-video w-full">
+        <Image
+          src={POST_COVERS[post.slug] ?? '/images/about/workspace.png'}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+          className="object-cover"
+        />
+      </span>
+      <span className="flex flex-1 flex-col gap-4 p-6">
       <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
         {category ? t(category.name, locale) : null}
         {post.isSample && <span className="rounded-full bg-muted px-2 py-0.5 normal-case tracking-normal text-muted-foreground">{dict.common.sampleContent}</span>}
@@ -131,6 +148,7 @@ export function PostCard({ post, locale }: { post: BlogPost; locale: Locale }) {
           <Clock className="size-3.5" aria-hidden="true" />
           {post.readingMinutes} {dict.common.minRead}
         </span>
+      </span>
       </span>
     </LocaleLink>
   )

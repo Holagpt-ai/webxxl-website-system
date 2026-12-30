@@ -26,23 +26,24 @@ export const supportCategories: SupportCategory[] = [
     title: l('Websites', 'Sitios web'),
     description: l('Content changes, pages and design.', 'Cambios de contenido, páginas y diseño.'),
     faq: [
-      { question: l('How do I request a change?', '¿Cómo pido un cambio?'), answer: l('Contact your project lead. Change requests will move into the client portal once available.', 'Contacta a tu líder de proyecto. Las solicitudes pasarán al portal de clientes cuando esté disponible.') },
+      { question: l('How do I request a change?', '¿Cómo pido un cambio?'), answer: l('Message us what to change — new hours, photo, price or section. Edits are included every month (2, 4 or 8 by plan) and we reply within one business day.', 'Escríbenos qué cambiar: horario, foto, precio o sección. Los cambios están incluidos cada mes (2, 4 u 8 según el plan) y respondemos en un día hábil.') },
     ],
   },
   {
     slug: 'crm', icon: 'users',
-    title: l('CRM', 'CRM'),
-    description: l('Contacts, pipelines and campaigns.', 'Contactos, embudos y campañas.'),
+    title: l('Quote requests & scheduler', 'Cotizaciones y programador'),
+    description: l('Your lead inbox, follow-ups and free social scheduler.', 'Tu bandeja de clientes, seguimientos y programador social gratis.'),
     faq: [
-      { question: l('How do I access the CRM?', '¿Cómo accedo al CRM?'), answer: l('Access details are provided during onboarding.', 'Los datos de acceso se entregan durante la incorporación.') },
+      { question: l('Where do quote requests go?', '¿A dónde llegan las cotizaciones?'), answer: l('Straight to your lead inbox and email, so you can reply fast from your phone.', 'Directo a tu bandeja de clientes y a tu correo, para responder rápido desde tu teléfono.') },
+      { question: l('How does the free scheduler work?', '¿Cómo funciona el programador gratis?'), answer: l('Connect TikTok, Instagram, Facebook and YouTube in your portal, plan posts on one calendar and approve them. Nothing posts without your yes.', 'Conecta TikTok, Instagram, Facebook y YouTube en tu portal, planifica en un calendario y aprueba. Nada se publica sin tu sí.') },
     ],
   },
   {
     slug: 'hosting', icon: 'server',
     title: l('Hosting', 'Hosting'),
-    description: l('Performance, SSL and uptime.', 'Rendimiento, SSL y disponibilidad.'),
+    description: l('Speed, the secure padlock and staying online.', 'Velocidad, el candado de seguridad y estar siempre en línea.'),
     faq: [
-      { question: l('Is SSL included?', '¿El SSL está incluido?'), answer: l('Yes. Every Webstar-hosted site uses HTTPS.', 'Sí. Todo sitio alojado por Webstar usa HTTPS.') },
+      { question: l('Is the secure padlock included?', '¿El candado de seguridad está incluido?'), answer: l('Yes — hosting and the browser padlock are included in every plan.', 'Sí: el hosting y el candado del navegador están incluidos en todos los planes.') },
     ],
   },
   {
@@ -58,7 +59,7 @@ export const supportCategories: SupportCategory[] = [
     title: l('Billing', 'Facturación'),
     description: l('Plans, invoices and payments.', 'Planes, facturas y pagos.'),
     faq: [
-      { question: l('How will I be billed?', '¿Cómo se me facturará?'), answer: l('Billing details are confirmed in your agreement. Online billing management is coming to the client portal.', 'Los detalles se confirman en tu acuerdo. La gestión de facturación llegará al portal de clientes.') },
+      { question: l('How will I be billed?', '¿Cómo se me facturará?'), answer: l('Monthly plans are billed each month; annual plans save 2 months and waive the $50 setup. No long-term contract — cancel anytime and you will not be billed again.', 'Los planes mensuales se cobran cada mes; el anual ahorra 2 meses y exime la tarifa inicial de $50. Sin contrato a largo plazo: cancela cuando quieras y no se te cobrará de nuevo.') },
     ],
   },
   {
