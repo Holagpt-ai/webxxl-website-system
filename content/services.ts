@@ -2,7 +2,7 @@ import type { IconName } from '@/lib/icons'
 import type { Localized } from '@/lib/i18n/localize'
 import { l, type ContentItem, type FaqItem, type FeatureItem } from './types'
 
-export type ServiceVisual = 'website' | 'crm' | 'campaigns' | 'analytics' | 'infrastructure'
+export type ServiceVisual = 'website' | 'crm' | 'campaigns' | 'analytics' | 'infrastructure' | 'store'
 
 export type Service = {
   slug: string
@@ -365,7 +365,7 @@ export const services: Service[] = [
       'Product catalogs, gift cards, packages and service deposits — built into your Webstar website and connected to your customer records.',
       'Catálogos, tarjetas de regalo, paquetes y depósitos por servicios, integrados en tu sitio Webstar y conectados a tus clientes.',
     ),
-    visual: 'website',
+    visual: 'store',
     benefits: [
       { title: l('New revenue', 'Nuevos ingresos'), description: l('Sell products and packages around the clock.', 'Vende productos y paquetes a toda hora.') },
       { title: l('Connected customers', 'Clientes conectados'), description: l('Orders tied to each customer record.', 'Pedidos vinculados a cada cliente.') },

@@ -8,14 +8,14 @@ const defaults = {
     eyebrow: 'Ready to grow?',
     title: "Let's build a website that works as hard as you do.",
     description:
-      'Book a free strategy call and we will show you how Webstar can help you get more leads, more customers and more growth — with a website and CRM built for your industry.',
+      'Book a free strategy call and we will show you how Webstar can help you get more quote requests, more customers and more growth — with a website, lead inbox and free social scheduler built for your industry.',
     note: 'No pressure. Just a conversation about your goals.',
   },
   es: {
     eyebrow: '¿Listo para crecer?',
     title: 'Construyamos un sitio web que trabaje tanto como tú.',
     description:
-      'Agenda una llamada estratégica gratuita y te mostraremos cómo Webstar puede ayudarte a conseguir más leads, más clientes y más crecimiento — con un sitio web y CRM hechos para tu industria.',
+      'Agenda una llamada estratégica gratuita y te mostraremos cómo Webstar puede ayudarte a conseguir más cotizaciones, más clientes y más crecimiento — con un sitio web y bandeja de clientes hechos para tu industria.',
     note: 'Sin presión. Solo una conversación sobre tus metas.',
   },
 }

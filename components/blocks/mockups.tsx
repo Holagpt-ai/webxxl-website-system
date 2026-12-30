@@ -130,11 +130,11 @@ export function CrmSummaryMockup({ locale, className }: { locale: Locale; classN
     { name: 'Emily Carter', note: L('Phone call · 1h ago', 'Llamada · hace 1h'), letter: 'E', tone: 'violet' as const },
   ]
   return (
-    <Frame className={className} label={t(L('Webstar CRM dashboard preview', 'Vista previa del panel de Webstar CRM'), locale)}>
+    <Frame className={className} label={t(L('Webstar lead inbox preview', 'Vista previa de la bandeja de clientes de Webstar'), locale)}>
       <div className="flex">
         <div className="hidden w-24 shrink-0 flex-col gap-0.5 border-r p-2 sm:flex">
           <p className="mb-2 px-1 text-[10px] font-extrabold">
-            {BRAND.name} CRM
+            {BRAND.name}
           </p>
           {crmNav.map((item, i) => (
             <span key={item.label.en} className={cn('flex items-center gap-1.5 rounded px-1.5 py-1 text-[8px] font-medium', i === 0 ? 'bg-secondary text-primary' : 'text-muted-foreground')}>
@@ -152,12 +152,12 @@ export function CrmSummaryMockup({ locale, className }: { locale: Locale; classN
             <div className="rounded-lg border p-2">
               <p className="text-sm font-bold">248</p>
               <p className="text-[8px] text-muted-foreground">{t(L('Total leads', 'Leads totales'), locale)}</p>
-              <p className="mt-1 text-[9px] font-semibold text-success">+12%</p>
+              <p className="mt-1 text-[9px] font-semibold text-success">{t(L('Quote requests', 'Cotizaciones'), locale)}</p>
             </div>
             <div className="rounded-lg border p-2">
               <p className="text-sm font-bold">63</p>
               <p className="text-[8px] text-muted-foreground">{t(L('Appointments', 'Citas'), locale)}</p>
-              <p className="mt-1 text-[9px] font-semibold text-success">+28%</p>
+              <p className="mt-1 text-[9px] font-semibold text-success">{t(L('Booked online', 'Reservadas en línea'), locale)}</p>
             </div>
           </div>
           <Sparkline className="text-primary" />
@@ -193,7 +193,7 @@ export function CrmContactsMockup({ locale, className }: { locale: Locale; class
     slate: 'bg-success/15 text-success',
   }
   return (
-    <Frame className={className} label={t(L('Webstar CRM contacts view', 'Vista de contactos de Webstar CRM'), locale)}>
+    <Frame className={className} label={t(L('Webstar lead inbox contacts view', 'Vista de contactos de la bandeja de clientes de Webstar'), locale)}>
       <div className="flex items-center justify-between border-b px-4 py-3">
         <span className="text-sm font-extrabold">
           Web<span className="text-primary">star</span>
@@ -287,7 +287,7 @@ export function CampaignMockup({ locale, className }: { locale: Locale; classNam
           ))}
         </div>
       </Frame>
-      <Frame label={t(L('Recent CRM activity', 'Actividad reciente del CRM'), locale)} className="p-4">
+      <Frame label={t(L('Recent customer activity', 'Actividad reciente de clientes'), locale)} className="p-4">
         <p className="text-xs font-semibold">{t(L('Recent activity', 'Actividad reciente'), locale)}</p>
         <ul className="mt-3 flex flex-col gap-3">
           {activity.map((a) => (
@@ -402,6 +402,18 @@ export function ServiceVisualMockup({ visual, locale, className }: { visual: Ser
   switch (visual) {
     case 'crm':
       return <CrmContactsMockup locale={locale} className={className} />
+    case 'store':
+      return (
+        <Frame className={className} label={t(L('Example online store for a local shop', 'Tienda en línea de ejemplo para un negocio local'), locale)}>
+          <div className="relative aspect-[4/3]">
+            <Image src="/images/demo-shots/boutique.jpg" alt={t(L('Local shop selling products online', 'Negocio local vendiendo productos en línea'), locale)} fill sizes="(max-width:1024px) 100vw,50vw" className="object-cover" />
+            <div className="absolute bottom-4 left-4 rounded-2xl bg-background/95 px-4 py-3 shadow">
+              <p className="text-sm font-extrabold">{t(L('Sell and take bookings', 'Vende y recibe reservas'), locale)}</p>
+              <p className="text-xs text-muted-foreground">{t(L('Products, gift cards and appointments — paid by card.', 'Productos, tarjetas de regalo y citas, pagados con tarjeta.'), locale)}</p>
+            </div>
+          </div>
+        </Frame>
+      )
     case 'campaigns':
       return <CampaignMockup locale={locale} className={className} />
     case 'analytics':
