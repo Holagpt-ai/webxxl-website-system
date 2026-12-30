@@ -9,9 +9,9 @@ export type NavLink = { label: Localized; href: string; note?: Localized; filter
 
 export const navServices: NavLink[] = [
   { label: l('Done-for-you websites', 'Sitios web hechos por nosotros'), note: l('Live in 5 days', 'En línea en 5 días'), href: '/solutions/website-design' },
-  { label: l('Get found on Google', 'Aparece en Google'), note: l('Show up on Google Maps', 'Sal en Google Maps'), href: '/#benefits' },
+  { label: l('Get found on Google', 'Aparece en Google'), note: l('Show up on Google Maps', 'Sal en Google Maps'), href: '/solutions/local-seo' },
   { label: l('Never lose a lead', 'No pierdas ningún cliente'), note: l('Quote requests sent to your phone', 'Solicitudes de cotización directo a tu teléfono'), href: '/solutions/lead-capture' },
-  { label: l('Social media done for you', 'Redes sociales hechas por nosotros'), note: l('Posts handled for you', 'Nos encargamos de tus publicaciones'), href: '/solutions/campaigns' },
+  { label: l('Social media done for you', 'Redes sociales hechas por nosotros'), note: l('Posts handled for you', 'Nos encargamos de tus publicaciones'), href: '/solutions/social-scheduler' },
   { label: l('Sell and take bookings', 'Vende y recibe reservas'), note: l('Online store and appointments', 'Tienda en línea y citas'), href: '/solutions/ecommerce' },
 ]
 
