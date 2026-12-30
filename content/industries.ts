@@ -53,7 +53,7 @@ export const industries: Industry[] = [
   {
     slug: 'plumbing', icon: 'droplet', group: 'home', enabled: true, featured: true,
     name: l('Plumbing', 'Plomería'), inlineName: l('plumbing', 'plomería'), tagline: l('Residential & commercial', 'Residencial y comercial'),
-    heroDescription: l('Be the plumber customers call first with click-to-call, clear services and a CRM that never lets an emergency lead slip.', 'Sé el plomero al que llaman primero con clic para llamar, servicios claros y un CRM que no deja escapar ninguna urgencia.'),
+    heroDescription: l('Be the plumber customers call first with click-to-call, clear services and a lead inbox that never lets an emergency request slip.', 'Sé el plomero al que llaman primero con clic para llamar, servicios claros y una bandeja de contactos que no deja escapar ninguna urgencia.'),
     capabilities: { en: ['Click-to-call on every page', 'Emergency service banners', 'Service & pricing guides', 'Online booking requests'], es: ['Clic para llamar en cada página', 'Avisos de servicio urgente', 'Guías de servicios y precios', 'Solicitudes de reserva en línea'] },
     services: ['website-design', 'lead-capture', 'crm', 'hosting'],
   },
@@ -95,7 +95,7 @@ export const industries: Industry[] = [
   {
     slug: 'home-builders', icon: 'building2', group: 'home', enabled: true, featured: true,
     name: l('Home Builders', 'Constructores de viviendas'), inlineName: l('home building', 'construcción de viviendas'), tagline: l('Custom & new construction', 'Obra nueva y a medida'),
-    heroDescription: l('Showcase communities, floor plans and custom builds while nurturing long buying cycles in your CRM.', 'Muestra comunidades, planos y obras a medida mientras nutres largos ciclos de compra en tu CRM.'),
+    heroDescription: l('Showcase communities, floor plans and custom builds while nurturing long buying cycles in your lead inbox.', 'Muestra comunidades, planos y obras a medida mientras nutres largos ciclos de compra en tu bandeja de contactos.'),
     capabilities: { en: ['Floor plan galleries', 'Community pages', 'Tour scheduling', 'Buyer nurture sequences'], es: ['Galerías de planos', 'Páginas de comunidades', 'Agenda de visitas', 'Secuencias para compradores'] },
     services: ['website-design', 'landing-pages', 'crm', 'campaigns'],
   },
@@ -144,14 +144,14 @@ export const industries: Industry[] = [
   {
     slug: 'legal', icon: 'scale', group: 'professional', enabled: true, featured: true,
     name: l('Legal', 'Legal'), inlineName: l('law firm', 'despachos legales'), tagline: l('Firms & practitioners', 'Despachos y abogados'),
-    heroDescription: l('Build credibility with practice area pages and route consultation requests into an organized intake pipeline.', 'Genera credibilidad con páginas por área de práctica y organiza las consultas en un embudo de admisión.'),
+    heroDescription: l('Build credibility with practice area pages and route consultation requests into an organized lead inbox.', 'Genera credibilidad con páginas por área de práctica y organiza las consultas en un bandeja de contactos organizada.'),
     capabilities: { en: ['Practice area pages', 'Attorney profiles', 'Consultation intake', 'Multilingual content'], es: ['Páginas por área de práctica', 'Perfiles de abogados', 'Admisión de consultas', 'Contenido multilingüe'] },
     services: ['website-design', 'crm', 'lead-capture', 'hosting'],
   },
   {
     slug: 'real-estate', icon: 'building', group: 'professional', enabled: true, featured: true,
     name: l('Real Estate', 'Bienes raíces'), inlineName: l('real estate', 'bienes raíces'), tagline: l('Agents & brokerages', 'Agentes e inmobiliarias'),
-    heroDescription: l('Capture buyer and seller leads with neighborhood pages and nurture them over long timelines in your CRM.', 'Capta compradores y vendedores con páginas de vecindarios y nútrelos a largo plazo en tu CRM.'),
+    heroDescription: l('Capture buyer and seller leads with neighborhood pages and nurture them over long timelines in your lead inbox.', 'Capta compradores y vendedores con páginas de vecindarios y nútrelos a largo plazo en tu bandeja de contactos.'),
     capabilities: { en: ['Neighborhood guides', 'Home valuation requests', 'Agent profiles', 'Lead nurture sequences'], es: ['Guías de vecindarios', 'Solicitudes de valuación', 'Perfiles de agentes', 'Secuencias de seguimiento'] },
     services: ['website-redesign', 'crm', 'campaigns', 'landing-pages'],
   },
