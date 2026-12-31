@@ -19,20 +19,19 @@ export function proxy(request: NextRequest) {
     return res
   }
 
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-pathname', pathname)
   if ((localeCodes as string[]).includes(first)) {
-    const res = NextResponse.next()
-    res.headers.set('x-pathname', pathname)
-    return res
+    return NextResponse.next({ request: { headers: requestHeaders } })
   }
 
   const url = request.nextUrl.clone()
   url.pathname = `/${defaultLocale}${pathname === '/' ? '' : pathname}`
   url.search = search
-  const res = NextResponse.rewrite(url)
-  res.headers.set('x-pathname', pathname)
-  return res
+  return NextResponse.rewrite(url, { request: { headers: requestHeaders } })
 }
 
 export const config = {
   matcher: ['/((?!_next|api|images|favicon.ico|icon|apple-icon|sitemap.xml|robots.txt|.*\\..*).*)'],
 }
+
