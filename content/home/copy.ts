@@ -13,6 +13,7 @@ export const navServices: NavLink[] = [
   { label: l('Never lose a lead', 'No pierdas ningún cliente'), note: l('Quote requests sent to your phone', 'Solicitudes de cotización directo a tu teléfono'), href: '/solutions/lead-capture' },
   { label: l('Social media done for you', 'Redes sociales hechas por nosotros'), note: l('Posts handled for you', 'Nos encargamos de tus publicaciones'), href: '/solutions/social-scheduler' },
   { label: l('Sell and take bookings', 'Vende y recibe reservas'), note: l('Online store and appointments', 'Tienda en línea y citas'), href: '/solutions/ecommerce' },
+  { label: l('Shopify stores', 'Tiendas Shopify'), note: l('Design, build and migrate', 'Diseño, creación y migración'), href: '/solutions/shopify' },
 ]
 
 const biz = (en: string, es: string, filter: string): NavLink => ({ label: l(en, es), href: '/#examples', filter })
@@ -151,6 +152,7 @@ export const builtSites: {
   { name: 'BadCreditFirst', filter: 'media', category: l('Finance / Credit Education', 'Finanzas / Educación crediticia'), url: 'https://badcreditfirst-v3.vercel.app/', image: '/images/built/badcreditfirst.jpg', alt: l('Screenshot of the BadCreditFirst website', 'Captura del sitio web de BadCreditFirst') },
   { name: 'iDrive Network', filter: 'media', category: l('Auto Dealer, SW Florida', 'Concesionario de autos, SW Florida'), url: 'https://idrivenetwork.vercel.app/', image: '/images/built/idrive-network.jpg', alt: l('Screenshot of the iDrive Network website', 'Captura del sitio web de iDrive Network') },
   { name: 'HolaGPT', filter: 'media', category: l('AI Search Engine', 'Buscador con IA'), url: 'https://hola-gpt.vercel.app/', image: '/images/built/holagpt.jpg', alt: l('Screenshot of the HolaGPT website', 'Captura del sitio web de HolaGPT') },
+  { name: 'Rich Bravo Art', filter: 'media', category: l('Shopify Store · Art & Canvas Prints', 'Tienda Shopify · Arte e impresiones en lienzo'), url: 'https://richbravoart.com/', image: '/images/built/rich-bravo-art.svg', alt: l('Rich Bravo Art Shopify store by Webstar', 'Tienda Shopify de Rich Bravo Art por Webstar') },
   { name: 'GoldieXO', filter: 'media', category: l('Music & Entertainment', 'Música y entretenimiento'), url: 'https://goldiexo.com', image: '/images/built/goldiexo.jpg', alt: l('Screenshot of the GoldieXO website', 'Captura del sitio web de GoldieXO') },
 ]
 
