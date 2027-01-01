@@ -487,6 +487,41 @@ export const services: Service[] = [
       { question: l('Can you post for me instead?', '¿Pueden publicar por mí?'), answer: l('Yes — Social Labs is our optional done-for-you posting service. The scheduler tool itself stays free either way.', 'Sí: Social Labs es nuestro servicio opcional. La herramienta sigue gratis de cualquier forma.') },
     ],
   },
+  {
+    slug: 'shopify', icon: 'cart', enabled: true,
+    name: l('Shopify Stores', 'Tiendas Shopify'),
+    shortDescription: l('Shopify design, build, migration and growth — done for you.', 'Diseño, creación, migración y crecimiento en Shopify, hecho por nosotros.'),
+    eyebrow: l('Shopify design & development', 'Diseño y desarrollo Shopify'),
+    heroTitle: l('A Shopify store built to sell, not just sit there.', 'Una tienda Shopify hecha para vender, no solo para estar ahí.'),
+    heroDescription: l('We design and build Shopify stores for local brands and creators — like Rich Bravo Art, our live canvas-print store — with products, sizes, checkout and reviews set up right, plus our free social scheduler included.', 'Diseñamos y construimos tiendas Shopify para marcas locales y creadores, como Rich Bravo Art, nuestra tienda en vivo de impresiones en lienzo, con productos, tamaños, pago y reseñas bien configurados, más nuestro programador social gratis incluido.'),
+    visual: 'store',
+    benefits: [
+      { title: l('Real store, live today', 'Tienda real, en vivo hoy'), description: l('See Rich Bravo Art: canvas prints in many sizes, priced variants and a working checkout.', 'Mira Rich Bravo Art: impresiones en lienzo en muchos tamaños, variantes con precio y pago funcionando.') },
+      { title: l('Easy to run yourself', 'Fácil de manejar tú mismo'), description: l('Add products, change prices and see orders in Shopify\'s simple dashboard. We train you in plain English.', 'Agrega productos, cambia precios y ve pedidos en el panel simple de Shopify. Te enseñamos en palabras simples.') },
+      { title: l('Free scheduler included', 'Programador gratis incluido'), description: l('Promote new drops on TikTok, Instagram, Facebook and YouTube from one calendar — free with every Webstar plan.', 'Promociona tus novedades en TikTok, Instagram, Facebook y YouTube desde un calendario, gratis en todo plan Webstar.') },
+    ],
+    problems: [
+      { title: l('Theme looks like everyone else', 'Tu tema se ve como todos'), description: l('A default theme with your logo swapped in does not build trust or sales.', 'Un tema por defecto con tu logo cambiado no genera confianza ni ventas.') },
+      { title: l('Products hard to buy', 'Productos difíciles de comprar'), description: l('Confusing sizes, missing prices and a clunky checkout lose ready buyers.', 'Tamaños confusos, precios faltantes y un pago torpe pierden compradores listos.') },
+      { title: l('Stuck on another platform', 'Atrapado en otra plataforma'), description: l('Outdated store, weak mobile shopping and content you cannot update yourself.', 'Tienda vieja, compras móviles débiles y contenido que no puedes actualizar tú mismo.') },
+    ],
+    features: [
+      { icon: 'cart', title: l('Store design & build', 'Diseño y creación de tienda'), description: l('Custom look for your brand, mobile-first product and collection pages.', 'Aspecto propio para tu marca, páginas de producto y colecciones pensadas para móvil.') },
+      { icon: 'box', title: l('Products, sizes & variants', 'Productos, tamaños y variantes'), description: l('Catalog, collections, size/price variants and inventory set up cleanly.', 'Catálogo, colecciones, variantes de tamaño y precio e inventario bien configurados.') },
+      { icon: 'card', title: l('Checkout & payments', 'Pago y cobros'), description: l('Shopify checkout, cards, gift cards, discounts and shipping rules.', 'Pago de Shopify, tarjetas, tarjetas de regalo, descuentos y reglas de envío.') },
+      { icon: 'refresh', title: l('Migration to Shopify', 'Migración a Shopify'), description: l('Move products, pages and customers from your old store without losing your Google rankings.', 'Mueve productos, páginas y clientes de tu tienda vieja sin perder tu posición en Google.') },
+      { icon: 'search', title: l('Found on Google', 'Aparece en Google'), description: l('Product titles, descriptions and Google profile set up so shoppers find you.', 'Títulos, descripciones y perfil de Google configurados para que te encuentren.') },
+      { icon: 'calendar', title: l('Free social scheduler', 'Programador social gratis'), description: l('Plan product posts for every social from one calendar. You approve everything.', 'Planifica publicaciones de productos para cada red desde un calendario. Tú apruebas todo.') },
+    ],
+    industries: ['restaurants','med-spas','interior-design','automotive'],
+    relatedServices: ['ecommerce','website-design','social-scheduler','local-seo'],
+    faq: [
+      { question: l('Can I see a Shopify store you built?', '¿Puedo ver una tienda Shopify que crearon?'), answer: l('Yes — Rich Bravo Art (richbravoart.com) is live today selling canvas prints in many sizes. Tap Preview in our built sites to see it.', 'Sí: Rich Bravo Art (richbravoart.com) está en vivo vendiendo impresiones en lienzo en muchos tamaños. Toca Ver en nuestros sitios creados.') },
+      { question: l('Do I pay Shopify separately?', '¿Pago Shopify por separado?'), answer: l('Yes, Shopify charges its own monthly plan paid directly to Shopify. Our Webstar plan covers design, build, edits and support in plain English and Spanish.', 'Sí, Shopify cobra su propio plan mensual directo a Shopify. Nuestro plan Webstar cubre diseño, creación, cambios y soporte en inglés y español.') },
+      { question: l('Can you move my existing store?', '¿Pueden mover mi tienda actual?'), answer: l('Yes. We move products, collections, pages and customers, and point old links to the new pages so Google traffic is protected.', 'Sí. Movemos productos, colecciones, páginas y clientes, y redirigimos enlaces viejos para proteger tu tráfico de Google.') },
+      { question: l('How fast can my store launch?', '¿Qué tan rápido puede lanzar mi tienda?'), answer: l('Most stores launch in about 5 days after we have your products, photos and prices. Bigger catalogs get a clear timeline up front.', 'La mayoría lanza en unos 5 días tras recibir productos, fotos y precios. Catálogos grandes reciben un plazo claro desde el inicio.') },
+    ],
+  },
 ]
 
 export function getServices(): Service[] {
